@@ -9791,10 +9791,10 @@ main.zr[data-style="retro"] .zr-park-elapsed strong > span { display: inline-fle
    80年代: 黒い板と上の3本の線、縁取った窓、光る7セグメントの数字、光る管で縁取ったボタン、走査線の地図。
    ------------------------------------------------------------------ */
 main.zr[data-style="retro"] {
-  --zr-accent: #52ffd6;
-  --zr-accent-strong: #b9fff0;
-  --zr-accent-rgb: 82, 255, 214;
-  --zr-ink: #e6fff8;
+  --zr-accent: var(--rt-accent);
+  --zr-accent-strong: var(--rt-hi);
+  --zr-accent-rgb: var(--rt-accent-rgb);
+  --zr-ink: var(--rt-pale);
   --zr-muted: #7f9a96;
   --zr-edge: #1c2a2a;
   --zr-field: #020403;
@@ -9810,7 +9810,7 @@ main.zr[data-style="retro"] .zr-brand b {
   font-family: "SFMono-Regular", Consolas, monospace;
   font-weight: 800;
   letter-spacing: .3em;
-  text-shadow: 0 0 6px rgba(82, 255, 214, .9), 0 0 20px rgba(82, 255, 214, .55);
+  text-shadow: 0 0 6px rgba(var(--rt-accent-rgb), .9), 0 0 20px rgba(var(--rt-accent-rgb), .55);
 }
 main.zr[data-style="retro"] .zr-brand small { color: var(--zr-amber); text-shadow: 0 0 8px rgba(255, 176, 46, .8); }
 main.zr[data-style="retro"] .zr-reload-stamp { color: var(--zr-accent); opacity: .55; }
@@ -9831,7 +9831,7 @@ main.zr[data-style="retro"] .zr-park-map::after {
   background:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 1px, transparent 1px 3px),
     radial-gradient(120% 80% at 50% 50%, transparent 58%, rgba(0, 0, 0, .6));
-  box-shadow: inset 0 0 0 1px rgba(82, 255, 214, .25), inset 0 0 30px rgba(82, 255, 214, .14);
+  box-shadow: inset 0 0 0 1px rgba(var(--rt-accent-rgb), .25), inset 0 0 30px rgba(var(--rt-accent-rgb), .14);
 }
 main.zr[data-style="retro"] :is(.zr-theme, .zr-design, .zr-style) {
   border: 1px solid #2a3534;
@@ -9841,7 +9841,7 @@ main.zr[data-style="retro"] :is(.zr-theme, .zr-design, .zr-style) {
 }
 main.zr[data-style="retro"] :is(.zr-theme, .zr-design, .zr-style).is-active {
   border-color: var(--zr-accent);
-  box-shadow: 0 0 14px rgba(82, 255, 214, .4), inset 0 0 12px rgba(82, 255, 214, .15);
+  box-shadow: 0 0 14px rgba(var(--rt-accent-rgb), .4), inset 0 0 12px rgba(var(--rt-accent-rgb), .15);
 }
 main.zr[data-style="retro"] :is(.zr-panel-head b, .zr-park-elapsed small, .zr-park-facts dt, .zr-hero-stats dt) {
   font-family: "SFMono-Regular", Consolas, monospace;
@@ -9907,22 +9907,22 @@ main.zr[data-style="retro"] .zr-primary:disabled {
   text-shadow: none;
 }
 main.zr[data-style="retro"] :is(.zr-ghost, .zr-park-tools button, .zr-sheet-head button) {
-  border: 2px solid rgba(82, 255, 214, .85);
+  border: 2px solid rgba(var(--rt-accent-rgb), .85);
   border-radius: 14px;
-  background: rgba(82, 255, 214, .05);
-  box-shadow: 0 0 14px rgba(82, 255, 214, .4), inset 0 0 14px rgba(82, 255, 214, .2);
+  background: rgba(var(--rt-accent-rgb), .05);
+  box-shadow: 0 0 14px rgba(var(--rt-accent-rgb), .4), inset 0 0 14px rgba(var(--rt-accent-rgb), .2);
   color: var(--zr-accent-strong);
-  text-shadow: 0 0 8px rgba(82, 255, 214, .8);
+  text-shadow: 0 0 8px rgba(var(--rt-accent-rgb), .8);
 }
 main.zr[data-style="retro"] .zr-sheet-head button { border-width: 1.5px; border-radius: 10px; }
 main.zr[data-style="retro"] .zr-park-tools button:is([aria-pressed="true"], .is-off) { border-color: var(--zr-amber); color: #ffc65e; box-shadow: 0 0 14px rgba(255, 176, 46, .5); }
-main.zr[data-style="retro"] .zr-add { border: 1.5px dashed rgba(82, 255, 214, .5); border-radius: 12px; background: transparent; color: var(--zr-accent-strong); }
-main.zr[data-style="retro"] .zr-field > div { border-color: rgba(82, 255, 214, .3); border-radius: 10px; background: #020403; }
+main.zr[data-style="retro"] .zr-add { border: 1.5px dashed rgba(var(--rt-accent-rgb), .5); border-radius: 12px; background: transparent; color: var(--zr-accent-strong); }
+main.zr[data-style="retro"] .zr-field > div { border-color: rgba(var(--rt-accent-rgb), .3); border-radius: 10px; background: #020403; }
 main.zr[data-style="retro"] .zr-tabs { border-top: 0; background: #040506; box-shadow: 0 -1px 0 #1c2a2a, 0 -3px 0 rgba(255, 176, 46, .5); }
 main.zr[data-style="retro"] .zr-tabs button { color: #4a5c59; }
 main.zr[data-style="retro"] .zr-tabs b { font-family: "SFMono-Regular", Consolas, monospace; letter-spacing: .04em; }
-main.zr[data-style="retro"] .zr-tabs button.is-active { color: var(--zr-accent); text-shadow: 0 0 8px rgba(82, 255, 214, .9); }
-main.zr[data-style="retro"] .zr-tabs button.is-active::before { filter: drop-shadow(0 0 4px #52ffd6) drop-shadow(0 0 10px rgba(82, 255, 214, .6)); }
+main.zr[data-style="retro"] .zr-tabs button.is-active { color: var(--zr-accent); text-shadow: 0 0 8px rgba(var(--rt-accent-rgb), .9); }
+main.zr[data-style="retro"] .zr-tabs button.is-active::before { filter: drop-shadow(0 0 4px var(--rt-accent)) drop-shadow(0 0 10px rgba(var(--rt-accent-rgb), .6)); }
 main.zr[data-style="retro"] .zr-sheet-card { border-top: 2px solid #3c4046; border-radius: 18px 18px 0 0; background: #020403; }
 /* 車両情報のタイル: 計器盤にはめたガラスの窓(左上に映り込み、下から数字の色がにじむ)に光る7セグメント(オイルはアンバー)。ボタンの数字もアンバー。 */
 main.zr[data-style="retro"] .zr-themes-toggle { border-color: #2a3033; background: linear-gradient(180deg, #060a09, #020403); box-shadow: inset 0 0 18px rgba(0, 0, 0, .8); }
@@ -9950,9 +9950,27 @@ main.zr[data-style="retro"] .zr-park-car-stats b:is(.is-soon, .is-over) { color:
 main.zr[data-style="retro"] :is(.zr-toast, .zr-paired) { border-color: var(--zr-amber); background: rgba(2, 4, 3, .96); box-shadow: 0 0 16px rgba(255, 176, 46, .4), 0 12px 28px rgba(0, 0, 0, .6); }
 
 /*
+ * 80年代のアクセント(水色)の色(CSS の変数)。ここは今までの水色(メーターの色がターコイズのとき)。
+ * ほかの色を選ぶと、車の #app とスマホの main.zr に theme-colors.ts が同じ名前で選んだ色を付ける。
+ * 琥珀色・緑・地図の色はテーマの色のまま変えない。
+ */
+:root {
+  --rt-accent: #52ffd6;
+  --rt-accent-rgb: 82, 255, 214;
+  --rt-hi: #b9fff0;
+  --rt-hi-rgb: 185, 255, 240;
+  --rt-pale: #e6fff8;
+  --rt-pale-rgb: 230, 255, 248;
+  --rt-mid: #3fbf9f;
+  --rt-mid-rgb: 63, 191, 159;
+  --rt-deep: #16302a;
+  --rt-deep-rgb: 22, 48, 42;
+}
+
+/*
  * サイバーの色(CSS の変数)。ここは今までの緑(メーターの色がターコイズのとき)。
- * ほかの色を選ぶと、車の #app とスマホの main.zr に cyber-colors.ts が同じ名前で選んだ色を付ける。
- * 枠・印の絵(--cy-svg-<名前>)も cyber-colors.ts が付ける。
+ * ほかの色を選ぶと、車の #app とスマホの main.zr に theme-colors.ts が同じ名前で選んだ色を付ける。
+ * 枠・印の絵(--cy-svg-<名前>)も theme-colors.ts が付ける。
  */
 :root {
   --cy-on: #19f59b;
@@ -10237,7 +10255,7 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 
 /* --- 80年代のデジタル --- */
 .ms-retro text { font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; }
-.ms-retro .ms-hit:active { background: rgba(82, 255, 214, .12); }
+.ms-retro .ms-hit:active { background: rgba(var(--rt-accent-rgb), .12); }
 /* 地図は昔の車の緑のブラウン管ふう(地図の色は RETRO_MAP_LOOK、場所は RETRO_CRT)。 */
 .ms-retro-crt {
   position: absolute;
@@ -10340,10 +10358,10 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
   width: 46px;
   height: 46px;
   padding: 0;
-  border: 2px solid #52ffd6;
+  border: 2px solid var(--rt-accent);
   border-radius: 10px;
   background: rgba(2, 8, 6, .88);
-  box-shadow: 0 0 10px rgba(82, 255, 214, .55), inset 0 0 10px rgba(82, 255, 214, .2);
+  box-shadow: 0 0 10px rgba(var(--rt-accent-rgb), .55), inset 0 0 10px rgba(var(--rt-accent-rgb), .2);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -10351,21 +10369,21 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
   width: 26px;
   height: 26px;
   fill: none;
-  stroke: #b9fff0;
+  stroke: var(--rt-hi);
   stroke-width: 3.4;
-  filter: drop-shadow(0 0 4px #52ffd6);
+  filter: drop-shadow(0 0 4px var(--rt-accent));
 }
-.ms-retro-zoom button:active { background: rgba(82, 255, 214, .24); }
+.ms-retro-zoom button:active { background: rgba(var(--rt-accent-rgb), .24); }
 /* これ以上は近く(広く)できないとき。 */
 .ms-retro-zoom button:disabled {
-  border-color: rgba(82, 255, 214, .22);
+  border-color: rgba(var(--rt-accent-rgb), .22);
   box-shadow: none;
   cursor: default;
 }
-.ms-retro-zoom button:disabled svg { stroke: rgba(82, 255, 214, .28); filter: none; }
+.ms-retro-zoom button:disabled svg { stroke: rgba(var(--rt-accent-rgb), .28); filter: none; }
 /* 地図の向きのキー: 北が上のときは N、進行方向が上のときは琥珀色の矢印。 */
 .ms-retro-orient svg { stroke-width: 2.8; stroke-linejoin: round; }
-.ms-retro-orient .is-tip { fill: #b9fff0; stroke: none; }
+.ms-retro-orient .is-tip { fill: var(--rt-hi); stroke: none; }
 .ms-retro-orient .is-arrow { fill: #ffb02e; stroke: #261000; stroke-width: 1.4; }
 /* 押したあと数秒だけ、キーの左に今の向き(北が上・進行方向が上)を出す。 */
 .ms-retro-orient-note {
@@ -10619,36 +10637,36 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 }
 #app.meter-style-retro .meter-status {
   background: #07090a;
-  box-shadow: inset 0 -1px 0 rgba(82, 255, 214, .14);
+  box-shadow: inset 0 -1px 0 rgba(var(--rt-accent-rgb), .14);
 }
 #app.meter-style-retro .meter-status-item small,
 #app.meter-style-retro .meter-status-item b,
 #app.meter-style-retro .meter-status-detail,
 #app.meter-style-retro .meter-reload,
 #app.meter-style-retro .meter-reload b { font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; }
-#app.meter-style-retro .meter-status-item i { width: 8px; height: 4px; border-radius: 0; transform: none; background: #16302a; }
-#app.meter-style-retro .meter-status-item.is-ok i { background: #52ffd6; box-shadow: 0 0 6px rgba(82, 255, 214, .9); }
+#app.meter-style-retro .meter-status-item i { width: 8px; height: 4px; border-radius: 0; transform: none; background: var(--rt-deep); }
+#app.meter-style-retro .meter-status-item.is-ok i { background: var(--rt-accent); box-shadow: 0 0 6px rgba(var(--rt-accent-rgb), .9); }
 #app.meter-style-retro .meter-status-item.is-warn i { background: #ffb02e; box-shadow: 0 0 6px rgba(255, 176, 46, .8); }
 #app.meter-style-retro .meter-status-item.is-off i { background: #2a3a38; box-shadow: none; }
 #app.meter-style-retro .meter-status-item small { color: #4f6f69; }
 #app.meter-style-retro .meter-status-item small span { color: #7f9a96; }
-#app.meter-style-retro .meter-status-item b { color: #3fbf9f; }
-#app.meter-style-retro .meter-status-item b span { color: #52ffd6; text-shadow: 0 0 6px rgba(82, 255, 214, .55); }
+#app.meter-style-retro .meter-status-item b { color: var(--rt-mid); }
+#app.meter-style-retro .meter-status-item b span { color: var(--rt-accent); text-shadow: 0 0 6px rgba(var(--rt-accent-rgb), .55); }
 #app.meter-style-retro .meter-status-item.is-warn b,
 #app.meter-style-retro .meter-status-item.is-warn b span { color: #ffb02e; text-shadow: none; }
 #app.meter-style-retro .meter-status-item.is-off small,
 #app.meter-style-retro .meter-status-item.is-off small span,
 #app.meter-style-retro .meter-status-item.is-off b,
 #app.meter-style-retro .meter-status-item.is-off b span { color: #3d5250; text-shadow: none; }
-#app.meter-style-retro .meter-status-item + .meter-status-item::before { background: rgba(82, 255, 214, .12); }
+#app.meter-style-retro .meter-status-item + .meter-status-item::before { background: rgba(var(--rt-accent-rgb), .12); }
 #app.meter-style-retro .meter-status-item.is-button:active,
-#app.meter-style-retro .meter-reload:active { background: rgba(82, 255, 214, .1); }
+#app.meter-style-retro .meter-reload:active { background: rgba(var(--rt-accent-rgb), .1); }
 #app.meter-style-retro .meter-status-detail { color: #36504c; }
 #app.meter-style-retro .meter-reload,
 #app.meter-style-retro .meter-reload small,
 #app.meter-style-retro .meter-reload small span { color: #9c7a3e; }
 #app.meter-style-retro .meter-reload b { color: #ffb02e; }
-#app.meter-style-retro .meter-full-button { border-color: rgba(82, 255, 214, .4); color: #52ffd6; }
+#app.meter-style-retro .meter-full-button { border-color: rgba(var(--rt-accent-rgb), .4); color: var(--rt-accent); }
 
 /* ------------------------------------------------------------------
    緑一色のサイバーパンクのテーマ(app/meter-styles.tsx の CyberCluster)。
@@ -10821,7 +10839,7 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 /* 80年代: 上の3本の線、縁取った窓(光る縁と点の網の黒いガラス)、7セグメントの数字(DSEG7)。
    大事なボタン(記録する・METER)は琥珀色の光る管。日付と説明は等幅の字。 */
 #app.meter-style-retro { background: #040506; }
-#app.meter-style-retro .brand b { color: #52ffd6; font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; font-weight: 800; letter-spacing: .3em; text-shadow: 0 0 6px rgba(82, 255, 214, 0.8), 0 0 14px rgba(82, 255, 214, 0.4); }
+#app.meter-style-retro .brand b { color: var(--rt-accent); font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; font-weight: 800; letter-spacing: .3em; text-shadow: 0 0 6px rgba(var(--rt-accent-rgb), 0.8), 0 0 14px rgba(var(--rt-accent-rgb), 0.4); }
 #app.meter-style-retro .brand small { color: #ffb02e; font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; text-shadow: 0 0 6px rgba(255, 176, 46, 0.6), 0 0 14px rgba(255, 176, 46, 0.3); }
 #app.meter-style-retro .clock { color: #ffb02e; font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; text-shadow: 0 0 6px rgba(255, 176, 46, 0.8), 0 0 14px rgba(255, 176, 46, 0.4); }
 #app.meter-style-retro > footer { color: #3d5250; }
@@ -10850,8 +10868,8 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 }
 #app.meter-style-retro .fuel-page::after { display: none; }
 #app.meter-style-retro .fuel-page-heading { border-bottom-color: #1c2a2a; }
-#app.meter-style-retro :is(.fuel-page-heading small, .fuel-entry-card header small, .fuel-history-card header small) { color: #52ffd6; font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; }
-#app.meter-style-retro :is(.fuel-page-heading h1, .fuel-entry-card header strong, .fuel-history-card header strong) { color: #e6fff8; }
+#app.meter-style-retro :is(.fuel-page-heading small, .fuel-entry-card header small, .fuel-history-card header small) { color: var(--rt-accent); font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; }
+#app.meter-style-retro :is(.fuel-page-heading h1, .fuel-entry-card header strong, .fuel-history-card header strong) { color: var(--rt-pale); }
 #app.meter-style-retro .fuel-page-heading p { color: #7f9a96; }
 #app.meter-style-retro :is(.fuel-summary article, .fuel-entry-card, .fuel-history-card) {
   border: 2px solid transparent;
@@ -10865,20 +10883,20 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 #app.meter-style-retro .fuel-summary .fuel-summary-primary { border-color: transparent; }
 #app.meter-style-retro .fuel-summary small { color: #7f9a96; font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; }
 #app.meter-style-retro .fuel-summary strong { color: #ffb02e; font-family: "DSEG7", "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; font-size: 22px; letter-spacing: 0; text-shadow: 0 0 6px rgba(255, 176, 46, 0.8), 0 0 14px rgba(255, 176, 46, 0.4); }
-#app.meter-style-retro .fuel-summary .fuel-summary-primary strong { color: #52ffd6; font-size: 30px; text-shadow: 0 0 6px rgba(82, 255, 214, 0.8), 0 0 14px rgba(82, 255, 214, 0.4); }
+#app.meter-style-retro .fuel-summary .fuel-summary-primary strong { color: var(--rt-accent); font-size: 30px; text-shadow: 0 0 6px rgba(var(--rt-accent-rgb), 0.8), 0 0 14px rgba(var(--rt-accent-rgb), 0.4); }
 #app.meter-style-retro .fuel-summary em { color: #7f9a96; }
 #app.meter-style-retro :is(.fuel-entry-card, .fuel-history-card) > header { border-bottom-color: #1c2a2a; background: none; }
 #app.meter-style-retro :is(.fuel-entry-card, .fuel-history-card) header b { color: #4f6f69; }
 #app.meter-style-retro .fuel-entry-card label { color: #7f9a96; font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; }
 #app.meter-style-retro .fuel-entry-card label > div,
-#app.meter-style-retro .fuel-entry-card input { border-color: rgba(82, 255, 214, .3); background: #020403; color: #52ffd6; }
+#app.meter-style-retro .fuel-entry-card input { border-color: rgba(var(--rt-accent-rgb), .3); background: #020403; color: var(--rt-accent); }
 #app.meter-style-retro .fuel-entry-card label > div input { border: 0; background: transparent; font-family: "DSEG7", "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; font-size: 13px; }
 #app.meter-style-retro .fuel-entry-card input:focus,
-#app.meter-style-retro .fuel-entry-card label > div:focus-within { border-color: #52ffd6; box-shadow: 0 0 8px rgba(82, 255, 214, .4); }
+#app.meter-style-retro .fuel-entry-card label > div:focus-within { border-color: var(--rt-accent); box-shadow: 0 0 8px rgba(var(--rt-accent-rgb), .4); }
 #app.meter-style-retro .fuel-entry-card label em { color: #7f9a96; }
 #app.meter-style-retro .fuel-live-result { border: 0; background: #020403; box-shadow: inset 0 0 0 1px #2a3534; }
 #app.meter-style-retro .fuel-live-result small { color: #7f9a96; }
-#app.meter-style-retro .fuel-live-result strong { color: #52ffd6; font-family: "DSEG7", "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; font-size: 24px; text-shadow: 0 0 6px rgba(82, 255, 214, 0.8), 0 0 14px rgba(82, 255, 214, 0.4); }
+#app.meter-style-retro .fuel-live-result strong { color: var(--rt-accent); font-family: "DSEG7", "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; font-size: 24px; text-shadow: 0 0 6px rgba(var(--rt-accent-rgb), 0.8), 0 0 14px rgba(var(--rt-accent-rgb), 0.4); }
 #app.meter-style-retro .fuel-live-result em { color: #7f9a96; }
 #app.meter-style-retro .fuel-live-result button {
   border: 2px solid #ffb02e;
@@ -10889,14 +10907,14 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
   text-shadow: 0 0 8px rgba(255, 176, 46, .8);
 }
 #app.meter-style-retro .fuel-live-result button:disabled { opacity: .4; box-shadow: none; filter: none; }
-#app.meter-style-retro .fuel-sync-button { border-color: rgba(82, 255, 214, .35); color: #52ffd6; font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; }
+#app.meter-style-retro .fuel-sync-button { border-color: rgba(var(--rt-accent-rgb), .35); color: var(--rt-accent); font-family: "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; }
 #app.meter-style-retro .fuel-history-table { scrollbar-color: #2a3534 #030404; }
 #app.meter-style-retro .fuel-history-table > p { color: #7f9a96; }
 #app.meter-style-retro .fuel-history-table article { border-bottom-color: #1c2a2a; }
-#app.meter-style-retro .fuel-history-table article:nth-child(even) { background: rgba(82, 255, 214, .025); }
+#app.meter-style-retro .fuel-history-table article:nth-child(even) { background: rgba(var(--rt-accent-rgb), .025); }
 #app.meter-style-retro .fuel-history-table time { color: #7f9a96; }
 #app.meter-style-retro .fuel-history-table strong { color: #ffb02e; font-family: "DSEG7", "DejaVu Sans Mono", "Droid Sans Mono", "Roboto Mono", monospace; font-size: 12px; letter-spacing: 0; text-shadow: 0 0 6px rgba(255, 176, 46, 0.6), 0 0 14px rgba(255, 176, 46, 0.3); }
-#app.meter-style-retro .fuel-history-table span:first-of-type strong { color: #52ffd6; text-shadow: 0 0 6px rgba(82, 255, 214, 0.6), 0 0 14px rgba(82, 255, 214, 0.3); }
+#app.meter-style-retro .fuel-history-table span:first-of-type strong { color: var(--rt-accent); text-shadow: 0 0 6px rgba(var(--rt-accent-rgb), 0.6), 0 0 14px rgba(var(--rt-accent-rgb), 0.3); }
 #app.meter-style-retro .fuel-history-table :is(small, em) { color: #7f9a96; }
 
 @media (prefers-reduced-motion: reduce) {

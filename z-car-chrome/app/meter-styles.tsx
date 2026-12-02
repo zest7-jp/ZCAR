@@ -8,7 +8,7 @@
 import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { WEEKDAY_ELEMENT_COLORS } from "./workday-marks";
 import type { MeterStyle, MeterTheme } from "./settings-store";
-import { CYBER_BASE, cyberMapColors } from "./cyber-colors";
+import { CYBER_BASE, cyberMapColors, RETRO_ACCENT_BASE } from "./theme-colors";
 import { zoneLengthText } from "./speed-zone";
 
 const BOARD_W = 1024;
@@ -449,8 +449,12 @@ function Hit({
 // 細かくざらついた黒い樹脂の板に、縁取った3つの表示窓(左・真ん中・右の列)を置く。
 // ------------------------------------------------------------------
 
+/**
+ * 80年代の色。水色(cyan)はアクセントで、メーターの色選びに合わせて変わるので CSS の変数で書く
+ * (値は theme-colors.ts が車の #app に付け、何も付いていない所では globals.css の :root にある今までの水色)。
+ */
 const RETRO = {
-  cyan: "#52ffd6",
+  cyan: "var(--rt-accent)",
   amber: "#ffb02e",
   green: "#7dff4f",
   yellow: "#ffe23a",
@@ -581,7 +585,7 @@ const DOT_ICONS: Record<string, string[]> = {
   storm: [".....CCC....", "....CCCCC...", "..CC.CCCCC..", ".CCCCCCCCCC.", "CCCCCCCCCCCC", ".CCCCSSCCCC.", ".....SS.....", "....SSSS....", "......SS....", ".....S......"],
   fog: ["............", "CCCCCCCCCC..", "............", "..CCCCCCCCCC", "............", "CCCCCCCCCC..", "............", "..CCCCCCCCCC", "............", "............"],
 };
-const DOT_COLORS: Record<string, string> = { S: RETRO.amber, C: "#c8fff3", R: RETRO.cyan, W: "#ffffff" };
+const DOT_COLORS: Record<string, string> = { S: RETRO.amber, C: "#c8fff3", R: RETRO_ACCENT_BASE.accent, W: "#ffffff" };
 const dotIconName = (kind: WeatherKind, isDay: boolean) =>
   kind === "clear" ? (isDay ? "sun" : "moon") : kind === "partly" ? (isDay ? "partly" : "partlyNight") : kind;
 
@@ -1297,7 +1301,7 @@ export function RetroCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
 }
 
 // ------------------------------------------------------------------
-// 1色のサイバーパンク(送ってもらった緑のパックの絵に寄せる。色はメーターの色選びに合わせて変わる。cyber-colors.ts)。
+// 1色のサイバーパンク(送ってもらった緑のパックの絵に寄せる。色はメーターの色選びに合わせて変わる。theme-colors.ts)。
 // 80年代と同じ配置(地図・LIST・START・押せる所も同じ)で、見た目だけ替える。
 // 太い平らな緑の線で囲む(角を切り、左上に見出しの札が一段高く出て、上の辺に太い張り出し)。
 // ▶▶▶ と斜線を添え、光らせない。数字と大きな英字は横に広い Michroma、
@@ -1305,7 +1309,7 @@ export function RetroCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
 // ------------------------------------------------------------------
 
 /**
- * サイバーの色。メーターの色選びに合わせて変わるので、CSS の変数で書く(値は cyber-colors.ts が
+ * サイバーの色。メーターの色選びに合わせて変わるので、CSS の変数で書く(値は theme-colors.ts が
  * 車の #app に付け、何も付いていない所では globals.css の :root にある今までの緑になる)。
  */
 const CYBER = {
@@ -1320,7 +1324,7 @@ const CYBER = {
 /** 消えている棒や札の濃さ。 */
 const CYBER_OFF = 0.13;
 
-/** サイバーの地図(Google マップ)。色はメーターの色選びに合わせる(cyber-colors.ts)。縮尺は80年代と同じ。 */
+/** サイバーの地図(Google マップ)。色はメーターの色選びに合わせる(theme-colors.ts)。縮尺は80年代と同じ。 */
 export const cyberMapLook = (theme: MeterTheme): typeof RETRO_MAP_LOOK => ({
   zoom: RETRO_MAP_LOOK.zoom,
   ...cyberMapColors(theme),
@@ -1843,10 +1847,10 @@ export function MeterStyleThumb({ style }: { style: MeterStyle }) {
         {Array.from({ length: 16 }, (_, i) => (
           <rect key={i} x={8 + i * 6.6} y={24 - i * 0.9} width="4.6" height={4 + i * 0.9} fill={i > 13 ? RETRO.red : i > 10 ? RETRO.yellow : RETRO.green} opacity={i < 6 ? 1 : 0.14} />
         ))}
-        <text x="10" y="60" fill={RETRO.cyan} fontSize="30" fontWeight="700" fontStyle="italic" fontFamily="monospace" letterSpacing="-1">
+        <text x="10" y="60" fill={RETRO_ACCENT_BASE.accent} fontSize="30" fontWeight="700" fontStyle="italic" fontFamily="monospace" letterSpacing="-1">
           58
         </text>
-        <text x="64" y="60" fill={RETRO.cyan} fontSize="8" fontFamily="monospace">
+        <text x="64" y="60" fill={RETRO_ACCENT_BASE.accent} fontSize="8" fontFamily="monospace">
           km/h
         </text>
         <rect x="88" y="34" width="24" height="26" rx="3" fill="#03200f" stroke="#2a3534" />

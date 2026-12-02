@@ -1,8 +1,10 @@
-// サイバーのテーマの色。メーターの色選び(8色)に合わせて、緑のサイバーの色を作り替える。
-// ターコイズ(はじめの色)のときは、今までの緑のまま。ほかの色は、明るい線の色を近未来の同じ色の決め色にし、
-// 暗い色・中くらいの色も同じ向きに回して作る(暗い地の色はほとんど変えない)。
-// 車(#app)とスマホ(main.zr)に CSS の変数(--cy-*)として渡し、globals.css のサイバーの決まりと
-// メーターの絵(meter-styles.tsx の CYBER)がそれを使う。地図(Google マップ)の色もここから作る。
+// サイバーと80年代のテーマの色。メーターの色選び(8色)に合わせて作り替える。
+// - サイバー: 全部の色(緑一色)を、選んだ色の一色にする。地図(Google マップ)の色もここから作る。
+// - 80年代: アクセントの水色の所だけを選んだ色にする(琥珀色・緑・地図はそのまま)。
+// ターコイズ(はじめの色)のときは、どちらも今までの色のまま。ほかの色は、いちばん明るい色を近未来の
+// 同じ色の決め色にし、暗い色・中くらいの色も同じ向きに回して作る(暗い地の色はほとんど変えない)。
+// 車(#app)とスマホ(main.zr)に CSS の変数(サイバーは --cy-*、80年代は --rt-*)として渡し、
+// globals.css の決まりとメーターの絵(meter-styles.tsx の CYBER・RETRO)がそれを使う。
 
 import type { CSSProperties } from "react";
 import type { MeterTheme } from "./settings-store";
@@ -44,9 +46,9 @@ export const CYBER_BASE = {
 
 export type CyberColors = Record<keyof typeof CYBER_BASE, string>;
 
-/** 色ごとの、サイバーの明るい線の色(近未来の同じ色の決め色)。ターコイズは今までの緑。 */
-const CYBER_TARGETS: Record<MeterTheme, string> = {
-  green: CYBER_BASE.on,
+/** 色ごとの決め色(近未来の同じ色)。ターコイズは、それぞれのテーマの今までの色のまま(null)。 */
+const THEME_TARGETS: Record<MeterTheme, string | null> = {
+  green: null,
   blue: "#3d91ff",
   violet: "#ad66ff",
   pink: "#ff52bf",
@@ -98,15 +100,13 @@ export const rgbList = (hex: string) => {
 };
 
 /**
- * 選んだ色のサイバーの色。ターコイズ(と知らない名前)は今までの緑のまま。
- * ほかの色は、明るい線の色を決め色にそろえるのと同じだけ、色相・鮮やかさ・明るさを回す。
- * 明るさは、明るい線の色に近いものほど大きく動かし、真っ黒・真っ白に近いものはほとんど動かさない。
+ * 色の組(base)を、その中の基準の色(from)が決め色(to)になるように作り替える。
+ * 色相・鮮やかさ・明るさを同じだけ回す。明るさは、基準の色に近いものほど大きく動かし、
+ * 真っ黒・真っ白に近いものはほとんど動かさない。
  */
-export const cyberColors = (theme: MeterTheme): CyberColors => {
-  const target = CYBER_TARGETS[theme];
-  if (!target || target === CYBER_BASE.on) return { ...CYBER_BASE };
-  const [baseHue, baseSat, baseLight] = toHsl(CYBER_BASE.on);
-  const [hue, sat, light] = toHsl(target);
+const tintColors = <T extends Record<string, string>>(base: T, from: string, to: string): Record<keyof T, string> => {
+  const [baseHue, baseSat, baseLight] = toHsl(from);
+  const [hue, sat, light] = toHsl(to);
   const shift = hue - baseHue;
   const satRatio = sat / baseSat;
   const lift = light - baseLight;
@@ -115,9 +115,26 @@ export const cyberColors = (theme: MeterTheme): CyberColors => {
     const [h, s, l] = toHsl(hex);
     return toHex([h + shift, s * satRatio, l + lift * weight(l)]);
   };
-  return Object.fromEntries(
-    Object.entries(CYBER_BASE).map(([name, hex]) => [name, tint(hex)]),
-  ) as CyberColors;
+  return Object.fromEntries(Object.entries(base).map(([name, hex]) => [name, tint(hex)])) as Record<keyof T, string>;
+};
+
+/** 名前を CSS の変数名の形にする(mapBlock → map-block)。 */
+const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+/** 色の組を CSS の変数にする(--<頭>-<名前> と、rgba() に入れる --<頭>-<名前>-rgb)。 */
+const colorVars = (prefix: string, colors: Record<string, string>) =>
+  Object.entries(colors).flatMap(([name, hex]) => [
+    [`--${prefix}-${kebab(name)}`, hex],
+    [`--${prefix}-${kebab(name)}-rgb`, rgbList(hex)],
+  ]);
+
+/**
+ * 選んだ色のサイバーの色。ターコイズ(と知らない名前)は今までの緑のまま。
+ * ほかの色は、明るい線の色を決め色にそろえるのと同じだけ回す。
+ */
+export const cyberColors = (theme: MeterTheme): CyberColors => {
+  const target = THEME_TARGETS[theme];
+  return target ? tintColors(CYBER_BASE, CYBER_BASE.on, target) : { ...CYBER_BASE };
 };
 
 /** 絵の中の色(「#」は URL の中で使えないので %23 にする)。 */
@@ -169,9 +186,6 @@ const CYBER_SVGS = {
     `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M10 1L63 1L63 54L54 63L1 63L1 10Z' fill='${on}' fill-opacity='0.14' stroke='${on}' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 15V9L9 2H15' fill='none' stroke='${on}' stroke-width='4'/%3E%3Cpath d='M62 49V55L55 62H49' fill='none' stroke='${on}' stroke-width='4'/%3E%3C/svg%3E")`,
 } satisfies Record<string, (colors: SvgColors) => string>;
 
-/** 名前を CSS の変数名の形にする(mapBlock → map-block)。 */
-const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-
 /**
  * サイバーの画面に付ける CSS の変数。車の #app とスマホの main.zr に付ける。
  * 色は --cy-<名前>(#rrggbb)と --cy-<名前>-rgb(rgba() に入れる「r, g, b」)。
@@ -181,10 +195,7 @@ export const cyberStyle = (theme: MeterTheme): CSSProperties => {
   const c = cyberColors(theme);
   const svg: SvgColors = { on: `%23${c.on.slice(1)}`, panel: `%23${c.panel.slice(1)}` };
   return Object.fromEntries([
-    ...Object.entries(c).flatMap(([name, hex]) => [
-      [`--cy-${kebab(name)}`, hex],
-      [`--cy-${kebab(name)}-rgb`, rgbList(hex)],
-    ]),
+    ...colorVars("cy", c),
     ...Object.entries(CYBER_SVGS).map(([name, draw]) => [`--cy-svg-${kebab(name)}`, draw(svg)]),
   ]) as CSSProperties;
 };
@@ -211,3 +222,32 @@ export const cyberMapColors = (theme: MeterTheme) => {
     ],
   };
 };
+
+/** 80年代のアクセント(水色)のもとの色(ターコイズを選んでいるとき。今までの水色)。 */
+export const RETRO_ACCENT_BASE = {
+  /** 水色(速さ・START・世界時計・＋−など)。 */
+  accent: "#52ffd6",
+  /** 明るい水色(押したとき・光の芯)。 */
+  hi: "#b9fff0",
+  /** 白に近い水色。 */
+  pale: "#e6fff8",
+  /** 少し暗い水色。 */
+  mid: "#3fbf9f",
+  /** 暗い水色(地)。 */
+  deep: "#16302a",
+} as const;
+
+export type RetroAccent = Record<keyof typeof RETRO_ACCENT_BASE, string>;
+
+/** 選んだ色の、80年代のアクセントの色。ターコイズ(と知らない名前)は今までの水色のまま。 */
+export const retroAccent = (theme: MeterTheme): RetroAccent => {
+  const target = THEME_TARGETS[theme];
+  return target ? tintColors(RETRO_ACCENT_BASE, RETRO_ACCENT_BASE.accent, target) : { ...RETRO_ACCENT_BASE };
+};
+
+/**
+ * 80年代の画面に付ける CSS の変数(--rt-<名前> と --rt-<名前>-rgb)。車の #app とスマホの main.zr に付ける。
+ * globals.css の :root に今までの水色も入れてある。
+ */
+export const retroStyle = (theme: MeterTheme): CSSProperties =>
+  Object.fromEntries(colorVars("rt", retroAccent(theme))) as CSSProperties;

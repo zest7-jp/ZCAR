@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { useObd2, type ObdConnectionStatus } from "./hooks/use-obd2";
 import { useParkingReport } from "./hooks/use-parking-report";
 import { estimateFuel, sortFuelEntries } from "./fuel-estimate";
-import { cyberStyle } from "./cyber-colors";
+import { cyberStyle, retroStyle } from "./theme-colors";
 import {
   addRecentTrip,
   RECENT_TRIPS_KEY,
@@ -2394,8 +2394,14 @@ export default function Home() {
             ? `meter-theme-${activeTheme.id}${activeTheme.tinted ? ` meter-tinted zt-${activeTheme.id}` : ""}`
             : `meter-style-${activeStyle.id}`
         }`}
-        // サイバーの色は、メーターの色選びに合わせる(CSS の変数で渡す)。
-        style={activeStyle.id === "cyber" ? cyberStyle(activeTheme.id) : undefined}
+        // サイバーの色と80年代のアクセント(水色)は、メーターの色選びに合わせる(CSS の変数で渡す)。
+        style={
+          activeStyle.id === "cyber"
+            ? cyberStyle(activeTheme.id)
+            : activeStyle.id === "retro"
+              ? retroStyle(activeTheme.id)
+              : undefined
+        }
         aria-label="Z CAR"
       >
         {/* ターコイズのメーターは四隅の操作だけで完結するので、上のバーは
@@ -3037,14 +3043,14 @@ export default function Home() {
               );
             })}
           </div>
-          <p className="meter-theme-subhead">COLOR<small>近未来とサイバーのテーマの色</small></p>
+          <p className="meter-theme-subhead">COLOR<small>メーターの色(80年代は水色の所)</small></p>
           {/* 8色。近未来はどれも同じ盤面で、ターコイズとオレンジは専用の CSS、
-              ほかは globals.css の .zt-<名前> の色を共通の決まりで使う。サイバーは cyber-colors.ts で色を作る。
-              形はここでは選ばず、メーターの真ん中を押して変える。サイバーのときはサイバーのまま色が変わり、
-              80年代のときは色を選ぶと近未来のテーマになる。 */}
+              ほかは globals.css の .zt-<名前> の色を共通の決まりで使う。サイバーと80年代は theme-colors.ts で色を作る(80年代は水色の所だけ)。
+              形はここでは選ばず、メーターの真ん中を押して変える。色を選んでもテーマはそのまま
+              (サイバーは全体、80年代はアクセントの水色の所がその色になる)。 */}
           <div className="meter-theme-options">
             {METER_THEMES.map((theme) => {
-              const selected = (isFuture || activeStyle.id === "cyber") && activeTheme.id === theme.id;
+              const selected = activeTheme.id === theme.id;
               const tint = theme.tinted ? ` is-tinted zt-${theme.id}` : "";
               return (
                 <button
@@ -3053,11 +3059,7 @@ export default function Home() {
                   className={`${theme.id}${tint}${selected ? " selected" : ""}`}
                   aria-pressed={selected}
                   onClick={() => {
-                    setSettings((current) => ({
-                      ...current,
-                      meterTheme: theme.id,
-                      meterStyle: current.meterStyle === "cyber" ? "cyber" : "future",
-                    }));
+                    setSettings((current) => ({ ...current, meterTheme: theme.id }));
                     themeDialog.current?.close();
                   }}
                 >
