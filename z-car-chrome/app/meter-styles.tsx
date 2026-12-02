@@ -7,7 +7,8 @@
 
 import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { WEEKDAY_ELEMENT_COLORS } from "./workday-marks";
-import type { MeterStyle } from "./settings-store";
+import type { MeterStyle, MeterTheme } from "./settings-store";
+import { CYBER_BASE, cyberMapColors, RETRO_ACCENT_BASE } from "./theme-colors";
 import { zoneLengthText } from "./speed-zone";
 
 const BOARD_W = 1024;
@@ -448,8 +449,12 @@ function Hit({
 // 細かくざらついた黒い樹脂の板に、縁取った3つの表示窓(左・真ん中・右の列)を置く。
 // ------------------------------------------------------------------
 
+/**
+ * 80年代の色。水色(cyan)はアクセントで、メーターの色選びに合わせて変わるので CSS の変数で書く
+ * (値は theme-colors.ts が車の #app に付け、何も付いていない所では globals.css の :root にある今までの水色)。
+ */
 const RETRO = {
-  cyan: "#52ffd6",
+  cyan: "var(--rt-accent)",
   amber: "#ffb02e",
   green: "#7dff4f",
   yellow: "#ffe23a",
@@ -580,7 +585,7 @@ const DOT_ICONS: Record<string, string[]> = {
   storm: [".....CCC....", "....CCCCC...", "..CC.CCCCC..", ".CCCCCCCCCC.", "CCCCCCCCCCCC", ".CCCCSSCCCC.", ".....SS.....", "....SSSS....", "......SS....", ".....S......"],
   fog: ["............", "CCCCCCCCCC..", "............", "..CCCCCCCCCC", "............", "CCCCCCCCCC..", "............", "..CCCCCCCCCC", "............", "............"],
 };
-const DOT_COLORS: Record<string, string> = { S: RETRO.amber, C: "#c8fff3", R: RETRO.cyan, W: "#ffffff" };
+const DOT_COLORS: Record<string, string> = { S: RETRO.amber, C: "#c8fff3", R: RETRO_ACCENT_BASE.accent, W: "#ffffff" };
 const dotIconName = (kind: WeatherKind, isDay: boolean) =>
   kind === "clear" ? (isDay ? "sun" : "moon") : kind === "partly" ? (isDay ? "partly" : "partlyNight") : kind;
 
@@ -1296,45 +1301,34 @@ export function RetroCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
 }
 
 // ------------------------------------------------------------------
-// 緑一色のサイバーパンク(送ってもらった緑のパックの絵に寄せる)。
+// 1色のサイバーパンク(送ってもらった緑のパックの絵に寄せる。色はメーターの色選びに合わせて変わる。theme-colors.ts)。
 // 80年代と同じ配置(地図・LIST・START・押せる所も同じ)で、見た目だけ替える。
 // 太い平らな緑の線で囲む(角を切り、左上に見出しの札が一段高く出て、上の辺に太い張り出し)。
 // ▶▶▶ と斜線を添え、光らせない。数字と大きな英字は横に広い Michroma、
 // 小さな説明は縦長で字の間を広くとった Rajdhani(どちらも app/fonts に入れてある)。
 // ------------------------------------------------------------------
 
+/**
+ * サイバーの色。メーターの色選びに合わせて変わるので、CSS の変数で書く(値は theme-colors.ts が
+ * 車の #app に付け、何も付いていない所では globals.css の :root にある今までの緑になる)。
+ */
 const CYBER = {
-  on: "#19f59b",
-  hi: "#d4ffe8",
-  mid: "#14c47c",
-  dim: "#11583b",
-  ground: "#070908",
-  panel: "#020504",
-  ink: "#00170c",
+  on: "var(--cy-on)",
+  hi: "var(--cy-hi)",
+  mid: "var(--cy-mid)",
+  dim: "var(--cy-dim)",
+  ground: "var(--cy-ground)",
+  panel: "var(--cy-panel)",
+  ink: "var(--cy-ink)",
 };
 /** 消えている棒や札の濃さ。 */
 const CYBER_OFF = 0.13;
 
-/** サイバーの地図の色(Google マップの styles): 黒い下地に、明るさの違う緑の道。字は町の名前だけ。 */
-export const CYBER_MAP_LOOK: typeof RETRO_MAP_LOOK = {
+/** サイバーの地図(Google マップ)。色はメーターの色選びに合わせる(theme-colors.ts)。縮尺は80年代と同じ。 */
+export const cyberMapLook = (theme: MeterTheme): typeof RETRO_MAP_LOOK => ({
   zoom: RETRO_MAP_LOOK.zoom,
-  background: "#010805",
-  styles: [
-    { elementType: "geometry", stylers: [{ color: "#010805" }] },
-    { elementType: "labels", stylers: [{ visibility: "off" }] },
-    { featureType: "administrative.locality", elementType: "labels.text", stylers: [{ visibility: "on" }] },
-    { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#19f59b" }] },
-    { featureType: "administrative.locality", elementType: "labels.text.stroke", stylers: [{ color: "#010805" }, { weight: 3 }] },
-    { featureType: "administrative", elementType: "geometry", stylers: [{ visibility: "off" }] },
-    { featureType: "poi", stylers: [{ visibility: "off" }] },
-    { featureType: "transit", stylers: [{ visibility: "off" }] },
-    { featureType: "landscape.man_made", elementType: "geometry", stylers: [{ color: "#03140b" }] },
-    { featureType: "road.local", elementType: "geometry", stylers: [{ color: "#0d5234" }] },
-    { featureType: "road.arterial", elementType: "geometry", stylers: [{ color: "#13a568" }] },
-    { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#19f59b" }] },
-    { featureType: "water", elementType: "geometry", stylers: [{ color: "#032a1b" }] },
-  ],
-};
+  ...cyberMapColors(theme),
+});
 
 /** 速さの数字の右の端と、その右の説明(SPEED・km/h)は 10 右から。回転数の字の下の位置(見出しの札の下)。 */
 const SPEED_X = 466;
@@ -1690,7 +1684,7 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
         orient={orient}
         badge={
           <svg className="ms-cy-loc" viewBox="0 0 112 22" aria-hidden="true">
-            <path d="M1 1H111L104 21H1Z" fill="#000a05" fillOpacity=".88" stroke={CYBER.on} strokeWidth="1.5" />
+            <path d="M1 1H111L104 21H1Z" fill="var(--cy-black)" fillOpacity=".88" stroke={CYBER.on} strokeWidth="1.5" />
             {cyText("loc", 8, 15, "LOCATION", { size: 11 })}
             {[80, 87, 94].map((x) => (
               <rect key={x} x={x} y="7.5" width="4" height="7" fill={CYBER.on} />
@@ -1819,24 +1813,24 @@ export function MeterStyleThumb({ style }: { style: MeterStyle }) {
   if (style === "cyber") {
     return (
       <svg viewBox="0 0 120 70" className="ms-thumb" aria-hidden="true">
-        <rect width="120" height="70" fill={CYBER.ground} />
-        <path d="M5 11L11 5H40L46 11H109L115 17V59L109 65H5Z" fill={CYBER.panel} stroke={CYBER.on} strokeWidth="1.6" />
-        <polygon points="80,11 104,11 101,14 83,14" fill={CYBER.on} />
+        <rect width="120" height="70" fill={CYBER_BASE.ground} />
+        <path d="M5 11L11 5H40L46 11H109L115 17V59L109 65H5Z" fill={CYBER_BASE.panel} stroke={CYBER_BASE.on} strokeWidth="1.6" />
+        <polygon points="80,11 104,11 101,14 83,14" fill={CYBER_BASE.on} />
         {Array.from({ length: 14 }, (_, i) => (
           <polygon
             key={i}
             points={`${12 + i * 6.6 + 2},${r2(29 - i * 0.9)} ${12 + i * 6.6 + 5.6},${r2(29 - i * 0.9)} ${12 + i * 6.6 + 3.6},34 ${12 + i * 6.6},34`}
-            fill={CYBER.on}
+            fill={CYBER_BASE.on}
             opacity={i < 6 ? 1 : CYBER_OFF}
           />
         ))}
-        <text x="12" y="57" fill={CYBER.on} fontSize="17" style={{ fontFamily: '"Michroma", sans-serif' }}>
+        <text x="12" y="57" fill={CYBER_BASE.on} fontSize="17" style={{ fontFamily: '"Michroma", sans-serif' }}>
           58
         </text>
-        <text x="57" y="57" fill={CYBER.on} fontSize="8" fontWeight="700" style={{ fontFamily: '"Rajdhani", sans-serif' }}>
+        <text x="57" y="57" fill={CYBER_BASE.on} fontSize="8" fontWeight="700" style={{ fontFamily: '"Rajdhani", sans-serif' }}>
           km/h
         </text>
-        <g fill={CYBER.on}>
+        <g fill={CYBER_BASE.on}>
           <polygon points="88,55 93,58 88,61" />
           <polygon points="95,55 100,58 95,61" />
           <polygon points="102,55 107,58 102,61" />
@@ -1853,10 +1847,10 @@ export function MeterStyleThumb({ style }: { style: MeterStyle }) {
         {Array.from({ length: 16 }, (_, i) => (
           <rect key={i} x={8 + i * 6.6} y={24 - i * 0.9} width="4.6" height={4 + i * 0.9} fill={i > 13 ? RETRO.red : i > 10 ? RETRO.yellow : RETRO.green} opacity={i < 6 ? 1 : 0.14} />
         ))}
-        <text x="10" y="60" fill={RETRO.cyan} fontSize="30" fontWeight="700" fontStyle="italic" fontFamily="monospace" letterSpacing="-1">
+        <text x="10" y="60" fill={RETRO_ACCENT_BASE.accent} fontSize="30" fontWeight="700" fontStyle="italic" fontFamily="monospace" letterSpacing="-1">
           58
         </text>
-        <text x="64" y="60" fill={RETRO.cyan} fontSize="8" fontFamily="monospace">
+        <text x="64" y="60" fill={RETRO_ACCENT_BASE.accent} fontSize="8" fontFamily="monospace">
           km/h
         </text>
         <rect x="88" y="34" width="24" height="26" rx="3" fill="#03200f" stroke="#2a3534" />

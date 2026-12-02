@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSharedSync } from "../hooks/use-shared-sync";
 import { useTripExpiry } from "../hooks/use-trip-expiry";
 import {
+  addStarredPlace,
+  createPlaceId,
   defaults,
   fuelMonthName,
   fuelSummaryMonth,
@@ -22,12 +24,13 @@ import {
   moveNavChoice,
   NEW_PLACE_KEY,
   PHONE_LONG_EDGE_MAX,
+  placeAddress,
+  placeLabel,
   readSettings,
   readSyncKeyFromHash,
   registerTrip,
   resolveStartTarget,
   saveNavChoice,
-  createTrip,
   tripAddress,
   tripChoice,
   tripRegistered,
@@ -40,6 +43,7 @@ import {
   type Settings,
 } from "../settings-store";
 import { DEFAULT_GMAPS_KEY } from "../google-maps";
+import { cyberStyle, retroStyle } from "../theme-colors";
 import { MeterDesignGauge, SAMPLE_GAUGE_VALUES } from "../meter-designs";
 import { MeterStyleThumb, SegNumber } from "../meter-styles";
 import {
@@ -49,7 +53,6 @@ import {
   shareUrlFor,
   type PlaceDraft,
   type PlaceImportError,
-  type TripDraft,
 } from "../place-import";
 import { issueParkToken, parkUrlFor } from "../parking";
 import { StarMark } from "../star-mark";
@@ -142,7 +145,7 @@ const PASTE_NOTES: Record<PlaceImportError | "clipboard", string> = {
   clipboard: "貼り付けできませんでした。もう一度押して「ペースト」を選んでください",
   empty: "コピーされていません。Google マップで「共有」→「コピー」を押してください",
   unlinked: "車とつなぐと、Google マップのリンクから読み取れます",
-  unreadable: "場所を読み取れませんでした。名前と住所を入れてください",
+  unreadable: "場所を読み取れませんでした。住所を入れてください",
   network: "読み取れませんでした。電波のよい所でもう一度押してください",
   notmaps: "Google マップのリンクだけ読めます。Google マップで「共有」→「コピー」してください",
 };
@@ -219,8 +222,8 @@ export default function PhoneSettingsPage() {
   const [themesOpen, setThemesOpen] = useState(false);
   // Google マップのコピーを読み取っているところ。
   const [pasting, setPasting] = useState(false);
-  // 貼り付けて読んだ場所(「今回だけ」にするときの、長めの名前と場所)。
-  const [pasted, setPasted] = useState<TripDraft | null>(null);
+  // 貼り付けて足した(★を移した)場所。少しのあいだ一覧で枠を光らせる。
+  const [freshKey, setFreshKey] = useState<string | null>(null);
   // 「Google マップから直接送る」(ショートカットの作り方)を開いているところ。
   const [shortcutOpen, setShortcutOpen] = useState(false);
   const [shortcutFailed, setShortcutFailed] = useState(false);
@@ -545,8 +548,8 @@ export default function PhoneSettingsPage() {
   };
 
   /**
-   * Google マップで「共有」→「コピー」した場所を読み取り、新しい目的地の欄に入れる。
-   * 中身を確かめて「追加する」を押すと、目的地に入って車にも届く。
+   * Google マップで「共有」→「コピー」した場所を読み取り、そのまま目的地に足して ★(車の START の行き先)にする。
+   * 名前は店名のまま(打たなくてよい)。同じ場所がもうあれば足さずに ★ を移す。
    */
   const pastePlace = async () => {
     if (pasting) return;
@@ -569,39 +572,18 @@ export default function PhoneSettingsPage() {
       }
       return;
     }
-    // 同じ行き先がもうあれば足さない(★を押せば、そこが START の行き先になる)。
+    // 同じ行き先がもうあれば足さずに、そこへ ★ を移す。
     const same = draft.places.find((place) => place.destination === result.draft.destination);
-    if (same) {
-      setToast(`「${same.label || result.draft.label}」は、もう目的地にあります。★ を押すと START の行き先になります`);
+    if (!same && draft.places.length >= MAX_PLACES) {
+      setToast(`目的地は${MAX_PLACES}件までです。要らない場所を消してください`);
       return;
     }
-    setEditKey(NEW_PLACE_KEY);
-    setEditDraft(result.draft);
-    setPasted(result.trip);
-    setToast("読み取りました。「今回だけ」か「追加する」を押してください");
-  };
-
-  /**
-   * 新しい目的地の欄の内容を、今回だけの行き先にする(一覧には足さない)。車の START がそこへ案内し、
-   * 着いたら消える。貼り付けて読んだ場所なら、長めの名前と、着いたかを見るための場所も使う。
-   */
-  const sendOnce = () => {
-    const destination = editDraft.destination.trim();
-    const read = pasted && pasted.destination === destination ? pasted : null;
-    const trip = createTrip({
-      // 名前を直していなければ、読んだ長めの名前(8文字で切っていない)にする。
-      label: read && Array.from(read.label).slice(0, MAX_DESTINATION_LABEL).join("") === editDraft.label.trim()
-        ? read.label
-        : editDraft.label,
-      destination,
-      lat: read?.lat ?? null,
-      lng: read?.lng ?? null,
-    });
-    if (!trip) return;
-    setDraft((current) => ({ ...current, trip }));
+    const id = same ? same.id : createPlaceId();
+    setDraft((current) => addStarredPlace(current, result.draft, id));
     setEditKey(null);
-    setPasted(null);
-    setToast(`今回だけ → ${tripChoice(trip).label}${sendNote}`);
+    setMenuKey(null);
+    setFreshKey(id);
+    setToast(same ? `START → ${placeLabel(same)}${sendNote}` : `追加して ★ にしました${sendNote}`);
   };
 
   /** 今回だけの行き先を消す(START は★の場所に戻る)。 */
@@ -677,6 +659,13 @@ export default function PhoneSettingsPage() {
     const timer = window.setTimeout(() => setArmedDelete(null), 3000);
     return () => window.clearTimeout(timer);
   }, [armedDelete]);
+
+  // 貼り付けて足した場所の枠は、4秒で消す。
+  useEffect(() => {
+    if (!freshKey) return;
+    const timer = window.setTimeout(() => setFreshKey(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [freshKey]);
 
   /**
    * 一覧の右の削除。1回目は「消す」に変えるだけで、もう一度押すと消す(間違えて消さないように)。
@@ -809,7 +798,7 @@ export default function PhoneSettingsPage() {
       }}
     >
       <label className="zr-field zr-field-wide">
-        <span>名前（{MAX_DESTINATION_LABEL}文字まで）</span>
+        <span>名前（空なら住所を出します）</span>
         <div>
           <input
             type="text"
@@ -832,16 +821,10 @@ export default function PhoneSettingsPage() {
           />
         </div>
       </label>
-      <div className={choice ? "zr-editor-actions" : "zr-editor-actions is-new"}>
+      <div className="zr-editor-actions">
         <button type="button" className="zr-ghost" onClick={() => setEditKey(null)}>
           やめる
         </button>
-        {/* 新しい場所は、一覧に登録せず「今回だけ」の行き先にもできる(食事のお店など)。 */}
-        {choice ? null : (
-          <button type="button" className="zr-once-go" disabled={!editDraft.destination.trim()} onClick={sendOnce}>
-            今回だけ
-          </button>
-        )}
         <button
           type="submit"
           className="zr-primary"
@@ -867,11 +850,13 @@ export default function PhoneSettingsPage() {
     setToast(linked ? "テーマを変えました・車に送ります" : "テーマを変えました");
   };
 
-  // --- メーターの色(近未来のテーマの色。選ぶと近未来のテーマになる) ---
+  // --- メーターの色(どのテーマでも使う。選んでもテーマはそのまま。サイバーは全体、80年代は水色の所がその色になる) ---
   const activeTheme = meterThemeInfo(draft.meterTheme);
+  const isCyber = activeStyle.id === "cyber";
+  const isRetro = activeStyle.id === "retro";
   const chooseTheme = (id: MeterTheme) => {
-    if (draft.meterTheme === id && isFuture) return;
-    setDraft((current) => ({ ...current, meterTheme: id, meterStyle: "future" }));
+    if (draft.meterTheme === id) return;
+    setDraft((current) => ({ ...current, meterTheme: id }));
     setToast(linked ? "メーターの色を変えました・車に送ります" : "メーターの色を変えました");
   };
 
@@ -890,6 +875,8 @@ export default function PhoneSettingsPage() {
       className={`zr${activeTheme.tinted ? ` is-tinted zt-${activeTheme.id}` : ""}`}
       data-theme={draft.meterTheme}
       data-style={draft.meterStyle}
+      // サイバーの色と80年代のアクセント(水色)は、メーターの色選びに合わせる(CSS の変数で渡す)。
+      style={isCyber ? cyberStyle(activeTheme.id) : isRetro ? retroStyle(activeTheme.id) : undefined}
       aria-busy={!ready}
     >
       {pairedNotice ? (
@@ -1345,7 +1332,10 @@ export default function PhoneSettingsPage() {
               return (
                 <li
                   key={choice.key}
-                  className={`${editing ? "is-editing" : ""}${starred ? " is-start" : ""}`.trim() || undefined}
+                  className={
+                    `${editing ? "is-editing" : ""}${starred ? " is-start" : ""}${freshKey === choice.key ? " is-fresh" : ""}`.trim() ||
+                    undefined
+                  }
                 >
                   <div className="zr-place-row">
                     <button
@@ -1369,7 +1359,7 @@ export default function PhoneSettingsPage() {
                         <b>{choice.label}</b>
                         {starred ? <em>START</em> : null}
                       </span>
-                      <span className="zr-place-addr">{choice.destination || "未登録"}</span>
+                      <span className="zr-place-addr">{placeAddress(choice.label, choice.destination) || "未登録"}</span>
                       <i aria-hidden="true" />
                     </button>
                     {choice.destination ? (
@@ -1418,7 +1408,8 @@ export default function PhoneSettingsPage() {
                   <small>目的地を追加</small>
                 </button>
               ) : null}
-              {/* Google マップで「共有」→「コピー」した場所を貼り付ける(一覧がいっぱいでも「今回だけ」にはできる)。 */}
+              {/* Google マップで「共有」→「コピー」した場所を貼り付けると、そのまま足して ★ にする
+                  (もうある場所なら ★ を移すだけなので、一覧がいっぱいでも押せる)。 */}
               <button
                 type="button"
                 className="zr-add is-paste"
@@ -1556,14 +1547,15 @@ export default function PhoneSettingsPage() {
                   );
                 })}
               </div>
-              {/* 色と形は、近未来のテーマのもの(選ぶと近未来のテーマになる)。 */}
+              {/* 色はどのテーマでも使う(選んでもテーマはそのまま。80年代は水色の所だけがその色になる)。
+                  形は近未来のテーマのもの(選ぶと近未来のテーマになる)。 */}
               <p className="zr-new-head">
                 <b>COLOR</b>
                 <small>{activeTheme.name}</small>
               </p>
               <div className="zr-swatches">
                 {METER_THEMES.map((theme) => {
-                  const active = isFuture && draft.meterTheme === theme.id;
+                  const active = draft.meterTheme === theme.id;
                   return (
                     <button
                       key={theme.id}
@@ -1610,7 +1602,7 @@ export default function PhoneSettingsPage() {
                 })}
               </div>
               <p className="zr-note">
-                色と形は、近未来のテーマで使います。
+                色はどのテーマでも使います(80年代は水色の所だけ)。形は近未来のテーマで使います。
               </p>
             </>
           ) : null}

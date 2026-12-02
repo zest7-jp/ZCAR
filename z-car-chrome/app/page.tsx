@@ -4,11 +4,22 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { useObd2, type ObdConnectionStatus } from "./hooks/use-obd2";
 import { useParkingReport } from "./hooks/use-parking-report";
 import { estimateFuel, sortFuelEntries } from "./fuel-estimate";
+import { cyberStyle, retroStyle } from "./theme-colors";
+import {
+  addRecentTrip,
+  RECENT_TRIPS_KEY,
+  recentAddress,
+  recentWhen,
+  sanitizeRecentTrips,
+  type RecentTrip,
+} from "./recent-trips";
 import { useSharedSync } from "./hooks/use-shared-sync";
 import { useTripExpiry } from "./hooks/use-trip-expiry";
 import {
+  addStarredPlace,
   buildSyncHandoffUrl,
   CAR_DEVICE_KEY,
+  createTrip,
   defaults,
   generateSyncKey,
   listNavChoices,
@@ -23,6 +34,7 @@ import {
   meterThemeInfo,
   MIN_SYNC_KEY_LENGTH,
   NEW_PLACE_KEY,
+  placeAddress,
   PHONE_LONG_EDGE_MAX,
   fuelMonthName,
   fuelSummaryMonth,
@@ -40,7 +52,7 @@ import {
 import { MeterDesignGauge, type GaugeValues } from "./meter-designs";
 import {
   MeterStyleThumb,
-  CYBER_MAP_LOOK,
+  cyberMapLook,
   CyberCluster,
   FuelTrend,
   RETRO_MAP_LOOK,
@@ -544,7 +556,10 @@ export default function Home() {
   >("idle");
   const destDialog = useRef<HTMLDialogElement>(null);
   // 目的地ダイアログ: 「選ぶ」か「編集」か。編集中はどの場所かも覚える。
-  const [destMode, setDestMode] = useState<"pick" | "edit">("pick");
+  // 目的地の窓: 最近(ナビを始めた場所の直近10件)・登録した場所(★を選ぶ)・場所を直す。
+  const [destMode, setDestMode] = useState<"recent" | "pick" | "edit">("pick");
+  // 最近の行き先(START でナビを始めた場所。新しい順に10件まで。この車載機だけに覚える)。
+  const [recentTrips, setRecentTrips] = useState<RecentTrip[]>([]);
   const [destEditKey, setDestEditKey] = useState<string | null>(null);
   const [destDraft, setDestDraft] = useState({ label: "", destination: "" });
   const themeDialog = useRef<HTMLDialogElement>(null);
@@ -601,6 +616,7 @@ export default function Home() {
     setCenter: (point: { lat: number; lng: number }) => void;
     setZoom: (zoom: number) => void;
     moveCamera: (camera: Record<string, unknown>) => void;
+    setOptions: (options: Record<string, unknown>) => void;
   } | null>(null);
   // 80年代の地図の縮尺(＋・− で変える。車だけに覚える)。
   const [retroZoom, setRetroZoom] = useState(readRetroZoom);
@@ -744,6 +760,11 @@ export default function Home() {
       }
     } catch {
       setSettings(defaults);
+    }
+    try {
+      setRecentTrips(sanitizeRecentTrips(JSON.parse(localStorage.getItem(RECENT_TRIPS_KEY) || "[]")));
+    } catch {
+      // 読めなければ、最近の行き先は空から。
     }
     const updateClocks = () => {
       setClock(hm());
@@ -1464,6 +1485,7 @@ export default function Home() {
   // 地図はメーター(近未来のどちらの形と、80年代・サイバーのテーマに地図がある)を出しているときだけ作る。
   // 地図の器はテーマ(近未来なら形)ごとに違う。
   const meterStyleId = meterStyleInfo(settings.meterStyle).id;
+  const meterThemeId = meterThemeInfo(settings.meterTheme).id;
   const mapHost = showFuel
     ? null
     : meterStyleId === "future"
@@ -1498,6 +1520,7 @@ export default function Home() {
             setCenter: (point: { lat: number; lng: number }) => void;
             setZoom: (zoom: number) => void;
             moveCamera: (camera: Record<string, unknown>) => void;
+            setOptions: (options: Record<string, unknown>) => void;
           };
           event: {
             addListenerOnce: (
@@ -1508,12 +1531,13 @@ export default function Home() {
           };
         };
         if (!greenGmapRef.current) {
-          // 80年代のテーマは昔の車の緑の画面ふう、サイバーは黒に明るさの違う緑の道の地図にする。
+          // 80年代のテーマは昔の車の緑の画面ふう、サイバーは黒に明るさの違う線の道の地図にする
+          // (サイバーの線の色は、メーターの色選びに合わせる)。
           const look =
             mapHost === "retro"
               ? RETRO_MAP_LOOK
               : mapHost === "cyber"
-                ? CYBER_MAP_LOOK
+                ? cyberMapLook(meterThemeId)
                 : {
                   zoom: GREEN_METER_MAP_ZOOM,
                   styles: GREEN_METER_MAP_STYLES,
@@ -1548,7 +1572,14 @@ export default function Home() {
       cancelled = true;
     };
     // 地図の向きを変えると地図の置き場所の大きさが変わるので、そのときも今の場所に合わせ直す。
-  }, [mapHost, location, mapsApiKey, mapHeadingUp]);
+  }, [mapHost, location, mapsApiKey, mapHeadingUp, meterThemeId]);
+
+  // サイバーの地図を作ったあとにメーターの色を変えたら、地図の色も合わせる。
+  useEffect(() => {
+    if (mapHost !== "cyber" || !greenMapReady) return;
+    const look = cyberMapLook(meterThemeId);
+    greenGmapRef.current?.setOptions({ styles: look.styles, backgroundColor: look.background });
+  }, [mapHost, meterThemeId, greenMapReady]);
 
   // オービスに近づいている間は、近づくほど拡大する(通り過ぎたら、選んだ縮尺に戻る)。
   const retroMapZoom = orbisAlert ? Math.max(retroZoom, orbisAlert.zoom) : retroZoom;
@@ -2018,6 +2049,9 @@ export default function Home() {
   };
 
   const openDestDialog = () => {
+    // 最近の行き先があれば「最近」から開く(無ければ登録した場所)。
+    setDestMode(recentTrips.length ? "recent" : "pick");
+    setDestEditKey(null);
     destDialog.current?.showModal();
     // ★の場所が一覧の下のほうにあっても、開いたときに見えるようにする。
     destDialog.current
@@ -2029,6 +2063,25 @@ export default function Home() {
     destDialog.current?.close();
     setDestMode("pick");
     setDestEditKey(null);
+  };
+
+  /**
+   * 最近の行き先を START の行き先(★)にする。登録した場所ならそこへ★を移し、登録していなければ目的地に足して★に
+   * する(スマホにも届く)。目的地がいっぱいで足せないときだけ、今回だけの行き先にする。
+   */
+  const pickRecentTrip = (trip: RecentTrip) => {
+    // いまの START の行き先と同じなら、そのまま閉じる。
+    if (navTarget?.destination === trip.destination) {
+      closeDestDialog();
+      return;
+    }
+    setSettings((current) => {
+      const next = addStarredPlace(current, { label: trip.label, destination: trip.destination });
+      if (next !== current) return next;
+      const once = createTrip({ label: trip.label, destination: trip.destination, lat: trip.lat, lng: trip.lng });
+      return once ? { ...current, trip: once } : current;
+    });
+    closeDestDialog();
   };
 
   const beginNavigation = async (
@@ -2190,7 +2243,26 @@ export default function Home() {
     workDays,
   };
   const startNavigation = navTarget
-    ? () => void beginNavigation(navTarget.destination, "DESTINATION")
+    ? () => {
+        // 最近の行き先に残す(目的地の「最近」タブに、新しい順に10件まで)。すぐに Google マップへ
+        // 切り替わることがあるので、画面を描き直すのを待たずに、ここで車載機に書いておく。
+        const next = addRecentTrip(
+          recentTrips,
+          {
+            label: navTarget.label,
+            destination: navTarget.destination,
+            lat: navTarget.once ? (settings.trip?.lat ?? null) : null,
+            lng: navTarget.once ? (settings.trip?.lng ?? null) : null,
+          },
+        );
+        setRecentTrips(next);
+        try {
+          localStorage.setItem(RECENT_TRIPS_KEY, JSON.stringify(next));
+        } catch {
+          // 覚えられなくても、ナビは始める。
+        }
+        void beginNavigation(navTarget.destination, "DESTINATION");
+      }
     : null;
 
   const recordFuelEntry = () => {
@@ -2322,6 +2394,14 @@ export default function Home() {
             ? `meter-theme-${activeTheme.id}${activeTheme.tinted ? ` meter-tinted zt-${activeTheme.id}` : ""}`
             : `meter-style-${activeStyle.id}`
         }`}
+        // サイバーの色と80年代のアクセント(水色)は、メーターの色選びに合わせる(CSS の変数で渡す)。
+        style={
+          activeStyle.id === "cyber"
+            ? cyberStyle(activeTheme.id)
+            : activeStyle.id === "retro"
+              ? retroStyle(activeTheme.id)
+              : undefined
+        }
         aria-label="Z CAR"
       >
         {/* ターコイズのメーターは四隅の操作だけで完結するので、上のバーは
@@ -2732,10 +2812,7 @@ export default function Home() {
                 <button
                   type="button"
                   className="green-navi-card green-card-button"
-                  onClick={() =>
-                    navTarget &&
-                    void beginNavigation(navTarget.destination, "DESTINATION")
-                  }
+                  onClick={() => startNavigation?.()}
                   disabled={!navTarget}
                   aria-label={
                     navTarget
@@ -2966,13 +3043,14 @@ export default function Home() {
               );
             })}
           </div>
-          <p className="meter-theme-subhead">FUTURE COLOR<small>近未来のテーマの色</small></p>
-          {/* 8色。どれも同じ盤面で、ターコイズとオレンジは専用の CSS、
-              ほかは globals.css の .zt-<名前> の色を共通の決まりで使う。
-              形はここでは選ばず、メーターの真ん中を押して変える。色を選ぶと近未来のテーマになる。 */}
+          <p className="meter-theme-subhead">COLOR<small>メーターの色(80年代は水色の所)</small></p>
+          {/* 8色。近未来はどれも同じ盤面で、ターコイズとオレンジは専用の CSS、
+              ほかは globals.css の .zt-<名前> の色を共通の決まりで使う。サイバーと80年代は theme-colors.ts で色を作る(80年代は水色の所だけ)。
+              形はここでは選ばず、メーターの真ん中を押して変える。色を選んでもテーマはそのまま
+              (サイバーは全体、80年代はアクセントの水色の所がその色になる)。 */}
           <div className="meter-theme-options">
             {METER_THEMES.map((theme) => {
-              const selected = isFuture && activeTheme.id === theme.id;
+              const selected = activeTheme.id === theme.id;
               const tint = theme.tinted ? ` is-tinted zt-${theme.id}` : "";
               return (
                 <button
@@ -2981,7 +3059,7 @@ export default function Home() {
                   className={`${theme.id}${tint}${selected ? " selected" : ""}`}
                   aria-pressed={selected}
                   onClick={() => {
-                    setSettings((current) => ({ ...current, meterTheme: theme.id, meterStyle: "future" }));
+                    setSettings((current) => ({ ...current, meterTheme: theme.id }));
                     themeDialog.current?.close();
                   }}
                 >
@@ -3059,7 +3137,17 @@ export default function Home() {
       <dialog ref={destDialog}>
         <div className="dialog-card dest-card">
           <h2>目的地</h2>
-          <div className="dest-tabs">
+          <div className="dest-tabs is-three">
+            <button
+              type="button"
+              className={destMode === "recent" ? "is-active" : undefined}
+              onClick={() => {
+                setDestMode("recent");
+                setDestEditKey(null);
+              }}
+            >
+              最近
+            </button>
             <button
               type="button"
               className={destMode === "pick" ? "is-active" : undefined}
@@ -3068,7 +3156,7 @@ export default function Home() {
                 setDestEditKey(null);
               }}
             >
-              選ぶ
+              登録した場所
             </button>
             <button
               type="button"
@@ -3079,7 +3167,38 @@ export default function Home() {
             </button>
           </div>
 
-          {destMode === "pick" ? (
+          {destMode === "recent" ? (
+            recentTrips.length ? (
+              // 最近の行き先(新しい順)。押すとその場所が START の行き先になって閉じる。
+              <div className="dest-choices is-recent">
+                {recentTrips.map((trip) => {
+                  const current = navTarget?.destination === trip.destination;
+                  return (
+                    <button
+                      key={trip.destination}
+                      type="button"
+                      className={current ? "is-active" : undefined}
+                      aria-pressed={current}
+                      onClick={() => pickRecentTrip(trip)}
+                    >
+                      <svg className="recent-mark" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5" />
+                        <path d="M12 7.5V12l3 2" />
+                      </svg>
+                      <b>{trip.label}</b>
+                      <small>
+                        {recentWhen(trip.at, today)}・{recentAddress(trip)}
+                      </small>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="settings-hint">
+                まだありません。START でナビを始めた場所が、ここに新しい順で10件まで残ります。
+              </p>
+            )
+          ) : destMode === "pick" ? (
             navChoices.length || onceChoice ? (
               <div className="dest-choices is-pick">
                 {/* 今回だけの行き先(スマホから送った一度きりの所)。あるあいだは、ここが START の行き先。 */}
@@ -3109,7 +3228,7 @@ export default function Home() {
                     >
                       <StarMark filled={starred} />
                       <b>{choice.label}</b>
-                      <small>{choice.destination}</small>
+                      <small>{placeAddress(choice.label, choice.destination)}</small>
                     </button>
                   );
                 })}
@@ -3133,7 +3252,7 @@ export default function Home() {
                   : "新しい目的地を足します"}
               </p>
               <label>
-                名前({MAX_DESTINATION_LABEL}文字まで)
+                名前(空なら住所を出します)
                 <input
                   type="text"
                   value={destDraft.label}
@@ -3189,7 +3308,7 @@ export default function Home() {
                   onClick={() => openDestEditor(choice)}
                 >
                   <b>{choice.label}</b>
-                  <small>{choice.destination || "未登録"}</small>
+                  <small>{placeAddress(choice.label, choice.destination) || "未登録"}</small>
                 </button>
               ))}
               {settings.places.length < MAX_PLACES ? (

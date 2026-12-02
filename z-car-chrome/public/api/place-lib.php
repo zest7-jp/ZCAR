@@ -209,10 +209,10 @@ function resolvePlace(string $text)
 const PIN_LABEL = '地図の場所';
 
 /**
- * 読んだ場所から、目的地の名前(ふつうは8文字まで)と行き先を作る。
+ * 読んだ場所から、目的地の名前(ふつうは30文字まで。画面側の MAX_DESTINATION_LABEL と同じ)と行き先を作る。
  * 名前と住所があれば両方(ナビが店を見つけやすい)。住所が無ければ場所(緯度,経度)。
  */
-function placeEntry(array $place, int $labelLength = 8): ?array
+function placeEntry(array $place, int $labelLength = 30): ?array
 {
     $name = trim((string) ($place['name'] ?? ''));
     $address = trim((string) ($place['address'] ?? ''));
