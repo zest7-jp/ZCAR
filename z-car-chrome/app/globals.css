@@ -6745,6 +6745,32 @@ dialog::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(3px); }
   filter: drop-shadow(0 0 5px rgba(111, 227, 234, .55));
 }
 
+/*
+ * 「最近」: START でナビを始めた場所の直近10件を、2列の大きなボタンで(押すと START の行き先になる)。
+ * 左に時計の印、右に名前と「今日・住所」。いまの START の行き先は光らせる。
+ */
+.dest-choices.is-recent {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: 60vh;
+}
+.dest-choices.is-recent button {
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  padding: 9px 12px;
+}
+.dest-choices.is-recent .recent-mark { grid-row: 1 / span 2; }
+.dest-choices.is-recent button b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-mark {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #8b97a3;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.dest-choices button.is-active .recent-mark { stroke: #6fe3ea; filter: drop-shadow(0 0 5px rgba(111, 227, 234, .55)); }
+
 /* 「場所を直す」の一番下: 目的地を足す。 */
 .dest-choices button.dest-add {
   border-style: dashed;
@@ -6757,13 +6783,15 @@ dialog::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(3px); }
   letter-spacing: .14em;
 }
 
-/* 目的地ダイアログの「選ぶ / 場所を直す」切り替え。 */
+/* 目的地ダイアログの「最近 / 登録した場所 / 場所を直す」切り替え。 */
 .dest-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-bottom: 12px;
 }
+/* 最近・登録した場所・場所を直す の3つ。 */
+.dest-tabs.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .dest-tabs button {
   padding: 10px 8px;

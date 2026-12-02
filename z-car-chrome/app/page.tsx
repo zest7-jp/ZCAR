@@ -4,11 +4,20 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { useObd2, type ObdConnectionStatus } from "./hooks/use-obd2";
 import { useParkingReport } from "./hooks/use-parking-report";
 import { estimateFuel, sortFuelEntries } from "./fuel-estimate";
+import {
+  addRecentTrip,
+  RECENT_TRIPS_KEY,
+  recentAddress,
+  recentWhen,
+  sanitizeRecentTrips,
+  type RecentTrip,
+} from "./recent-trips";
 import { useSharedSync } from "./hooks/use-shared-sync";
 import { useTripExpiry } from "./hooks/use-trip-expiry";
 import {
   buildSyncHandoffUrl,
   CAR_DEVICE_KEY,
+  createTrip,
   defaults,
   generateSyncKey,
   listNavChoices,
@@ -544,7 +553,10 @@ export default function Home() {
   >("idle");
   const destDialog = useRef<HTMLDialogElement>(null);
   // 目的地ダイアログ: 「選ぶ」か「編集」か。編集中はどの場所かも覚える。
-  const [destMode, setDestMode] = useState<"pick" | "edit">("pick");
+  // 目的地の窓: 最近(ナビを始めた場所の直近10件)・登録した場所(★を選ぶ)・場所を直す。
+  const [destMode, setDestMode] = useState<"recent" | "pick" | "edit">("pick");
+  // 最近の行き先(START でナビを始めた場所。新しい順に10件まで。この車載機だけに覚える)。
+  const [recentTrips, setRecentTrips] = useState<RecentTrip[]>([]);
   const [destEditKey, setDestEditKey] = useState<string | null>(null);
   const [destDraft, setDestDraft] = useState({ label: "", destination: "" });
   const themeDialog = useRef<HTMLDialogElement>(null);
@@ -744,6 +756,11 @@ export default function Home() {
       }
     } catch {
       setSettings(defaults);
+    }
+    try {
+      setRecentTrips(sanitizeRecentTrips(JSON.parse(localStorage.getItem(RECENT_TRIPS_KEY) || "[]")));
+    } catch {
+      // 読めなければ、最近の行き先は空から。
     }
     const updateClocks = () => {
       setClock(hm());
@@ -2018,6 +2035,9 @@ export default function Home() {
   };
 
   const openDestDialog = () => {
+    // 最近の行き先があれば「最近」から開く(無ければ登録した場所)。
+    setDestMode(recentTrips.length ? "recent" : "pick");
+    setDestEditKey(null);
     destDialog.current?.showModal();
     // ★の場所が一覧の下のほうにあっても、開いたときに見えるようにする。
     destDialog.current
@@ -2029,6 +2049,26 @@ export default function Home() {
     destDialog.current?.close();
     setDestMode("pick");
     setDestEditKey(null);
+  };
+
+  /**
+   * 最近の行き先を START の行き先にする。登録した場所と同じ行き先なら★をそこへ移し(今回だけの行き先は消える)、
+   * それ以外は今回だけの行き先にする(スマホにも届く)。
+   */
+  const pickRecentTrip = (trip: RecentTrip) => {
+    // いまの START の行き先と同じなら、そのまま閉じる。
+    if (navTarget?.destination === trip.destination) {
+      closeDestDialog();
+      return;
+    }
+    const place = navChoices.find((choice) => choice.destination === trip.destination);
+    if (place) {
+      setSettings((current) => ({ ...current, startTarget: place.key, trip: null }));
+    } else {
+      const once = createTrip({ label: trip.label, destination: trip.destination, lat: trip.lat, lng: trip.lng });
+      if (once) setSettings((current) => ({ ...current, trip: once }));
+    }
+    closeDestDialog();
   };
 
   const beginNavigation = async (
@@ -2190,7 +2230,26 @@ export default function Home() {
     workDays,
   };
   const startNavigation = navTarget
-    ? () => void beginNavigation(navTarget.destination, "DESTINATION")
+    ? () => {
+        // 最近の行き先に残す(目的地の「最近」タブに、新しい順に10件まで)。すぐに Google マップへ
+        // 切り替わることがあるので、画面を描き直すのを待たずに、ここで車載機に書いておく。
+        const next = addRecentTrip(
+          recentTrips,
+          {
+            label: navTarget.label,
+            destination: navTarget.destination,
+            lat: navTarget.once ? (settings.trip?.lat ?? null) : null,
+            lng: navTarget.once ? (settings.trip?.lng ?? null) : null,
+          },
+        );
+        setRecentTrips(next);
+        try {
+          localStorage.setItem(RECENT_TRIPS_KEY, JSON.stringify(next));
+        } catch {
+          // 覚えられなくても、ナビは始める。
+        }
+        void beginNavigation(navTarget.destination, "DESTINATION");
+      }
     : null;
 
   const recordFuelEntry = () => {
@@ -2732,10 +2791,7 @@ export default function Home() {
                 <button
                   type="button"
                   className="green-navi-card green-card-button"
-                  onClick={() =>
-                    navTarget &&
-                    void beginNavigation(navTarget.destination, "DESTINATION")
-                  }
+                  onClick={() => startNavigation?.()}
                   disabled={!navTarget}
                   aria-label={
                     navTarget
@@ -3059,7 +3115,17 @@ export default function Home() {
       <dialog ref={destDialog}>
         <div className="dialog-card dest-card">
           <h2>目的地</h2>
-          <div className="dest-tabs">
+          <div className="dest-tabs is-three">
+            <button
+              type="button"
+              className={destMode === "recent" ? "is-active" : undefined}
+              onClick={() => {
+                setDestMode("recent");
+                setDestEditKey(null);
+              }}
+            >
+              最近
+            </button>
             <button
               type="button"
               className={destMode === "pick" ? "is-active" : undefined}
@@ -3068,7 +3134,7 @@ export default function Home() {
                 setDestEditKey(null);
               }}
             >
-              選ぶ
+              登録した場所
             </button>
             <button
               type="button"
@@ -3079,7 +3145,38 @@ export default function Home() {
             </button>
           </div>
 
-          {destMode === "pick" ? (
+          {destMode === "recent" ? (
+            recentTrips.length ? (
+              // 最近の行き先(新しい順)。押すとその場所が START の行き先になって閉じる。
+              <div className="dest-choices is-recent">
+                {recentTrips.map((trip) => {
+                  const current = navTarget?.destination === trip.destination;
+                  return (
+                    <button
+                      key={trip.destination}
+                      type="button"
+                      className={current ? "is-active" : undefined}
+                      aria-pressed={current}
+                      onClick={() => pickRecentTrip(trip)}
+                    >
+                      <svg className="recent-mark" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5" />
+                        <path d="M12 7.5V12l3 2" />
+                      </svg>
+                      <b>{trip.label}</b>
+                      <small>
+                        {recentWhen(trip.at, today)}・{recentAddress(trip)}
+                      </small>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="settings-hint">
+                まだありません。START でナビを始めた場所が、ここに新しい順で10件まで残ります。
+              </p>
+            )
+          ) : destMode === "pick" ? (
             navChoices.length || onceChoice ? (
               <div className="dest-choices is-pick">
                 {/* 今回だけの行き先(スマホから送った一度きりの所)。あるあいだは、ここが START の行き先。 */}
