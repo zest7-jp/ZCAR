@@ -26,9 +26,10 @@ const MAX_BODY_BYTES = 262144;
 // 給油記録の上限(過去の記録をまとめて入れても数年分は残る数)。
 const MAX_FUEL_ENTRIES = 500;
 const MAP_DESTINATION_COUNT = 5;
-const MAX_DESTINATION_LABEL = 8;
+/** 目的地の名前の長さと数(画面側の MAX_DESTINATION_LABEL・MAX_PLACES と同じ)。 */
+const MAX_DESTINATION_LABEL = 30;
 const MAX_DESTINATION_TEXT = 200;
-const MAX_PLACES = 30;
+const MAX_PLACES = 100;
 /** スマホで登録したオービスの数と、名前の長さ(画面側の MAX_ORBIS_POINTS・MAX_ORBIS_LABEL と同じ)。 */
 const MAX_ORBIS_POINTS = 100;
 const MAX_ORBIS_LABEL = 12;

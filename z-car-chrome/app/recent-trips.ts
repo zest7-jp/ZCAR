@@ -77,8 +77,11 @@ export const recentWhen = (at: number, today: string) => {
   return `${tripMonth}/${tripDate}`;
 };
 
-/** 画面に出す住所(行き先が「名前 住所」なら、名前と同じ頭は外して、名前を二度出さない)。 */
-export const recentAddress = (trip: RecentTrip) =>
-  trip.label && trip.destination.startsWith(`${trip.label} `)
-    ? trip.destination.slice(trip.label.length + 1)
-    : trip.destination;
+/**
+ * 画面に出す住所(行き先が「名前 住所」なら、名前と同じ頭は外して、名前を二度出さない)。
+ * settings-store の placeAddress と同じ(この部品は単体で読めるよう、ほかを読み込まない)。
+ */
+export const recentAddress = ({ label, destination }: RecentTrip) =>
+  label && destination.startsWith(`${label} `) && destination.length > label.length + 1
+    ? destination.slice(label.length + 1)
+    : destination;

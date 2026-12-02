@@ -6707,7 +6707,14 @@ dialog::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(3px); }
   cursor: pointer;
 }
 
-.dest-choices button b { font-size: 15px; font-weight: 800; }
+.dest-choices button b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .dest-choices button small {
   overflow: hidden;
@@ -10052,7 +10059,7 @@ main.zr[data-style="cyber"] .zr-once-head small { font-family: "Rajdhani", "Noto
 main.zr[data-style="cyber"] .zr-once-head b { color: #d4ffe8; }
 main.zr[data-style="cyber"] .zr-once .star-mark.is-filled { filter: none; }
 main.zr[data-style="cyber"] .zr-once .zr-place-name em { border-color: #19f59b; color: #19f59b; }
-main.zr[data-style="cyber"] :is(.zr-once-save, .zr-once-go) { border: 2px solid #19f59b; border-radius: 0; background: rgba(25, 245, 155, .12); color: #19f59b; box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+main.zr[data-style="cyber"] .zr-once-save { border: 2px solid #19f59b; border-radius: 0; background: rgba(25, 245, 155, .12); color: #19f59b; box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 /* 下のタブ: 上に太い緑の線、選んでいるタブの上に太い張り出し。 */
 main.zr[data-style="cyber"] .zr-tabs { border-top: 2px solid #19f59b; background: rgba(4, 6, 5, .96); box-shadow: none; }
 main.zr[data-style="cyber"] .zr-tabs button { color: #11583b; }
@@ -10922,24 +10929,9 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid #19f5
   cursor: pointer;
 }
 .zr-once-saved { flex: none; color: var(--zr-muted); font-size: 12px; font-style: normal; font-weight: 800; }
-/* 新しい目的地の欄: やめる・今回だけ・追加する。「今回だけ」は琥珀色で塗る(車の札と同じ色)。 */
-.zr-editor-actions.is-new { grid-template-columns: auto auto 1fr; }
-.zr-once-go {
-  min-height: 54px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--zr-amber, #ffb02e);
-  box-shadow: 0 0 14px rgba(255, 176, 46, .45);
-  color: #1a0d00;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: .06em;
-  cursor: pointer;
-}
-.zr-once-go:disabled { opacity: .35; box-shadow: none; cursor: default; }
-main.zr[data-style="retro"] .zr-once-go { border-radius: 14px; }
+/* Google マップから貼り付けて足した(★を移した)場所。少しのあいだ枠で知らせる。 */
+.zr-places li.is-fresh { outline: 2px solid rgba(var(--zr-accent-rgb), .95); outline-offset: 2px; }
+main.zr[data-style="cyber"] .zr-places li.is-fresh { outline-color: #19f59b; }
 /* 車の LIST(目的地を選ぶ): 一番上に、琥珀色の行と「今回だけ」の札。 */
 .dest-choices button.is-once {
   border-color: #b97a1c;

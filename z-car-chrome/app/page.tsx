@@ -15,6 +15,7 @@ import {
 import { useSharedSync } from "./hooks/use-shared-sync";
 import { useTripExpiry } from "./hooks/use-trip-expiry";
 import {
+  addStarredPlace,
   buildSyncHandoffUrl,
   CAR_DEVICE_KEY,
   createTrip,
@@ -32,6 +33,7 @@ import {
   meterThemeInfo,
   MIN_SYNC_KEY_LENGTH,
   NEW_PLACE_KEY,
+  placeAddress,
   PHONE_LONG_EDGE_MAX,
   fuelMonthName,
   fuelSummaryMonth,
@@ -2052,8 +2054,8 @@ export default function Home() {
   };
 
   /**
-   * 最近の行き先を START の行き先にする。登録した場所と同じ行き先なら★をそこへ移し(今回だけの行き先は消える)、
-   * それ以外は今回だけの行き先にする(スマホにも届く)。
+   * 最近の行き先を START の行き先(★)にする。登録した場所ならそこへ★を移し、登録していなければ目的地に足して★に
+   * する(スマホにも届く)。目的地がいっぱいで足せないときだけ、今回だけの行き先にする。
    */
   const pickRecentTrip = (trip: RecentTrip) => {
     // いまの START の行き先と同じなら、そのまま閉じる。
@@ -2061,13 +2063,12 @@ export default function Home() {
       closeDestDialog();
       return;
     }
-    const place = navChoices.find((choice) => choice.destination === trip.destination);
-    if (place) {
-      setSettings((current) => ({ ...current, startTarget: place.key, trip: null }));
-    } else {
+    setSettings((current) => {
+      const next = addStarredPlace(current, { label: trip.label, destination: trip.destination });
+      if (next !== current) return next;
       const once = createTrip({ label: trip.label, destination: trip.destination, lat: trip.lat, lng: trip.lng });
-      if (once) setSettings((current) => ({ ...current, trip: once }));
-    }
+      return once ? { ...current, trip: once } : current;
+    });
     closeDestDialog();
   };
 
@@ -3206,7 +3207,7 @@ export default function Home() {
                     >
                       <StarMark filled={starred} />
                       <b>{choice.label}</b>
-                      <small>{choice.destination}</small>
+                      <small>{placeAddress(choice.label, choice.destination)}</small>
                     </button>
                   );
                 })}
@@ -3230,7 +3231,7 @@ export default function Home() {
                   : "新しい目的地を足します"}
               </p>
               <label>
-                名前({MAX_DESTINATION_LABEL}文字まで)
+                名前(空なら住所を出します)
                 <input
                   type="text"
                   value={destDraft.label}
@@ -3286,7 +3287,7 @@ export default function Home() {
                   onClick={() => openDestEditor(choice)}
                 >
                   <b>{choice.label}</b>
-                  <small>{choice.destination || "未登録"}</small>
+                  <small>{placeAddress(choice.label, choice.destination) || "未登録"}</small>
                 </button>
               ))}
               {settings.places.length < MAX_PLACES ? (

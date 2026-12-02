@@ -150,8 +150,15 @@ type MapDestination = {
 
 /** 前のバージョンの枠の数。 */
 const MAP_DESTINATION_COUNT = 5;
-export const MAX_DESTINATION_LABEL = 8;
+/**
+ * 目的地の名前の長さ(サーバー側と同じ値)。Google マップから貼った店名がそのまま入るように長めにし、
+ * 画面で入りきらない所は … で省略する。
+ */
+export const MAX_DESTINATION_LABEL = 30;
 export const MAX_DESTINATION_TEXT = 200;
+
+/** 文字数で切る(絵文字などが途中で割れないように)。 */
+const clipText = (text: string, length: number) => Array.from(text).slice(0, length).join("");
 
 const defaultMapDestinations: MapDestination[] = [
   { label: "ケーズ", destination: "〒546-0012 大阪府大阪市東住吉区中野1丁目15-9 ケーズデンキ東住吉中野店" },
@@ -190,8 +197,8 @@ export type NavPlace = {
   destination: string;
 };
 
-/** 登録できる目的地の上限(サーバー側と同じ値)。 */
-export const MAX_PLACES = 30;
+/** 登録できる目的地の上限(サーバー側と同じ値)。行き先はいつも一覧に足すので多めに。 */
+export const MAX_PLACES = 100;
 
 /**
  * 前のバージョンの出発(店舗)・帰宅の決まった枠を、ふつうの目的地に移したときの id。
@@ -243,7 +250,7 @@ const sanitizePlaces = (value: unknown[]): NavPlace[] => {
     seen.add(id);
     cleaned.push({
       id,
-      label: (typeof label === "string" ? label : "").trim().slice(0, MAX_DESTINATION_LABEL),
+      label: clipText((typeof label === "string" ? label : "").trim(), MAX_DESTINATION_LABEL),
       destination: target,
     });
     if (cleaned.length >= MAX_PLACES) break;
@@ -412,7 +419,16 @@ export const legacyStopsBase = (value: unknown): Record<string, string> | null =
 
 /** 一覧に出す名前。名前が空なら住所の頭を使う。 */
 export const placeLabel = (place: NavPlace) =>
-  place.label.trim() || place.destination.trim().slice(0, MAX_DESTINATION_LABEL);
+  place.label.trim() || clipText(place.destination.trim(), MAX_DESTINATION_LABEL).trim();
+
+/**
+ * 画面に出す住所。行き先が「名前 住所」(Google マップから貼った場所)なら、名前の分は外す
+ * (名前を二度出さない)。
+ */
+export const placeAddress = (label: string, destination: string) =>
+  label && destination.startsWith(`${label} `) && destination.length > label.length + 1
+    ? destination.slice(label.length + 1)
+    : destination;
 
 /** START で選べる行き先1件分(登録した目的地か、今回だけの行き先)。 */
 export type NavChoice = {
@@ -449,7 +465,7 @@ export const saveNavChoice = (
   draft: { label: string; destination: string },
 ): Settings => {
   const destination = draft.destination.trim().slice(0, MAX_DESTINATION_TEXT);
-  const label = draft.label.trim().slice(0, MAX_DESTINATION_LABEL);
+  const label = clipText(draft.label.trim(), MAX_DESTINATION_LABEL);
   if (key === null) {
     if (!destination || settings.places.length >= MAX_PLACES) return settings;
     return {
@@ -469,6 +485,29 @@ export const saveNavChoice = (
     places: settings.places.map((place) =>
       place.id === key ? { ...place, label, destination } : place,
     ),
+  };
+};
+
+/**
+ * 行き先を目的地の一覧に足して、★(START の行き先)にする(Google マップから貼ったとき・車の「最近」から
+ * 選んだとき)。同じ行き先がもうあれば足さずに、そこへ★を移す。★が移るので、今回だけの行き先は消す。
+ * 一覧がいっぱいで足せないときと、行き先が空のときは、そのまま返す。
+ */
+export const addStarredPlace = (
+  settings: Settings,
+  draft: { label: string; destination: string },
+  id: string = createPlaceId(),
+): Settings => {
+  const destination = draft.destination.trim().slice(0, MAX_DESTINATION_TEXT);
+  if (!destination) return settings;
+  const same = settings.places.find((place) => place.destination === destination);
+  if (same) return { ...settings, startTarget: same.id, trip: null };
+  if (settings.places.length >= MAX_PLACES) return settings;
+  return {
+    ...settings,
+    places: [...settings.places, { id, label: clipText(draft.label.trim(), MAX_DESTINATION_LABEL), destination }],
+    startTarget: id,
+    trip: null,
   };
 };
 
@@ -510,9 +549,6 @@ export const MAX_TRIP_LABEL = 20;
 
 /** 今回だけの行き先は、行かなくてもこの時間で消える(ミリ秒)。 */
 export const TRIP_TTL_MS = 12 * 60 * 60 * 1000;
-
-/** 文字数で切る(絵文字などが途中で割れないように)。 */
-const clipText = (text: string, length: number) => Array.from(text).slice(0, length).join("");
 
 /** 新しい今回だけの行き先の id。 */
 export const createTripId = () =>
