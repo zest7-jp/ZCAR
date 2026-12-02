@@ -43,6 +43,7 @@ import {
   type Settings,
 } from "../settings-store";
 import { DEFAULT_GMAPS_KEY } from "../google-maps";
+import { cyberStyle } from "../cyber-colors";
 import { MeterDesignGauge, SAMPLE_GAUGE_VALUES } from "../meter-designs";
 import { MeterStyleThumb, SegNumber } from "../meter-styles";
 import {
@@ -849,11 +850,16 @@ export default function PhoneSettingsPage() {
     setToast(linked ? "テーマを変えました・車に送ります" : "テーマを変えました");
   };
 
-  // --- メーターの色(近未来のテーマの色。選ぶと近未来のテーマになる) ---
+  // --- メーターの色(近未来とサイバーのテーマの色。サイバーのときはサイバーのまま、80年代のときは近未来になる) ---
   const activeTheme = meterThemeInfo(draft.meterTheme);
+  const isCyber = activeStyle.id === "cyber";
   const chooseTheme = (id: MeterTheme) => {
-    if (draft.meterTheme === id && isFuture) return;
-    setDraft((current) => ({ ...current, meterTheme: id, meterStyle: "future" }));
+    if (draft.meterTheme === id && (isFuture || isCyber)) return;
+    setDraft((current) => ({
+      ...current,
+      meterTheme: id,
+      meterStyle: current.meterStyle === "cyber" ? "cyber" : "future",
+    }));
     setToast(linked ? "メーターの色を変えました・車に送ります" : "メーターの色を変えました");
   };
 
@@ -872,6 +878,8 @@ export default function PhoneSettingsPage() {
       className={`zr${activeTheme.tinted ? ` is-tinted zt-${activeTheme.id}` : ""}`}
       data-theme={draft.meterTheme}
       data-style={draft.meterStyle}
+      // サイバーの色は、メーターの色選びに合わせる(CSS の変数で渡す)。
+      style={isCyber ? cyberStyle(activeTheme.id) : undefined}
       aria-busy={!ready}
     >
       {pairedNotice ? (
@@ -1542,14 +1550,15 @@ export default function PhoneSettingsPage() {
                   );
                 })}
               </div>
-              {/* 色と形は、近未来のテーマのもの(選ぶと近未来のテーマになる)。 */}
+              {/* 色は近未来とサイバーのテーマのもの(サイバーならサイバーのまま、80年代なら近未来になる)。
+                  形は近未来のテーマのもの(選ぶと近未来のテーマになる)。 */}
               <p className="zr-new-head">
                 <b>COLOR</b>
                 <small>{activeTheme.name}</small>
               </p>
               <div className="zr-swatches">
                 {METER_THEMES.map((theme) => {
-                  const active = isFuture && draft.meterTheme === theme.id;
+                  const active = (isFuture || isCyber) && draft.meterTheme === theme.id;
                   return (
                     <button
                       key={theme.id}
@@ -1596,7 +1605,7 @@ export default function PhoneSettingsPage() {
                 })}
               </div>
               <p className="zr-note">
-                色と形は、近未来のテーマで使います。
+                色は近未来とサイバーのテーマで、形は近未来のテーマで使います。
               </p>
             </>
           ) : null}

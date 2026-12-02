@@ -9949,28 +9949,74 @@ main.zr[data-style="retro"] .zr-park-car-stats b:not(.is-none) { color: #ffc65e;
 main.zr[data-style="retro"] .zr-park-car-stats b:is(.is-soon, .is-over) { color: #ff6a5a; text-shadow: 0 0 8px rgba(255, 90, 74, .8); }
 main.zr[data-style="retro"] :is(.zr-toast, .zr-paired) { border-color: var(--zr-amber); background: rgba(2, 4, 3, .96); box-shadow: 0 0 16px rgba(255, 176, 46, .4), 0 12px 28px rgba(0, 0, 0, .6); }
 
+/*
+ * サイバーの色(CSS の変数)。ここは今までの緑(メーターの色がターコイズのとき)。
+ * ほかの色を選ぶと、車の #app とスマホの main.zr に cyber-colors.ts が同じ名前で選んだ色を付ける。
+ * 枠・印の絵(--cy-svg-<名前>)も cyber-colors.ts が付ける。
+ */
+:root {
+  --cy-on: #19f59b;
+  --cy-on-rgb: 25, 245, 155;
+  --cy-hi: #d4ffe8;
+  --cy-hi-rgb: 212, 255, 232;
+  --cy-pale: #d6ffe8;
+  --cy-pale-rgb: 214, 255, 232;
+  --cy-mid: #14c47c;
+  --cy-mid-rgb: 20, 196, 124;
+  --cy-dim: #11583b;
+  --cy-dim-rgb: 17, 88, 59;
+  --cy-deep: #0a3324;
+  --cy-deep-rgb: 10, 51, 36;
+  --cy-muted: #4fa77f;
+  --cy-muted-rgb: 79, 167, 127;
+  --cy-ink: #00170c;
+  --cy-ink-rgb: 0, 23, 12;
+  --cy-black: #000a05;
+  --cy-black-rgb: 0, 10, 5;
+  --cy-black2: #000c06;
+  --cy-black2-rgb: 0, 12, 6;
+  --cy-black3: #000804;
+  --cy-black3-rgb: 0, 8, 4;
+  --cy-shade: #040605;
+  --cy-shade-rgb: 4, 6, 5;
+  --cy-panel: #020504;
+  --cy-panel-rgb: 2, 5, 4;
+  --cy-ground: #070908;
+  --cy-ground-rgb: 7, 9, 8;
+  --cy-map: #010805;
+  --cy-map-rgb: 1, 8, 5;
+  --cy-map-block: #03140b;
+  --cy-map-block-rgb: 3, 20, 11;
+  --cy-map-local: #0d5234;
+  --cy-map-local-rgb: 13, 82, 52;
+  --cy-map-arterial: #13a568;
+  --cy-map-arterial-rgb: 19, 165, 104;
+  --cy-map-water: #032a1b;
+  --cy-map-water-rgb: 3, 42, 27;
+}
+
 /* サイバー: 送ってもらった緑のパックの絵に寄せる。太い平らな緑の線で囲む(左上と右下の角を切り、切り口は太く)。
    上の辺に太い張り出し、▶▶▶ と斜線。光らせない。数字は Michroma、英語の小さな説明は Rajdhani。 */
 main.zr[data-style="cyber"] {
-  --zr-accent: #19f59b;
-  --zr-accent-strong: #d4ffe8;
-  --zr-accent-rgb: 25, 245, 155;
-  --zr-ink: #d6ffe8;
-  --zr-muted: #4fa77f;
-  --zr-edge: rgba(25, 245, 155, .18);
-  --zr-field: #000a05;
-  --zr-panel: #020504;
-  --zr-amber: #19f59b;
-  --zr-amber-rgb: 25, 245, 155;
-  background: #070908;
+  --zr-accent: var(--cy-on);
+  --zr-accent-strong: var(--cy-hi);
+  --zr-accent-rgb: var(--cy-on-rgb);
+  --zr-ink: var(--cy-pale);
+  --zr-muted: var(--cy-muted);
+  --zr-edge: rgba(var(--cy-on-rgb), .18);
+  --zr-field: var(--cy-black);
+  --zr-panel: var(--cy-panel);
+  --zr-amber: var(--cy-on);
+  --zr-amber-rgb: var(--cy-on-rgb);
+  background: var(--cy-ground);
 }
-main.zr[data-style="cyber"] .zr-brand b { color: #19f59b; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 19px; font-weight: 400; letter-spacing: .12em; }
-main.zr[data-style="cyber"] .zr-brand small { color: #19f59b; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .3em; }
-main.zr[data-style="cyber"] .zr-reload-stamp { color: #4fa77f; opacity: 1; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 11px; letter-spacing: .08em; }
+main.zr[data-style="cyber"] .zr-brand b { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 19px; font-weight: 400; letter-spacing: .12em; }
+main.zr[data-style="cyber"] .zr-brand small { color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .3em; }
+main.zr[data-style="cyber"] .zr-reload-stamp { color: var(--cy-muted); opacity: 1; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 11px; letter-spacing: .08em; }
 /* 角を切った太い線の枠(カード)。上の辺の右に太い張り出し。 */
 main.zr[data-style="cyber"] :is(.zr-panel, .zr-park-card, .zr-hero, .zr-link) {
   position: relative;
-  border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M15 1L63 1L63 49L49 63L1 63L1 15Z' fill='%23020504' fill-opacity='1' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 20V14L14 2H20' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 44V50L50 62H44' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 20 fill / 20px / 0 stretch;
+  border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-panel) 20 fill / 20px / 0 stretch;
   box-shadow: none;
 }
 main.zr[data-style="cyber"] :is(.zr-panel, .zr-park-card, .zr-hero)::before {
@@ -9981,7 +10027,7 @@ main.zr[data-style="cyber"] :is(.zr-panel, .zr-park-card, .zr-hero)::before {
   right: 40px;
   width: 80px;
   height: 5px;
-  background: #19f59b;
+  background: var(--cy-on);
   clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%);
   pointer-events: none;
 }
@@ -9992,78 +10038,78 @@ main.zr[data-style="cyber"] .zr-panel::after {
   bottom: 9px;
   width: 30px;
   height: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='10' viewBox='0 0 30 10'%3E%3Cg fill='%2319f59b'%3E%3Cpolygon points='0,0 8,5 0,10'/%3E%3Cpolygon points='10,0 18,5 10,10'/%3E%3Cpolygon points='20,0 28,5 20,10'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  background: var(--cy-svg-arrows) center / contain no-repeat;
   pointer-events: none;
 }
 main.zr[data-style="cyber"] .zr-park-card { overflow: visible; }
-main.zr[data-style="cyber"] .zr-park-map { margin: 2px 2px 0; border-radius: 0; background: #000a05; clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
+main.zr[data-style="cyber"] .zr-park-map { margin: 2px 2px 0; border-radius: 0; background: var(--cy-black); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
 main.zr[data-style="cyber"] .zr-park-map::after { box-shadow: inset 0 0 36px rgba(0, 0, 0, .55); }
-main.zr[data-style="cyber"] :is(.zr-theme, .zr-design, .zr-style) { border: 1.5px solid #11583b; border-radius: 0; background: #020504; box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-main.zr[data-style="cyber"] :is(.zr-theme, .zr-design, .zr-style).is-active { border-color: #19f59b; box-shadow: inset 0 0 0 1px #19f59b; }
+main.zr[data-style="cyber"] :is(.zr-theme, .zr-design, .zr-style) { border: 1.5px solid var(--cy-dim); border-radius: 0; background: var(--cy-panel); box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+main.zr[data-style="cyber"] :is(.zr-theme, .zr-design, .zr-style).is-active { border-color: var(--cy-on); box-shadow: inset 0 0 0 1px var(--cy-on); }
 main.zr[data-style="cyber"] :is(.zr-panel-head small, .zr-themes-toggle small, .zr-car-tile > small) { font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-weight: 700; letter-spacing: .24em; }
-main.zr[data-style="cyber"] .zr-panel-head small { display: inline-block; padding: 3px 9px 2px; border: 2px solid #19f59b; color: #19f59b; font-size: 10px; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
-main.zr[data-style="cyber"] .zr-panel-head b { color: #d4ffe8; }
+main.zr[data-style="cyber"] .zr-panel-head small { display: inline-block; padding: 3px 9px 2px; border: 2px solid var(--cy-on); color: var(--cy-on); font-size: 10px; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+main.zr[data-style="cyber"] .zr-panel-head b { color: var(--cy-hi); }
 /* 数字(停めてからの時間・時刻・燃費・車両情報)は Michroma。傾けず、光らせない。 */
-main.zr[data-style="cyber"] :is(.zr-park-elapsed strong, .zr-hero-value strong) { color: #19f59b; font-family: "Michroma", "Rajdhani", sans-serif; font-weight: 400; letter-spacing: 0; transform: none; text-shadow: none; }
+main.zr[data-style="cyber"] :is(.zr-park-elapsed strong, .zr-hero-value strong) { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-weight: 400; letter-spacing: 0; transform: none; text-shadow: none; }
 main.zr[data-style="cyber"] .zr-park-elapsed strong { font-size: 25px; }
 main.zr[data-style="cyber"] .zr-hero-value strong { font-size: clamp(42px, 6.4dvh, 66px); }
-main.zr[data-style="cyber"] :is(.zr-park-elapsed, .zr-hero-value) em { color: #19f59b; }
-main.zr[data-style="cyber"] :is(.zr-park-elapsed small, .zr-park-facts dt, .zr-hero-stats dt) { color: #19f59b; }
-main.zr[data-style="cyber"] .zr-park-facts { border-top: 2px solid #19f59b; background: transparent; }
+main.zr[data-style="cyber"] :is(.zr-park-elapsed, .zr-hero-value) em { color: var(--cy-on); }
+main.zr[data-style="cyber"] :is(.zr-park-elapsed small, .zr-park-facts dt, .zr-hero-stats dt) { color: var(--cy-on); }
+main.zr[data-style="cyber"] .zr-park-facts { border-top: 2px solid var(--cy-on); background: transparent; }
 /* サイバー: 緑一色(車の FUEL と同じく、目盛りは残りわずかでも緑)。 */
-main.zr[data-style="cyber"] .zr-park-fuel { border-top: 1px solid rgba(25, 245, 155, .45); }
-main.zr[data-style="cyber"] .zr-park-fuel-label small { color: #19f59b; }
-main.zr[data-style="cyber"] .zr-park-fuel-gauge i { border-radius: 0; background: rgba(25, 245, 155, .14); transform: skewX(-12deg); }
-main.zr[data-style="cyber"] .zr-park-fuel-gauge i:is(.is-on, .is-low) { background: #19f59b; box-shadow: none; }
-main.zr[data-style="cyber"] .zr-park-fuel-range { color: #19f59b; font: 400 24px/1 "Michroma", "Rajdhani", sans-serif; }
-main.zr[data-style="cyber"] .zr-park-fuel-range em { color: #4fa77f; font: 700 12px/1 "Rajdhani", "Noto Sans JP", sans-serif; }
-main.zr[data-style="cyber"] :is(.zr-park-facts dd, .zr-hero-stats dd) { color: #19f59b; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 14px; font-weight: 400; }
-main.zr[data-style="cyber"] .zr-park-facts dd :is(small, em) { color: #4fa77f; font-family: inherit; }
+main.zr[data-style="cyber"] .zr-park-fuel { border-top: 1px solid rgba(var(--cy-on-rgb), .45); }
+main.zr[data-style="cyber"] .zr-park-fuel-label small { color: var(--cy-on); }
+main.zr[data-style="cyber"] .zr-park-fuel-gauge i { border-radius: 0; background: rgba(var(--cy-on-rgb), .14); transform: skewX(-12deg); }
+main.zr[data-style="cyber"] .zr-park-fuel-gauge i:is(.is-on, .is-low) { background: var(--cy-on); box-shadow: none; }
+main.zr[data-style="cyber"] .zr-park-fuel-range { color: var(--cy-on); font: 400 24px/1 "Michroma", "Rajdhani", sans-serif; }
+main.zr[data-style="cyber"] .zr-park-fuel-range em { color: var(--cy-muted); font: 700 12px/1 "Rajdhani", "Noto Sans JP", sans-serif; }
+main.zr[data-style="cyber"] :is(.zr-park-facts dd, .zr-hero-stats dd) { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 14px; font-weight: 400; }
+main.zr[data-style="cyber"] .zr-park-facts dd :is(small, em) { color: var(--cy-muted); font-family: inherit; }
 main.zr[data-style="cyber"] .zr-park-facts dd small { font-family: system-ui, sans-serif; }
 main.zr[data-style="cyber"] .zr-hero-stats dd em { font-family: "Rajdhani", "Noto Sans JP", sans-serif; }
-main.zr[data-style="cyber"] .zr-park-state { border: 2px solid #19f59b; border-radius: 0; background: rgba(0, 10, 5, .88); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .24em; box-shadow: none; text-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-main.zr[data-style="cyber"] .zr-park-state, main.zr[data-style="cyber"] .zr-park-pin { --zr-state: #19f59b; --zr-state-rgb: 25, 245, 155; }
-main.zr[data-style="cyber"] .zr-park-state small { color: #d4ffe8; }
+main.zr[data-style="cyber"] .zr-park-state { border: 2px solid var(--cy-on); border-radius: 0; background: rgba(var(--cy-black-rgb), .88); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .24em; box-shadow: none; text-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+main.zr[data-style="cyber"] .zr-park-state, main.zr[data-style="cyber"] .zr-park-pin { --zr-state: var(--cy-on); --zr-state-rgb: var(--cy-on-rgb); }
+main.zr[data-style="cyber"] .zr-park-state small { color: var(--cy-hi); }
 /* スマホの点からの線は緑へ(車の側が緑)。札は角を切った太い線。 */
-main.zr[data-style="cyber"] .zr-park-you-line-to { stop-color: #19f59b; }
+main.zr[data-style="cyber"] .zr-park-you-line-to { stop-color: var(--cy-on); }
 main.zr[data-style="cyber"] .zr-park-you-line-path,
 main.zr[data-style="cyber"] .zr-park-you-line-head { filter: none; }
-main.zr[data-style="cyber"] .zr-park-you-line-head { stroke: #19f59b; }
-main.zr[data-style="cyber"] .zr-park-you-gap { border: 2px solid #19f59b; border-radius: 0; background: rgba(0, 12, 6, .94); box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-main.zr[data-style="cyber"] .zr-park-you-gap small { color: #19f59b; }
-main.zr[data-style="cyber"] .zr-park-you-gap b { color: #19f59b; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 17px; font-weight: 400; text-shadow: none; }
+main.zr[data-style="cyber"] .zr-park-you-line-head { stroke: var(--cy-on); }
+main.zr[data-style="cyber"] .zr-park-you-gap { border: 2px solid var(--cy-on); border-radius: 0; background: rgba(var(--cy-black2-rgb), .94); box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+main.zr[data-style="cyber"] .zr-park-you-gap small { color: var(--cy-on); }
+main.zr[data-style="cyber"] .zr-park-you-gap b { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 17px; font-weight: 400; text-shadow: none; }
 /* 大事なボタンは塗りの薄い枠と ▶▶▶、ほかは塗らない枠。 */
-main.zr[data-style="cyber"] .zr-primary { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M11 1L63 1L63 53L53 63L1 63L1 11Z' fill='%2319f59b' fill-opacity='0.12' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 16V10L10 2H16' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 48V54L54 62H48' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; box-shadow: none; color: #19f59b; letter-spacing: .14em; text-shadow: none; }
-main.zr[data-style="cyber"] .zr-primary:disabled { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M11 1L63 1L63 53L53 63L1 63L1 11Z' fill='%2319f59b' fill-opacity='0.03' stroke='%2319f59b' stroke-opacity='0.3' stroke-width='2'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; color: rgba(25, 245, 155, .35); }
-main.zr[data-style="cyber"] .zr-park-go .zr-primary::after { content: ""; flex: 0 0 auto; width: 30px; height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='10' viewBox='0 0 30 10'%3E%3Cg fill='%2319f59b'%3E%3Cpolygon points='0,0 8,5 0,10'/%3E%3Cpolygon points='10,0 18,5 10,10'/%3E%3Cpolygon points='20,0 28,5 20,10'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+main.zr[data-style="cyber"] .zr-primary { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-key) 16 fill / 16px / 0 stretch; box-shadow: none; color: var(--cy-on); letter-spacing: .14em; text-shadow: none; }
+main.zr[data-style="cyber"] .zr-primary:disabled { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-key-off) 16 fill / 16px / 0 stretch; color: rgba(var(--cy-on-rgb), .35); }
+main.zr[data-style="cyber"] .zr-park-go .zr-primary::after { content: ""; flex: 0 0 auto; width: 30px; height: 10px; background: var(--cy-svg-arrows) center / contain no-repeat; }
 /* SET(現在地を登録)のキーの ▶▶▶ は、右下の角に小さく置く(車の LIST・START のキーと同じ所)。
    字の場所を取らないので、幅のせまい iPhone でも「現在地を登録」が切れない。 */
 main.zr[data-style="cyber"] .zr-park-go .zr-park-key.zr-primary::after { position: absolute; right: 20px; bottom: 9px; width: 24px; height: 8px; pointer-events: none; }
-main.zr[data-style="cyber"] :is(.zr-ghost, .zr-park-tools button, .zr-sheet-head button) { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M11 1L63 1L63 53L53 63L1 63L1 11Z' fill='%23020504' fill-opacity='1' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; box-shadow: none; color: #19f59b; text-shadow: none; }
+main.zr[data-style="cyber"] :is(.zr-ghost, .zr-park-tools button, .zr-sheet-head button) { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-ghost) 16 fill / 16px / 0 stretch; box-shadow: none; color: var(--cy-on); text-shadow: none; }
 main.zr[data-style="cyber"] .zr-park-tools button { background: none; }
-main.zr[data-style="cyber"] .zr-park-tools button:is([aria-pressed="true"], .is-off) { color: #d4ffe8; }
-main.zr[data-style="cyber"] .zr-park-go .zr-park-key { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M11 1L63 1L63 53L53 63L1 63L1 11Z' fill='%2319f59b' fill-opacity='0.12' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 16V10L10 2H16' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 48V54L54 62H48' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; }
+main.zr[data-style="cyber"] .zr-park-tools button:is([aria-pressed="true"], .is-off) { color: var(--cy-hi); }
+main.zr[data-style="cyber"] .zr-park-go .zr-park-key { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-key) 16 fill / 16px / 0 stretch; }
 main.zr[data-style="cyber"] .zr-park-key b { font-family: "Michroma", "Rajdhani", sans-serif; font-size: 19px; font-weight: 400; letter-spacing: .08em; }
-main.zr[data-style="cyber"] .zr-add { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M8.8 0.8L63.2 0.8L63.2 55.2L55.2 63.2L0.8 63.2L0.8 8.8Z' fill='%23000' fill-opacity='0' stroke='%2319f59b' stroke-opacity='1' stroke-width='1.6' stroke-dasharray='5 3'/%3E%3C/svg%3E") 14 fill / 14px / 0 stretch; color: #19f59b; }
+main.zr[data-style="cyber"] .zr-add { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-add) 14 fill / 14px / 0 stretch; color: var(--cy-on); }
 main.zr[data-style="cyber"] .zr-add b { font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-weight: 700; letter-spacing: .2em; }
-main.zr[data-style="cyber"] .zr-field > div { border-color: rgba(25, 245, 155, .35); border-radius: 0; background: #020504; }
-main.zr[data-style="cyber"] .zr-sort { border: 2px solid #19f59b; border-radius: 0; background: rgba(25, 245, 155, .06); color: #19f59b; box-shadow: none; text-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-main.zr[data-style="cyber"] .zr-sort[aria-pressed="true"] { background: #19f59b; color: #00170c; }
+main.zr[data-style="cyber"] .zr-field > div { border-color: rgba(var(--cy-on-rgb), .35); border-radius: 0; background: var(--cy-panel); }
+main.zr[data-style="cyber"] .zr-sort { border: 2px solid var(--cy-on); border-radius: 0; background: rgba(var(--cy-on-rgb), .06); color: var(--cy-on); box-shadow: none; text-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+main.zr[data-style="cyber"] .zr-sort[aria-pressed="true"] { background: var(--cy-on); color: var(--cy-ink); }
 main.zr[data-style="cyber"] .zr-move button { border-radius: 0; box-shadow: none; }
-main.zr[data-style="cyber"] .zr-place-name em { border: 1.5px solid #19f59b; border-radius: 0; color: #19f59b; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 9.5px; font-weight: 700; letter-spacing: .2em; }
+main.zr[data-style="cyber"] .zr-place-name em { border: 1.5px solid var(--cy-on); border-radius: 0; color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 9.5px; font-weight: 700; letter-spacing: .2em; }
 main.zr[data-style="cyber"] .star-mark.is-filled { filter: none; }
 /* 今回だけの行き先: 塗りの薄い枠の左下に斜線。 */
-main.zr[data-style="cyber"] .zr-once { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M11 1L63 1L63 53L53 63L1 63L1 11Z' fill='%2319f59b' fill-opacity='0.05' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 16V10L10 2H16' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 48V54L54 62H48' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; position: relative; box-shadow: none; }
-main.zr[data-style="cyber"] .zr-once::after { content: ""; position: absolute; left: 14px; bottom: -2px; width: 44px; height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='8' viewBox='0 0 44 8'%3E%3Cg fill='%2319f59b'%3E%3Cpolygon points='4.5,0 7.5,0 3,8 0,8'/%3E%3Cpolygon points='10.5,0 13.5,0 9,8 6,8'/%3E%3Cpolygon points='16.5,0 19.5,0 15,8 12,8'/%3E%3Cpolygon points='22.5,0 25.5,0 21,8 18,8'/%3E%3Cpolygon points='28.5,0 31.5,0 27,8 24,8'/%3E%3Cpolygon points='34.5,0 37.5,0 33,8 30,8'/%3E%3Cpolygon points='40.5,0 43.5,0 39,8 36,8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; }
+main.zr[data-style="cyber"] .zr-once { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-once) 16 fill / 16px / 0 stretch; position: relative; box-shadow: none; }
+main.zr[data-style="cyber"] .zr-once::after { content: ""; position: absolute; left: 14px; bottom: -2px; width: 44px; height: 8px; background: var(--cy-svg-hatch) center / contain no-repeat; pointer-events: none; }
 main.zr[data-style="cyber"] .zr-once-head small { font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .26em; }
-main.zr[data-style="cyber"] .zr-once-head b { color: #d4ffe8; }
+main.zr[data-style="cyber"] .zr-once-head b { color: var(--cy-hi); }
 main.zr[data-style="cyber"] .zr-once .star-mark.is-filled { filter: none; }
-main.zr[data-style="cyber"] .zr-once .zr-place-name em { border-color: #19f59b; color: #19f59b; }
-main.zr[data-style="cyber"] .zr-once-save { border: 2px solid #19f59b; border-radius: 0; background: rgba(25, 245, 155, .12); color: #19f59b; box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+main.zr[data-style="cyber"] .zr-once .zr-place-name em { border-color: var(--cy-on); color: var(--cy-on); }
+main.zr[data-style="cyber"] .zr-once-save { border: 2px solid var(--cy-on); border-radius: 0; background: rgba(var(--cy-on-rgb), .12); color: var(--cy-on); box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 /* 下のタブ: 上に太い緑の線、選んでいるタブの上に太い張り出し。 */
-main.zr[data-style="cyber"] .zr-tabs { border-top: 2px solid #19f59b; background: rgba(4, 6, 5, .96); box-shadow: none; }
-main.zr[data-style="cyber"] .zr-tabs button { color: #11583b; }
-main.zr[data-style="cyber"] .zr-tabs button.is-active { color: #19f59b; text-shadow: none; }
+main.zr[data-style="cyber"] .zr-tabs { border-top: 2px solid var(--cy-on); background: rgba(var(--cy-shade-rgb), .96); box-shadow: none; }
+main.zr[data-style="cyber"] .zr-tabs button { color: var(--cy-dim); }
+main.zr[data-style="cyber"] .zr-tabs button.is-active { color: var(--cy-on); text-shadow: none; }
 main.zr[data-style="cyber"] .zr-tabs button.is-active::before { filter: none; }
 main.zr[data-style="cyber"] .zr-tabs button.is-active::after {
   content: "";
@@ -10072,23 +10118,23 @@ main.zr[data-style="cyber"] .zr-tabs button.is-active::after {
   left: 22%;
   right: 22%;
   height: 5px;
-  background: #19f59b;
+  background: var(--cy-on);
   clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%);
 }
-main.zr[data-style="cyber"] .zr-sheet-card { border-top: 2px solid #19f59b; border-radius: 0; background: #020504; }
-main.zr[data-style="cyber"] .zr-themes-toggle { border-color: rgba(25, 245, 155, .4); border-radius: 0; background: #020504; box-shadow: none; }
+main.zr[data-style="cyber"] .zr-sheet-card { border-top: 2px solid var(--cy-on); border-radius: 0; background: var(--cy-panel); }
+main.zr[data-style="cyber"] .zr-themes-toggle { border-color: rgba(var(--cy-on-rgb), .4); border-radius: 0; background: var(--cy-panel); box-shadow: none; }
 /* 車両情報のタイル: 角を切った線の枠に Michroma の数字。期限が近い・過ぎたものだけ赤(警告)。 */
-main.zr[data-style="cyber"] .zr-car-tile { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M11 1L63 1L63 53L53 63L1 63L1 11Z' fill='%23020504' fill-opacity='1' stroke='%2319f59b' stroke-opacity='0.55' stroke-width='2'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; box-shadow: none; }
-main.zr[data-style="cyber"] .zr-car-tile.is-editing { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M11 1L63 1L63 53L53 63L1 63L1 11Z' fill='%23020504' fill-opacity='1' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 16V10L10 2H16' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 48V54L54 62H48' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; }
-main.zr[data-style="cyber"] .zr-car-big { color: #19f59b; }
+main.zr[data-style="cyber"] .zr-car-tile { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-tile) 16 fill / 16px / 0 stretch; box-shadow: none; }
+main.zr[data-style="cyber"] .zr-car-tile.is-editing { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-tile-on) 16 fill / 16px / 0 stretch; }
+main.zr[data-style="cyber"] .zr-car-big { color: var(--cy-on); }
 main.zr[data-style="cyber"] .zr-car-big b { font-family: "Michroma", "Rajdhani", sans-serif; font-size: 30px; font-weight: 400; }
 main.zr[data-style="cyber"] .zr-car-tile:not(.is-wide) .zr-car-big b { font-size: 21px; }
 main.zr[data-style="cyber"] .zr-car-big.is-text b { font-family: inherit; }
 main.zr[data-style="cyber"] .zr-car-big:is(.is-soon, .is-over) { color: #ff6a5a; }
 main.zr[data-style="cyber"] .zr-car-big.is-none { color: var(--zr-muted); }
-main.zr[data-style="cyber"] .zr-park-car-stats b:not(.is-none) { color: #19f59b; font-family: "Michroma", "Rajdhani", sans-serif; font-weight: 400; }
+main.zr[data-style="cyber"] .zr-park-car-stats b:not(.is-none) { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-weight: 400; }
 main.zr[data-style="cyber"] .zr-park-car-stats b:is(.is-soon, .is-over) { color: #ff6a5a; }
-main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid #19f59b; border-radius: 0; background: rgba(2, 5, 4, .97); box-shadow: 0 12px 28px rgba(0, 0, 0, .6); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(--cy-on); border-radius: 0; background: rgba(var(--cy-panel-rgb), .97); box-shadow: 0 12px 28px rgba(0, 0, 0, .6); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
 
 /* ORBIT NAVI: 大きな丸い地図(HTML)の上に、回転計の輪(SVG)を重ねる */
 .orbit-map-window {
@@ -10614,80 +10660,80 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid #19f5
   height: 100dvh;
   padding: 0;
   gap: 0;
-  background: #070908;
+  background: var(--cy-ground);
 }
 #app.meter-style-cyber .meter-status { margin: 0; }
 .ms-cyber text { font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-weight: 700; }
 .ms-cyber text.cy-num { font-family: "Michroma", "Rajdhani", sans-serif; font-weight: 400; }
-.ms-cyber .ms-hit:active { background: rgba(25, 245, 155, .14); }
+.ms-cyber .ms-hit:active { background: rgba(var(--cy-on-rgb), .14); }
 /* 地図の窓: 左上と右下の角を切る(縁の線は板の絵)。走査線は引かず、まわりだけ少し暗くする。 */
 .ms-cyber .ms-retro-crt {
   border-radius: 0;
-  background: #010805;
+  background: var(--cy-map);
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
 }
 .ms-cyber .ms-retro-scan { background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, .5) 100%); }
 /* 自分の車は、いままでと同じ大きさの白っぽい矢印(緑一色のテーマなので、琥珀色と光は使わない)。 */
-.ms-cyber .ms-retro-cursor { width: 121px; height: 121px; fill: #d4ffe8; filter: none; }
+.ms-cyber .ms-retro-cursor { width: 121px; height: 121px; fill: var(--cy-hi); filter: none; }
 .ms-cyber .ms-retro-beam { display: none; }
 .ms-cyber .ms-retro-arrow { stroke: none; }
-.ms-cyber .ms-retro-north { fill: #19f59b; filter: none; }
-.ms-cyber .ms-retro-north circle { fill: rgba(0, 10, 5, .85); stroke: #19f59b; stroke-width: 2; }
+.ms-cyber .ms-retro-north { fill: var(--cy-on); filter: none; }
+.ms-cyber .ms-retro-north circle { fill: rgba(var(--cy-black-rgb), .85); stroke: var(--cy-on); stroke-width: 2; }
 .ms-cyber .ms-retro-north text { font: 400 9px/1 "Michroma", "Rajdhani", sans-serif; }
-.ms-cyber .ms-retro-crt-wait { color: #19f59b; font: 700 13px/1 "Rajdhani", "Noto Sans JP", sans-serif; letter-spacing: .4em; }
-.ms-cyber .ms-retro-scale { color: #19f59b; font: 700 14px/1 "Rajdhani", "Noto Sans JP", sans-serif; letter-spacing: .1em; text-shadow: none; }
-.ms-cyber .ms-retro-scale i { border-color: #19f59b; box-shadow: none; }
+.ms-cyber .ms-retro-crt-wait { color: var(--cy-on); font: 700 13px/1 "Rajdhani", "Noto Sans JP", sans-serif; letter-spacing: .4em; }
+.ms-cyber .ms-retro-scale { color: var(--cy-on); font: 700 14px/1 "Rajdhani", "Noto Sans JP", sans-serif; letter-spacing: .1em; text-shadow: none; }
+.ms-cyber .ms-retro-scale i { border-color: var(--cy-on); box-shadow: none; }
 .ms-cyber .ms-retro-zoom button {
-  border: 2px solid #19f59b;
+  border: 2px solid var(--cy-on);
   border-radius: 0;
-  background: rgba(0, 8, 4, .9);
+  background: rgba(var(--cy-black3-rgb), .9);
   box-shadow: none;
   clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
 }
-.ms-cyber .ms-retro-zoom svg { stroke: #19f59b; filter: none; }
-.ms-cyber .ms-retro-zoom button:active { background: rgba(25, 245, 155, .24); }
-.ms-cyber .ms-retro-zoom button:disabled { border-color: rgba(25, 245, 155, .25); }
-.ms-cyber .ms-retro-zoom button:disabled svg { stroke: rgba(25, 245, 155, .3); }
-.ms-cyber .ms-retro-orient .is-tip { fill: #19f59b; }
-.ms-cyber .ms-retro-orient .is-arrow { fill: #19f59b; stroke: none; }
+.ms-cyber .ms-retro-zoom svg { stroke: var(--cy-on); filter: none; }
+.ms-cyber .ms-retro-zoom button:active { background: rgba(var(--cy-on-rgb), .24); }
+.ms-cyber .ms-retro-zoom button:disabled { border-color: rgba(var(--cy-on-rgb), .25); }
+.ms-cyber .ms-retro-zoom button:disabled svg { stroke: rgba(var(--cy-on-rgb), .3); }
+.ms-cyber .ms-retro-orient .is-tip { fill: var(--cy-on); }
+.ms-cyber .ms-retro-orient .is-arrow { fill: var(--cy-on); stroke: none; }
 .ms-cyber .ms-retro-orient-note {
   border-radius: 0;
-  color: #19f59b;
+  color: var(--cy-on);
   font: 700 14px/1 "Rajdhani", "Noto Sans JP", sans-serif;
   text-shadow: none;
 }
-.ms-cyber .ms-retro-credit { color: rgba(25, 245, 155, .7); }
+.ms-cyber .ms-retro-credit { color: rgba(var(--cy-on-rgb), .7); }
 /* 地図の左上の「LOCATION」の札(オービスの帯が出ると、その下に隠れる)。 */
 .ms-cy-loc { position: absolute; left: 10px; top: 10px; z-index: 3; width: 112px; height: 22px; pointer-events: none; }
 /* 上の状態のバー: 下に太い緑の線。説明は Rajdhani。 */
-#app.meter-style-cyber .meter-status { background: #070908; box-shadow: inset 0 -2px 0 #19f59b; }
+#app.meter-style-cyber .meter-status { background: var(--cy-ground); box-shadow: inset 0 -2px 0 var(--cy-on); }
 #app.meter-style-cyber .meter-status-item small,
 #app.meter-style-cyber .meter-status-item b,
 #app.meter-style-cyber .meter-status-detail,
 #app.meter-style-cyber .meter-reload,
 #app.meter-style-cyber .meter-reload b { font-family: "Rajdhani", "Noto Sans JP", sans-serif; }
-#app.meter-style-cyber .meter-status-item i { width: 8px; height: 4px; border-radius: 0; transform: none; background: #0a3324; }
-#app.meter-style-cyber .meter-status-item.is-ok i { background: #19f59b; box-shadow: none; }
-#app.meter-style-cyber .meter-status-item.is-warn i { background: #d4ffe8; box-shadow: none; }
-#app.meter-style-cyber .meter-status-item small { color: #11583b; font-size: 9px; letter-spacing: .16em; }
-#app.meter-style-cyber .meter-status-item small span { color: #19f59b; letter-spacing: .26em; }
-#app.meter-style-cyber .meter-status-item b { color: #14c47c; font-size: 10px; }
-#app.meter-style-cyber .meter-status-item b span { color: #19f59b; font-size: 12px; letter-spacing: .14em; text-shadow: none; }
+#app.meter-style-cyber .meter-status-item i { width: 8px; height: 4px; border-radius: 0; transform: none; background: var(--cy-deep); }
+#app.meter-style-cyber .meter-status-item.is-ok i { background: var(--cy-on); box-shadow: none; }
+#app.meter-style-cyber .meter-status-item.is-warn i { background: var(--cy-hi); box-shadow: none; }
+#app.meter-style-cyber .meter-status-item small { color: var(--cy-dim); font-size: 9px; letter-spacing: .16em; }
+#app.meter-style-cyber .meter-status-item small span { color: var(--cy-on); letter-spacing: .26em; }
+#app.meter-style-cyber .meter-status-item b { color: var(--cy-mid); font-size: 10px; }
+#app.meter-style-cyber .meter-status-item b span { color: var(--cy-on); font-size: 12px; letter-spacing: .14em; text-shadow: none; }
 #app.meter-style-cyber .meter-status-item.is-warn b,
-#app.meter-style-cyber .meter-status-item.is-warn b span { color: #d4ffe8; }
+#app.meter-style-cyber .meter-status-item.is-warn b span { color: var(--cy-hi); }
 #app.meter-style-cyber .meter-status-item.is-off small,
 #app.meter-style-cyber .meter-status-item.is-off small span,
 #app.meter-style-cyber .meter-status-item.is-off b,
-#app.meter-style-cyber .meter-status-item.is-off b span { color: #11583b; }
-#app.meter-style-cyber .meter-status-item + .meter-status-item::before { background: rgba(25, 245, 155, .22); }
+#app.meter-style-cyber .meter-status-item.is-off b span { color: var(--cy-dim); }
+#app.meter-style-cyber .meter-status-item + .meter-status-item::before { background: rgba(var(--cy-on-rgb), .22); }
 #app.meter-style-cyber .meter-status-item.is-button:active,
-#app.meter-style-cyber .meter-reload:active { background: rgba(25, 245, 155, .12); }
-#app.meter-style-cyber .meter-status-detail { color: #11583b; }
+#app.meter-style-cyber .meter-reload:active { background: rgba(var(--cy-on-rgb), .12); }
+#app.meter-style-cyber .meter-status-detail { color: var(--cy-dim); }
 #app.meter-style-cyber .meter-reload,
 #app.meter-style-cyber .meter-reload small,
-#app.meter-style-cyber .meter-reload small span { color: #14c47c; }
-#app.meter-style-cyber .meter-reload b { color: #19f59b; }
-#app.meter-style-cyber .meter-full-button { border-color: #19f59b; border-radius: 0; color: #19f59b; }
+#app.meter-style-cyber .meter-reload small span { color: var(--cy-mid); }
+#app.meter-style-cyber .meter-reload b { color: var(--cy-on); }
+#app.meter-style-cyber .meter-full-button { border-color: var(--cy-on); border-radius: 0; color: var(--cy-on); }
 
 /* ------------------------------------------------------------------
    燃費の画面(80年代・サイバーのテーマのとき。近未来のときは上の今までの形)。
@@ -10697,18 +10743,18 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid #19f5
 #app:is(.meter-style-cyber, .meter-style-retro) .fuel-summary-primary { position: relative; }
 .fuel-trend { position: absolute; left: 132px; top: 24px; width: 92px; height: 38px; pointer-events: none; }
 /* サイバー: 角を切った太い線の枠・見出しの札・張り出し・▶▶▶・斜線。数字は Michroma、説明は Rajdhani。 */
-#app.meter-style-cyber { background: #070908; }
-#app.meter-style-cyber .brand b { color: #19f59b; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 19px; font-weight: 400; letter-spacing: .12em; }
-#app.meter-style-cyber .brand small { color: #19f59b; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .3em; }
-#app.meter-style-cyber .clock { color: #19f59b; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 20px; font-weight: 400; }
-#app.meter-style-cyber > footer { color: #11583b; }
+#app.meter-style-cyber { background: var(--cy-ground); }
+#app.meter-style-cyber .brand b { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 19px; font-weight: 400; letter-spacing: .12em; }
+#app.meter-style-cyber .brand small { color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .3em; }
+#app.meter-style-cyber .clock { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 20px; font-weight: 400; }
+#app.meter-style-cyber > footer { color: var(--cy-dim); }
 #app.meter-style-cyber .car-id-button {
   height: 40px;
   padding: 0 18px;
-  border: 2px solid #19f59b;
+  border: 2px solid var(--cy-on);
   border-radius: 0;
-  background: rgba(25, 245, 155, .12);
-  color: #19f59b;
+  background: rgba(var(--cy-on-rgb), .12);
+  color: var(--cy-on);
   font-family: "Michroma", "Rajdhani", sans-serif;
   font-size: 13px;
   font-weight: 400;
@@ -10717,61 +10763,61 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid #19f5
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 #app.meter-style-cyber .car-id-button::before { content: "◀◀◀"; margin-right: 8px; letter-spacing: -2px; }
-#app.meter-style-cyber .car-id-button:active { background: rgba(25, 245, 155, .3); }
+#app.meter-style-cyber .car-id-button:active { background: rgba(var(--cy-on-rgb), .3); }
 #app.meter-style-cyber .fuel-page { border: 0; border-radius: 0; background: none; box-shadow: none; }
 #app.meter-style-cyber .fuel-page::after { display: none; }
-#app.meter-style-cyber .fuel-page-heading { border-bottom: 2px solid #19f59b; }
+#app.meter-style-cyber .fuel-page-heading { border-bottom: 2px solid var(--cy-on); }
 #app.meter-style-cyber :is(.fuel-page-heading small, .fuel-entry-card header small, .fuel-history-card header small) {
   width: max-content;
   padding: 2px 8px 1px;
-  border: 2px solid #19f59b;
-  color: #19f59b;
+  border: 2px solid var(--cy-on);
+  color: var(--cy-on);
   font-family: "Rajdhani", "Noto Sans JP", sans-serif;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .28em;
   clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
 }
-#app.meter-style-cyber :is(.fuel-page-heading h1, .fuel-entry-card header strong, .fuel-history-card header strong) { color: #d4ffe8; }
-#app.meter-style-cyber .fuel-page-heading p { color: #4fa77f; }
-#app.meter-style-cyber .fuel-summary article { position: relative; border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M13 1L63 1L63 51L51 63L1 63L1 13Z' fill='%23020504' fill-opacity='1' stroke='%2319f59b' stroke-opacity='0.7' stroke-width='2'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; box-shadow: none; }
-#app.meter-style-cyber .fuel-summary .fuel-summary-primary { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M13 1L63 1L63 51L51 63L1 63L1 13Z' fill='%2319f59b' fill-opacity='0.1' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 18V12L12 2H18' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 46V52L52 62H46' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; box-shadow: none; }
-#app.meter-style-cyber .fuel-summary-primary::after { content: ""; position: absolute; z-index: 2; top: 0; height: 5px; background: #19f59b; clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%); pointer-events: none; right: 26px; width: 60px; }
-#app.meter-style-cyber .fuel-summary small { color: #19f59b; }
-#app.meter-style-cyber .fuel-summary strong { color: #d4ffe8; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 22px; font-weight: 400; letter-spacing: 0; }
-#app.meter-style-cyber .fuel-summary .fuel-summary-primary strong { color: #19f59b; font-size: 28px; text-shadow: none; }
-#app.meter-style-cyber .fuel-summary em { color: #19f59b; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; }
-#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) { position: relative; border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M15 1L63 1L63 49L49 63L1 63L1 15Z' fill='%23020504' fill-opacity='1' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 20V14L14 2H20' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 44V50L50 62H44' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 20 fill / 20px / 0 stretch; box-shadow: none; }
-#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card)::before { content: ""; position: absolute; z-index: 2; top: 0; height: 5px; background: #19f59b; clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%); pointer-events: none; right: 40px; width: 80px; }
-#app.meter-style-cyber .fuel-history-card::after { content: ""; position: absolute; right: 18px; bottom: 7px; width: 30px; height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='10' viewBox='0 0 30 10'%3E%3Cg fill='%2319f59b'%3E%3Cpolygon points='0,0 8,5 0,10'/%3E%3Cpolygon points='10,0 18,5 10,10'/%3E%3Cpolygon points='20,0 28,5 20,10'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; }
-#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) > header { border-bottom: 2px solid #19f59b; background: none; }
-#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) header b { color: #4fa77f; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .16em; }
-#app.meter-style-cyber .fuel-entry-card label { color: #19f59b; }
-#app.meter-style-cyber .fuel-entry-card label > div { border: 1.5px solid rgba(25, 245, 155, .4); border-radius: 0; background: #000; clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
-#app.meter-style-cyber .fuel-entry-card input { border: 1.5px solid rgba(25, 245, 155, .4); border-radius: 0; background: #000; color: #d4ffe8; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 13px; }
+#app.meter-style-cyber :is(.fuel-page-heading h1, .fuel-entry-card header strong, .fuel-history-card header strong) { color: var(--cy-hi); }
+#app.meter-style-cyber .fuel-page-heading p { color: var(--cy-muted); }
+#app.meter-style-cyber .fuel-summary article { position: relative; border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-card) 16 fill / 16px / 0 stretch; box-shadow: none; }
+#app.meter-style-cyber .fuel-summary .fuel-summary-primary { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-card-on) 16 fill / 16px / 0 stretch; box-shadow: none; }
+#app.meter-style-cyber .fuel-summary-primary::after { content: ""; position: absolute; z-index: 2; top: 0; height: 5px; background: var(--cy-on); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%); pointer-events: none; right: 26px; width: 60px; }
+#app.meter-style-cyber .fuel-summary small { color: var(--cy-on); }
+#app.meter-style-cyber .fuel-summary strong { color: var(--cy-hi); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 22px; font-weight: 400; letter-spacing: 0; }
+#app.meter-style-cyber .fuel-summary .fuel-summary-primary strong { color: var(--cy-on); font-size: 28px; text-shadow: none; }
+#app.meter-style-cyber .fuel-summary em { color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; }
+#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) { position: relative; border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-panel) 20 fill / 20px / 0 stretch; box-shadow: none; }
+#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card)::before { content: ""; position: absolute; z-index: 2; top: 0; height: 5px; background: var(--cy-on); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%); pointer-events: none; right: 40px; width: 80px; }
+#app.meter-style-cyber .fuel-history-card::after { content: ""; position: absolute; right: 18px; bottom: 7px; width: 30px; height: 10px; background: var(--cy-svg-arrows) center / contain no-repeat; pointer-events: none; }
+#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) > header { border-bottom: 2px solid var(--cy-on); background: none; }
+#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) header b { color: var(--cy-muted); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .16em; }
+#app.meter-style-cyber .fuel-entry-card label { color: var(--cy-on); }
+#app.meter-style-cyber .fuel-entry-card label > div { border: 1.5px solid rgba(var(--cy-on-rgb), .4); border-radius: 0; background: #000; clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+#app.meter-style-cyber .fuel-entry-card input { border: 1.5px solid rgba(var(--cy-on-rgb), .4); border-radius: 0; background: #000; color: var(--cy-hi); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 13px; }
 #app.meter-style-cyber .fuel-entry-card label > div input { border: 0; background: transparent; }
 #app.meter-style-cyber .fuel-entry-card input:focus,
-#app.meter-style-cyber .fuel-entry-card label > div:focus-within { border-color: #19f59b; box-shadow: none; }
-#app.meter-style-cyber .fuel-entry-card label em { color: #19f59b; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; }
-#app.meter-style-cyber .fuel-live-result { position: relative; border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M11 1L63 1L63 53L53 63L1 63L1 11Z' fill='%2319f59b' fill-opacity='0.05' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 16V10L10 2H16' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 48V54L54 62H48' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 16 fill / 16px / 0 stretch; box-shadow: none; }
-#app.meter-style-cyber .fuel-live-result::after { content: ""; position: absolute; left: 12px; bottom: -2px; width: 44px; height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='8' viewBox='0 0 44 8'%3E%3Cg fill='%2319f59b'%3E%3Cpolygon points='4.5,0 7.5,0 3,8 0,8'/%3E%3Cpolygon points='10.5,0 13.5,0 9,8 6,8'/%3E%3Cpolygon points='16.5,0 19.5,0 15,8 12,8'/%3E%3Cpolygon points='22.5,0 25.5,0 21,8 18,8'/%3E%3Cpolygon points='28.5,0 31.5,0 27,8 24,8'/%3E%3Cpolygon points='34.5,0 37.5,0 33,8 30,8'/%3E%3Cpolygon points='40.5,0 43.5,0 39,8 36,8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; }
-#app.meter-style-cyber .fuel-live-result small { color: #19f59b; }
-#app.meter-style-cyber .fuel-live-result strong { color: #19f59b; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 26px; font-weight: 400; }
-#app.meter-style-cyber .fuel-live-result em { color: #19f59b; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; }
-#app.meter-style-cyber .fuel-live-result button { border: 1px solid transparent; border-radius: 0; background: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M10 1L63 1L63 54L54 63L1 63L1 10Z' fill='%2319f59b' fill-opacity='0.14' stroke='%2319f59b' stroke-opacity='1' stroke-width='2'/%3E%3Cpath d='M2 15V9L9 2H15' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3Cpath d='M62 49V55L55 62H49' fill='none' stroke='%2319f59b' stroke-width='4'/%3E%3C/svg%3E") 14 fill / 14px / 0 stretch; box-shadow: none; color: #19f59b; letter-spacing: .14em; }
+#app.meter-style-cyber .fuel-entry-card label > div:focus-within { border-color: var(--cy-on); box-shadow: none; }
+#app.meter-style-cyber .fuel-entry-card label em { color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; }
+#app.meter-style-cyber .fuel-live-result { position: relative; border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-once) 16 fill / 16px / 0 stretch; box-shadow: none; }
+#app.meter-style-cyber .fuel-live-result::after { content: ""; position: absolute; left: 12px; bottom: -2px; width: 44px; height: 8px; background: var(--cy-svg-hatch) center / contain no-repeat; pointer-events: none; }
+#app.meter-style-cyber .fuel-live-result small { color: var(--cy-on); }
+#app.meter-style-cyber .fuel-live-result strong { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 26px; font-weight: 400; }
+#app.meter-style-cyber .fuel-live-result em { color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; }
+#app.meter-style-cyber .fuel-live-result button { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-button) 14 fill / 14px / 0 stretch; box-shadow: none; color: var(--cy-on); letter-spacing: .14em; }
 #app.meter-style-cyber .fuel-live-result button:active { transform: scale(.97); }
 #app.meter-style-cyber .fuel-live-result button:disabled { opacity: .45; filter: none; }
-#app.meter-style-cyber .fuel-sync-button { border: 1.5px solid rgba(25, 245, 155, .5); border-radius: 0; color: #19f59b; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
-#app.meter-style-cyber .fuel-sync-button.is-ok i { background: #19f59b; box-shadow: none; }
-#app.meter-style-cyber .fuel-history-table { margin: 0 6px 18px; scrollbar-color: #11583b #020504; }
-#app.meter-style-cyber .fuel-history-table > p { color: #4fa77f; }
-#app.meter-style-cyber .fuel-history-table article { border-bottom-color: rgba(25, 245, 155, .14); }
-#app.meter-style-cyber .fuel-history-table article:nth-child(even) { background: rgba(25, 245, 155, .03); }
-#app.meter-style-cyber .fuel-history-table time { color: #4fa77f; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 9px; }
-#app.meter-style-cyber .fuel-history-table small { color: #19f59b; opacity: .7; }
-#app.meter-style-cyber .fuel-history-table strong { color: #d4ffe8; font-family: "Michroma", "Rajdhani", sans-serif; font-size: 12px; font-weight: 400; }
-#app.meter-style-cyber .fuel-history-table span:first-of-type strong { color: #19f59b; }
-#app.meter-style-cyber .fuel-history-table em { color: #4fa77f; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 8px; }
+#app.meter-style-cyber .fuel-sync-button { border: 1.5px solid rgba(var(--cy-on-rgb), .5); border-radius: 0; color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+#app.meter-style-cyber .fuel-sync-button.is-ok i { background: var(--cy-on); box-shadow: none; }
+#app.meter-style-cyber .fuel-history-table { margin: 0 6px 18px; scrollbar-color: var(--cy-dim) var(--cy-panel); }
+#app.meter-style-cyber .fuel-history-table > p { color: var(--cy-muted); }
+#app.meter-style-cyber .fuel-history-table article { border-bottom-color: rgba(var(--cy-on-rgb), .14); }
+#app.meter-style-cyber .fuel-history-table article:nth-child(even) { background: rgba(var(--cy-on-rgb), .03); }
+#app.meter-style-cyber .fuel-history-table time { color: var(--cy-muted); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 9px; }
+#app.meter-style-cyber .fuel-history-table small { color: var(--cy-on); opacity: .7; }
+#app.meter-style-cyber .fuel-history-table strong { color: var(--cy-hi); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 12px; font-weight: 400; }
+#app.meter-style-cyber .fuel-history-table span:first-of-type strong { color: var(--cy-on); }
+#app.meter-style-cyber .fuel-history-table em { color: var(--cy-muted); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 8px; }
 /* 80年代: 上の3本の線、縁取った窓(光る縁と点の網の黒いガラス)、7セグメントの数字(DSEG7)。
    大事なボタン(記録する・METER)は琥珀色の光る管。日付と説明は等幅の字。 */
 #app.meter-style-retro { background: #040506; }
@@ -10931,7 +10977,7 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid #19f5
 .zr-once-saved { flex: none; color: var(--zr-muted); font-size: 12px; font-style: normal; font-weight: 800; }
 /* Google マップから貼り付けて足した(★を移した)場所。少しのあいだ枠で知らせる。 */
 .zr-places li.is-fresh { outline: 2px solid rgba(var(--zr-accent-rgb), .95); outline-offset: 2px; }
-main.zr[data-style="cyber"] .zr-places li.is-fresh { outline-color: #19f59b; }
+main.zr[data-style="cyber"] .zr-places li.is-fresh { outline-color: var(--cy-on); }
 /* 車の LIST(目的地を選ぶ): 一番上に、琥珀色の行と「今回だけ」の札。 */
 .dest-choices button.is-once {
   border-color: #b97a1c;
@@ -11113,7 +11159,7 @@ main.zr[data-style="cyber"] .zr-places li.is-fresh { outline-color: #19f59b; }
 .zr-orbis-switch .is-orbis.is-active small { background: #ff3c3c; color: #fff; }
 .zr-orbis-switch .is-zones.is-active { background: rgba(155, 135, 255, .16); box-shadow: inset 0 0 0 1.5px rgba(155, 135, 255, .75); color: #ece6ff; }
 .zr-orbis-switch .is-zones.is-active small { background: #9b87ff; color: #10062a; }
-main.zr[data-style="cyber"] .zr-orbis-switch { border-color: rgba(25, 245, 155, .35); border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+main.zr[data-style="cyber"] .zr-orbis-switch { border-color: rgba(var(--cy-on-rgb), .35); border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
 main.zr[data-style="cyber"] .zr-orbis-switch button { border-radius: 0; font-family: "Rajdhani", "Noto Sans JP", sans-serif; }
 main.zr[data-style="cyber"] .zr-orbis-switch b { font-weight: 700; letter-spacing: .08em; }
 main.zr[data-style="cyber"] .zr-orbis-switch small { border-radius: 0; font-family: "Michroma", "Rajdhani", sans-serif; font-weight: 400; }
