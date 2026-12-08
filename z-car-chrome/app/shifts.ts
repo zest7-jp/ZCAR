@@ -42,20 +42,20 @@ const pick = (item: Record<string, unknown>, keys: string[]) => {
   return "";
 };
 const pad2 = (value: string) => value.padStart(2, "0");
+/** 日本の時刻の日付と時刻を文字にする道具(作るのに時間がかかるので、1つ作って使い回す)。 */
+const JAPAN_PARTS_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
 /** 日本の時刻での日付(YYYY-MM-DD)と時刻(HH:MM)。 */
 const japanParts = (time: number) => {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Tokyo",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    })
-      .formatToParts(time)
-      .map((part) => [part.type, part.value]),
+    JAPAN_PARTS_FORMAT.formatToParts(time).map((part) => [part.type, part.value]),
   );
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 };

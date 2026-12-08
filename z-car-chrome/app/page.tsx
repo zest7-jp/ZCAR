@@ -282,6 +282,8 @@ const FUEL_TRIP_KM_STORAGE_KEY = "zcar-fuel-trip-km";
 const FUEL_TRIP_SINCE_STORAGE_KEY = "zcar-fuel-trip-since";
 // スマホで変えた内容(給油記録・目的地・色)を取りに行く間隔。
 const PHONE_SYNC_POLL_MS = 30000;
+/** これより小さい GPS の動き(緯度・経度で約1m)は、止まっている間のぶれとして場所を変えない。 */
+const STILL_DEG = 0.00001;
 /**
  * 車とスマホの同期をやり直したとき、最初の1回だけは車の内容を正とする印。
  * (10/10 から車はスマホと切り離していたので、その間に車で直した目的地や
@@ -327,20 +329,40 @@ const IMPORTED_FUEL_ENTRIES: FuelEntry[] = [
 ];
 
 
-const hm = () =>
-  new Date().toLocaleTimeString("ja-JP", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+// 時刻・日付・金額を文字にする道具。作るのに時間がかかる(遅い車載機では、毎秒・描き直すたびに作ると重い)ので、
+// 1つずつ作っておいて使い回す。
+/** 「09:05」(この端末の時刻)。 */
+const HM_FORMAT = new Intl.DateTimeFormat("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false });
+/** 世界の時計(地域ごとに1つ作って覚えておく)。 */
+const WORLD_HM_FORMATS = new Map<string, Intl.DateTimeFormat>();
+/** 日本時間の日付(年・月・日の部品に分けて使う)。 */
+const JAPAN_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+/** Zポータルの更新時刻「10/22 01:30」(日本時間)。 */
+const SHIFT_UPDATED_FORMAT = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  month: "numeric",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+/** 金額などの3けた区切り「4,402」。 */
+const NUMBER_FORMAT = new Intl.NumberFormat("ja-JP");
 
-const worldHm = (timeZone: string) =>
-  new Date().toLocaleTimeString("en-GB", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
+const hm = () => HM_FORMAT.format(new Date());
+
+const worldHm = (timeZone: string) => {
+  let format = WORLD_HM_FORMATS.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    WORLD_HM_FORMATS.set(timeZone, format);
+  }
+  return format.format(new Date());
+};
 
 const minutesFromHm = (value: string | null | undefined) => {
   if (!value || !/^\d{2}:\d{2}/.test(value)) return null;
@@ -352,22 +374,11 @@ const minutesFromHm = (value: string | null | undefined) => {
 const formatShiftUpdated = (value: string) => {
   const time = Date.parse(value);
   if (!Number.isFinite(time)) return value;
-  return new Intl.DateTimeFormat("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(time);
+  return SHIFT_UPDATED_FORMAT.format(time);
 };
 
 const japanDateKey = (date = new Date()) => {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Tokyo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const parts = JAPAN_DATE_FORMAT.formatToParts(date);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 };
@@ -1291,6 +1302,24 @@ export default function Home() {
     locationWatchRef.current = navigator.geolocation.watchPosition(
       (position) => {
         setLocation((current) => {
+          // 止まっている間の GPS の小さなぶれ(1m 足らず)では、場所を変えない(毎秒の描き直しと地図の動きを止める)。
+          // 速さ・向き・精度も変わっていなければ、前のままにする。
+          const gpsMps = position.coords.speed;
+          const newHeading = position.coords.heading;
+          if (
+            current &&
+            Math.abs(position.coords.latitude - current.lat) < STILL_DEG &&
+            Math.abs(position.coords.longitude - current.lng) < STILL_DEG &&
+            Math.abs(position.coords.accuracy - current.accuracy) < 3 &&
+            Math.round(gpsMps !== null && Number.isFinite(gpsMps) ? gpsMps * 3.6 : -1) ===
+              Math.round(current.speed ?? -1) &&
+            (newHeading === null ||
+              !Number.isFinite(newHeading) ||
+              (current.heading !== null &&
+                Math.abs(((((newHeading - current.heading) % 360) + 540) % 360) - 180) < 1))
+          ) {
+            return current;
+          }
           const rawHeading = position.coords.heading;
           let heading = current?.heading ?? null;
           if (rawHeading !== null && Number.isFinite(rawHeading)) {
@@ -1706,13 +1735,7 @@ export default function Home() {
   const routeMinutesRemaining = routeEta
     ? Math.max(0, Math.ceil((routeEta.arrivalAt - Date.now()) / 60_000))
     : null;
-  const routeArrivalTime = routeEta
-    ? new Date(routeEta.arrivalAt).toLocaleTimeString("ja-JP", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      })
-    : null;
+  const routeArrivalTime = routeEta ? HM_FORMAT.format(new Date(routeEta.arrivalAt)) : null;
   const greenRpmPercent = Math.max(
     0,
     Math.min(100, ((obdData.rpm ?? 0) / 8000) * 100),
@@ -2010,11 +2033,7 @@ export default function Home() {
       : phoneSyncState === "error"
         ? "SYNC ERROR"
         : phoneSync.at
-          ? `PHONE SYNC ${new Date(phoneSync.at).toLocaleTimeString("ja-JP", {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-            })}`
+          ? `PHONE SYNC ${HM_FORMAT.format(new Date(phoneSync.at))}`
           : "SYNCING";
   // 目的地の画面の PHONE LINK ボタンの下段に出す、同期の状態。
   const phoneLinkStatus =
@@ -2204,7 +2223,7 @@ export default function Home() {
     .map((entry) => entry.distanceKm / entry.liters);
   // 80年代の7セグメントの字には「,」が無いので、金額は区切らずに出す。
   const yenText = (value: number) =>
-    activeStyle.id === "retro" ? String(Math.round(value)) : Math.round(value).toLocaleString("ja-JP");
+    activeStyle.id === "retro" ? String(Math.round(value)) : NUMBER_FORMAT.format(Math.round(value));
   // 残りの燃料と走行可能距離(スマホの車両位置にも同じ計算で出す。app/fuel-estimate.ts)。
   const fuelEstimate = estimateFuel(fuelEntries, fuelTripKm);
   const recentFuelEconomy = fuelEstimate.economy;

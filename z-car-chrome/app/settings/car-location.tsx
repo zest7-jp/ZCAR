@@ -481,23 +481,25 @@ const walkText = (meters: number) => {
   return { distance, minutes: meters <= WALK_MAX_METERS ? minutes : null };
 };
 
+// 時刻・日付を文字にする道具(作るのに時間がかかるので、1つずつ作って使い回す)。
+const CLOCK_FORMAT = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+const DATE_FORMAT = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  month: "numeric",
+  day: "numeric",
+  weekday: "short",
+});
+
 /** 日本時間の「18:32」。 */
-const clockText = (ms: number) =>
-  new Date(ms).toLocaleTimeString("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+const clockText = (ms: number) => CLOCK_FORMAT.format(new Date(ms));
 
 /** 日本時間の「10/14(火)」。 */
-const dateText = (ms: number) =>
-  new Intl.DateTimeFormat("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    month: "numeric",
-    day: "numeric",
-    weekday: "short",
-  }).format(new Date(ms));
+const dateText = (ms: number) => DATE_FORMAT.format(new Date(ms));
 
 /** たった時間を「2時間15分」のように、数字と単位に分けて返す。 */
 const elapsedParts = (ms: number): [string, string][] => {

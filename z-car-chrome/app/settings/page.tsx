@@ -93,9 +93,13 @@ const BUILD_STAMP = (() => {
   }).format(date);
 })();
 
+/** 日本時間の日付を「YYYY-MM-DD」にする道具(作るのに時間がかかるので、1つ作って使い回す)。 */
+const TODAY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" });
+/** 金額などの3けた区切り「4,402」。 */
+const NUMBER_FORMAT = new Intl.NumberFormat("ja-JP");
+
 /** 日本時間での今日 (YYYY-MM-DD)。 */
-const todayKey = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" }).format(new Date());
+const todayKey = () => TODAY_FORMAT.format(new Date());
 
 const emptyFuelDraft = () => ({
   date: todayKey(),
@@ -1077,7 +1081,7 @@ export default function PhoneSettingsPage() {
               </div>
               <div>
                 <dt>金額</dt>
-                <dd>{Math.round(monthAmount).toLocaleString("ja-JP")}<em>円</em></dd>
+                <dd>{NUMBER_FORMAT.format(Math.round(monthAmount))}<em>円</em></dd>
               </div>
               <div>
                 <dt>走行</dt>
@@ -1732,7 +1736,7 @@ export default function PhoneSettingsPage() {
                               <em>km/L</em>
                             </strong>
                             <span>{entry.liters.toFixed(2)}<em>L</em></span>
-                            <span>{entry.amountYen ? entry.amountYen.toLocaleString("ja-JP") : "—"}<em>円</em></span>
+                            <span>{entry.amountYen ? NUMBER_FORMAT.format(entry.amountYen) : "—"}<em>円</em></span>
                           </li>
                         ))}
                       </ol>
@@ -1767,7 +1771,7 @@ export default function PhoneSettingsPage() {
                             <em>km/L</em>
                           </strong>
                           <span>{entry.liters.toFixed(2)}<em>L</em></span>
-                          <span>{Math.round(entry.amountYen).toLocaleString("ja-JP")}<em>円</em></span>
+                          <span>{NUMBER_FORMAT.format(Math.round(entry.amountYen))}<em>円</em></span>
                         </li>
                       ))}
                     </ol>

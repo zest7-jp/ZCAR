@@ -40,14 +40,19 @@ type Tone = "ok" | "soon" | "over" | "info" | "none";
  */
 type Reading = { value: string; unit: string; digits: boolean; short: string; tone: Tone };
 
+/** 日本時間の日付を文字にする道具(作るのに時間がかかるので、1つ作って使い回す)。 */
+const JAPAN_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+/** 3けた区切り「52,420」。 */
+const NUMBER_FORMAT = new Intl.NumberFormat("ja-JP");
+
 /** 日本時間の今日(YYYY-MM-DD)。 */
 const japanToday = () => {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Tokyo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
+  const parts = JAPAN_DATE_FORMAT.formatToParts(new Date());
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 };
@@ -64,7 +69,7 @@ const dotted = (day: string) => day.replace(/-/g, ".");
 /** 今年なら 10.20、ほかの年なら 2025.10.20。 */
 const shortDay = (day: string, today: string) =>
   day.slice(0, 4) === today.slice(0, 4) ? dotted(day.slice(5)) : dotted(day);
-const number = (value: number) => Math.round(value).toLocaleString("ja-JP");
+const number = (value: number) => NUMBER_FORMAT.format(Math.round(value));
 const text = (value: string, tone: Tone): Reading => ({ value, unit: "", digits: false, short: value, tone });
 
 /** 車検・オイル交換・最終給油の、いまの様子。 */
