@@ -43,7 +43,7 @@ import {
   type Settings,
 } from "../settings-store";
 import { DEFAULT_GMAPS_KEY } from "../google-maps";
-import { cyberStyle, retroStyle } from "../theme-colors";
+import { CYBER_STYLE, retroStyle } from "../theme-colors";
 import { MeterDesignGauge, SAMPLE_GAUGE_VALUES } from "../meter-designs";
 import { MeterStyleThumb, SegNumber } from "../meter-styles";
 import {
@@ -854,7 +854,7 @@ export default function PhoneSettingsPage() {
     setToast(linked ? "テーマを変えました・車に送ります" : "テーマを変えました");
   };
 
-  // --- メーターの色(どのテーマでも使う。選んでもテーマはそのまま。サイバーは全体、80年代は水色の所がその色になる) ---
+  // --- メーターの色(近未来と80年代で使う。選んでもテーマはそのまま。80年代は水色の所がその色になる。サイバーは変わらない) ---
   const activeTheme = meterThemeInfo(draft.meterTheme);
   const isCyber = activeStyle.id === "cyber";
   const isRetro = activeStyle.id === "retro";
@@ -880,7 +880,7 @@ export default function PhoneSettingsPage() {
       data-theme={draft.meterTheme}
       data-style={draft.meterStyle}
       // サイバーの色と80年代のアクセント(水色)は、メーターの色選びに合わせる(CSS の変数で渡す)。
-      style={isCyber ? cyberStyle(activeTheme.id) : isRetro ? retroStyle(activeTheme.id) : undefined}
+      style={isCyber ? CYBER_STYLE : isRetro ? retroStyle(activeTheme.id) : undefined}
       aria-busy={!ready}
     >
       {pairedNotice ? (
@@ -1551,8 +1551,8 @@ export default function PhoneSettingsPage() {
                   );
                 })}
               </div>
-              {/* 色はどのテーマでも使う(選んでもテーマはそのまま。80年代は水色の所だけがその色になる)。
-                  形は近未来のテーマのもの(選ぶと近未来のテーマになる)。 */}
+              {/* 色は近未来と80年代で使う(選んでもテーマはそのまま。80年代は水色の所だけがその色になる)。
+                  サイバーは水色と橙色で決まっていて変わらない。形は近未来のテーマのもの(選ぶと近未来のテーマになる)。 */}
               <p className="zr-new-head">
                 <b>COLOR</b>
                 <small>{activeTheme.name}</small>
@@ -1606,7 +1606,7 @@ export default function PhoneSettingsPage() {
                 })}
               </div>
               <p className="zr-note">
-                色はどのテーマでも使います(80年代は水色の所だけ)。形は近未来のテーマで使います。
+                色は近未来と80年代(水色の所だけ)で使います。サイバーは水色と橙色で決まっています。形は近未来のテーマで使います。
               </p>
             </>
           ) : null}

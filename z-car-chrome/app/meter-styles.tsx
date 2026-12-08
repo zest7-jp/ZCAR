@@ -7,8 +7,8 @@
 
 import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { WEEKDAY_ELEMENT_COLORS } from "./workday-marks";
-import type { MeterStyle, MeterTheme } from "./settings-store";
-import { CYBER_BASE, cyberMapColors, RETRO_ACCENT_BASE } from "./theme-colors";
+import type { MeterStyle } from "./settings-store";
+import { CYBER_ACCENT_BASE, CYBER_BASE, CYBER_MAP_COLORS, RETRO_ACCENT_BASE } from "./theme-colors";
 import { zoneLengthText } from "./speed-zone";
 
 const BOARD_W = 1024;
@@ -1301,16 +1301,17 @@ export function RetroCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
 }
 
 // ------------------------------------------------------------------
-// 1色のサイバーパンク(送ってもらった緑のパックの絵に寄せる。色はメーターの色選びに合わせて変わる。theme-colors.ts)。
+// 水色と橙色のサイバーパンク(Zターミナルのカードの形に寄せる。色は決まっていて変わらない。theme-colors.ts)。
 // 80年代と同じ配置(地図・LIST・START・押せる所も同じ)で、見た目だけ替える。
-// 太い平らな緑の線で囲む(角を切り、左上に見出しの札が一段高く出て、上の辺に太い張り出し)。
-// ▶▶▶ と斜線を添え、光らせない。数字と大きな英字は横に広い Michroma、
+// 窓は細い水色の線(右上と左下の角を切り、上の辺は途中から一段下がる)に、左上と右下の太い橙色のL字、
+// 橙色の斜線と文字の札、UNIT の番号。大事な数字(時計・速さ)は白に近い色、ほかの線と数字は水色、
+// 危ない所(燃料が少ない・水温が高い・回転が高い)は橙色。光らせない。数字と大きな英字は横に広い Michroma、
 // 小さな説明は縦長で字の間を広くとった Rajdhani(どちらも app/fonts に入れてある)。
 // ------------------------------------------------------------------
 
 /**
- * サイバーの色。メーターの色選びに合わせて変わるので、CSS の変数で書く(値は theme-colors.ts が
- * 車の #app に付け、何も付いていない所では globals.css の :root にある今までの緑になる)。
+ * サイバーの色(水色と橙色で決まっている)。CSS の変数で書く(値は theme-colors.ts の CYBER_STYLE を
+ * 車の #app に付ける。globals.css の :root にも同じ値がある)。
  */
 const CYBER = {
   on: "var(--cy-on)",
@@ -1320,54 +1321,46 @@ const CYBER = {
   ground: "var(--cy-ground)",
   panel: "var(--cy-panel)",
   ink: "var(--cy-ink)",
+  /** 差し色(はじめは橙色): 文字の札・太いL字・斜線・今日の曜日・回転計の赤の所・LIST。 */
+  x: "var(--cx-on)",
+  xHi: "var(--cx-hi)",
+  xInk: "var(--cx-ink)",
 };
 /** 消えている棒や札の濃さ。 */
 const CYBER_OFF = 0.13;
 
-/** サイバーの地図(Google マップ)。色はメーターの色選びに合わせる(theme-colors.ts)。縮尺は80年代と同じ。 */
-export const cyberMapLook = (theme: MeterTheme): typeof RETRO_MAP_LOOK => ({
+/** サイバーの地図(Google マップ)。水色の線の道(theme-colors.ts)。縮尺は80年代と同じ。 */
+export const CYBER_MAP_LOOK: typeof RETRO_MAP_LOOK = {
   zoom: RETRO_MAP_LOOK.zoom,
-  ...cyberMapColors(theme),
-});
+  ...CYBER_MAP_COLORS,
+};
 
 /** 速さの数字の右の端と、その右の説明(SPEED・km/h)は 10 右から。回転数の字の下の位置(見出しの札の下)。 */
 const SPEED_X = 466;
 const CY_RPM_Y = 46;
 
-/** 3つの窓の左上の見出しの札(字と札の幅)。 */
-const CYBER_TABS = [
-  { text: "TIME · JST", w: 100 },
-  { text: "ENGINE ×1000 r/min", w: 156 },
-  { text: "FUEL", w: 64 },
+/**
+ * 3つの窓の見出し(Zターミナルのカードの形): 差し色の文字の札・名前・番号。
+ */
+const CYBER_HEADS = [
+  { letter: "T", title: "TIME · JST", unit: "UNIT 01" },
+  { letter: "E", title: "ENGINE ×1000 r/min", unit: "UNIT 02" },
+  { letter: "F", title: "FUEL", unit: "UNIT 03" },
 ];
-/** 角を切る大きさと、見出しの札の高さ(札の下で、上の辺が一段下がる)。 */
-const CY_CUT = 12;
-const CY_TAB_H = 14;
-/** パックの枠の形: 左上に見出しの札(一段高い)、ほかの角は切る。step なら下の辺の左が一段上がる。 */
-const cyberFrame = (box: { x: number; y: number; w: number; h: number }, tabW: number, step: boolean) => {
-  const { x, y } = box;
-  const r = x + box.w;
-  const b = y + box.h;
-  const c = CY_CUT;
-  const t = CY_TAB_H;
-  const bottom = step ? `H${x + 104}L${x + 94} ${b - 10}H${x + c}L${x} ${b - 10 - c}` : `H${x + c}L${x} ${b - c}`;
-  return `M${x} ${y + c}L${x + c} ${y}H${x + tabW}L${x + tabW + t} ${y + t}H${r - c}L${r} ${y + t + c}V${b - c}L${r - c} ${b}${bottom}Z`;
-};
+/** 窓の枠: 角を切る大きさ、上の辺の段の高さ、太いL字の太さ。 */
+const ZT_CUT = 16;
+const ZT_STEP = 6;
+const ZT_BAR = 5;
+type CyBox = { x: number; y: number; w: number; h: number };
 /** 左上と右下の角を切った四角。 */
 const cyberCut = (x: number, y: number, w: number, h: number, c: number) =>
   `M${x + c} ${y}H${x + w}V${y + h - c}L${x + w - c} ${y + h}H${x}V${y + c}Z`;
-/** ▶▶▶(右向きの三角が3つ)。 */
-const CyberArrows = ({ x, y, size }: { x: number; y: number; size: number }) => (
-  <g fill={CYBER.on}>
-    {[0, 1, 2].map((i) => {
-      const left = x + i * (size + 2);
-      return <polygon key={i} points={`${left},${r2(y - size / 1.6)} ${left + size},${y} ${left},${r2(y + size / 1.6)}`} />;
-    })}
-  </g>
-);
+/** 4つの角を切った八角形。 */
+const cyberOctagon = (x: number, y: number, w: number, h: number, c: number) =>
+  `M${x + c} ${y}H${x + w - c}L${x + w} ${y + c}V${y + h - c}L${x + w - c} ${y + h}H${x + c}L${x} ${y + h - c}V${y + c}Z`;
 /** 斜線の帯(//////)。 */
-const CyberHatch = ({ x, y, count, h }: { x: number; y: number; count: number; h: number }) => (
-  <g fill={CYBER.on}>
+const CyberHatch = ({ x, y, count, h, fill = CYBER.on, opacity }: { x: number; y: number; count: number; h: number; fill?: string; opacity?: number }) => (
+  <g fill={fill} opacity={opacity}>
     {Array.from({ length: count }, (_, i) => (
       <polygon
         key={i}
@@ -1376,8 +1369,68 @@ const CyberHatch = ({ x, y, count, h }: { x: number; y: number; count: number; h
     ))}
   </g>
 );
-/** 太い張り出し(辺に沿った緑の台形)。 */
-const cyberLedge = (x1: number, x2: number, y: number) => `${x1},${y} ${x2},${y} ${x2 - 5},${y + 5} ${x1 + 5},${y + 5}`;
+/**
+ * 窓の枠(字は ztHead): 細い線の枠(右上と左下の角を切り、上の辺は途中から一段下がる)、
+ * 左上と右下の太いL字と上の辺の斜線(差し色)、下の辺の暗い斜線(lowHatch のとき)。
+ */
+const ztFrame = (box: CyBox, lowHatch: boolean) => {
+  const { x, y, w, h } = box;
+  const r = x + w;
+  const b = y + h;
+  const step = x + Math.round(w * 0.62);
+  const barW = Math.round(w * 0.42);
+  const barH = Math.round(h * 0.2);
+  const hatchX = x + barW + 6;
+  return (
+    <g>
+      <path
+        d={`M${x} ${y}H${step}L${step + ZT_STEP} ${y + ZT_STEP}H${r - ZT_CUT}L${r} ${y + ZT_STEP + ZT_CUT}V${b}H${x + ZT_CUT}L${x} ${b - ZT_CUT}Z`}
+        fill={CYBER.panel}
+        stroke={CYBER.on}
+        strokeOpacity=".55"
+        strokeWidth="1.5"
+      />
+      <path d={`M${x - 2} ${y - 2}H${x + barW}V${y + ZT_BAR - 2}H${x + ZT_BAR - 2}V${y + barH}H${x - 2}Z`} fill={CYBER.x} />
+      <path d={`M${r + 2} ${b + 2}H${r - barW}V${b - ZT_BAR + 2}H${r - ZT_BAR + 2}V${b - barH}H${r + 2}Z`} fill={CYBER.x} />
+      <CyberHatch x={hatchX} y={y + 1} count={Math.floor((step - 4 - hatchX) / 6)} h={5} fill={CYBER.x} />
+      {lowHatch ? <CyberHatch x={r - barW - 54} y={b - 9} count={7} h={5} fill={CYBER.x} opacity={0.45} /> : null}
+    </g>
+  );
+};
+/** 窓の見出し: 左上に文字の札(差し色で塗り、右下の角を切る)と名前、右上に番号(UNIT)。 */
+const ztHead = (box: CyBox, head: (typeof CYBER_HEADS)[number]) => {
+  const { x, y, w } = box;
+  const badgeX = x + 10;
+  const base = y + 16;
+  return (
+    <g>
+      <path d={`M${badgeX} ${y + 4}H${badgeX + 21}V${y + 15}L${badgeX + 16} ${y + 20}H${badgeX}Z`} fill={CYBER.x} />
+      {cyText("letter", badgeX + 10.5, y + 17.5, head.letter, { size: 15, anchor: "middle", fill: CYBER.xInk, spacing: 0 })}
+      {cyText("title", badgeX + 29, base, head.title, { spacing: 2.6 })}
+      {cyText("unit", x + w - ZT_CUT - 4, base, head.unit, { size: 8.5, anchor: "end", spacing: 2, fill: CYBER.mid })}
+    </g>
+  );
+};
+/** 地図の窓の縁: 細い線(左上と右下の角を切る)と、四隅の太い鉤(かぎ)。 */
+const ztMapFrame = () => {
+  const x = RETRO_CRT.x - 4;
+  const y = RETRO_CRT.y - 4;
+  const r = x + RETRO_CRT.w + 8;
+  const b = y + RETRO_CRT.h + 8;
+  const c = 16;
+  const leg = 34;
+  return (
+    <g>
+      <path d={cyberCut(x, y, r - x, b - y, c)} fill="#000" stroke={CYBER.on} strokeOpacity=".5" strokeWidth="1.5" />
+      <g fill="none" stroke={CYBER.on} strokeWidth="4">
+        <path d={`M${x} ${y + c + leg}V${y + c}L${x + c} ${y}H${x + c + leg}`} />
+        <path d={`M${r - leg} ${y}H${r}V${y + leg}`} />
+        <path d={`M${r} ${b - c - leg}V${b - c}L${r - c} ${b}H${r - c - leg}`} />
+        <path d={`M${x + leg} ${b}H${x}V${b - leg}`} />
+      </g>
+    </g>
+  );
+};
 /** 回転計の1本(右に傾けた細長い四角)。 */
 const cyberTachoPoints = (bar: ReturnType<typeof tachoBar>) =>
   `${r2(bar.x + 3)},${bar.y} ${r2(bar.x + 11)},${bar.y} ${r2(bar.x + 8)},${TACHO_BOTTOM} ${bar.x},${TACHO_BOTTOM}`;
@@ -1386,6 +1439,15 @@ const cyberSegPoints = (i: number, y: number) => {
   const x = 790 + i * 11;
   return `${x + 2.5},${y} ${x + 9},${y} ${x + 6.5},${y + 18} ${x},${y + 18}`;
 };
+/** 燃料と水温の棒の、危ない所(燃料の左・水温の右)の本数。ここは差し色にする。 */
+const CY_WARN_SEGMENTS = 3;
+/** 燃料・水温の棒の消えている方の1本(warn なら差し色の斜線)。 */
+const cyberSegOff = (i: number, y: number, warn: boolean) =>
+  warn ? (
+    <polygon points={cyberSegPoints(i, y)} fill="url(#cy-hatch)" stroke={CYBER.x} strokeOpacity=".5" />
+  ) : (
+    <polygon points={cyberSegPoints(i, y)} fill={CYBER.on} opacity={CYBER_OFF} />
+  );
 /** エコ運転の縦の棒の i 段目(上向きの山形)。 */
 const cyberEcoPoints = (i: number) => {
   const { x, w } = RETRO_ECO.bar;
@@ -1421,8 +1483,8 @@ const cyText = (
 /** LIST・START の英語の幅(Michroma で字の大きさの何倍か)。印と合わせてキーの真ん中にそろえる。 */
 const CY_KEY_WORD_EM: Record<string, number> = { LIST: 3.08, START: 4.84 };
 const CY_KEY_SIZE = 17;
-/** キーの字: 1段目に印と英語、2段目に小さく日本語。 */
-const cyberKeyWord = (box: typeof RETRO_DEST, word: string, note: string, icon: "list" | "go") => {
+/** キーの字: 1段目に印と英語、2段目に小さく日本語。color は字と印の色。 */
+const cyberKeyWord = (box: typeof RETRO_DEST, word: string, note: string, icon: "list" | "go", color: string = CYBER.on) => {
   const wordW = (CY_KEY_WORD_EM[word] ?? word.length) * CY_KEY_SIZE;
   const left = r2(box.x + (box.w - (KEY_ICON_W + KEY_ICON_GAP + wordW)) / 2);
   const base = box.y + 42;
@@ -1430,7 +1492,7 @@ const cyberKeyWord = (box: typeof RETRO_DEST, word: string, note: string, icon: 
   return (
     <g>
       {icon === "list" ? (
-        <g stroke={CYBER.on} strokeWidth="2.6" fill="none">
+        <g stroke={color} strokeWidth="2.6" fill="none">
           {[-7, 0, 7].map((dy) => (
             <g key={dy}>
               <line x1={left + 1} y1={mid + dy} x2={left + 3.5} y2={mid + dy} />
@@ -1439,52 +1501,51 @@ const cyberKeyWord = (box: typeof RETRO_DEST, word: string, note: string, icon: 
           ))}
         </g>
       ) : (
-        <g fill={CYBER.on}>
+        <g fill={color}>
           {[0, 1, 2].map((i) => {
             const x = left + i * 7.5;
             return <polygon key={i} points={`${x},${mid - 7} ${x + 4},${mid - 7} ${x + 10},${mid} ${x + 4},${mid + 7} ${x},${mid + 7} ${x + 6},${mid}`} />;
           })}
         </g>
       )}
-      {cyText("word", left + KEY_ICON_W + KEY_ICON_GAP, base, word, { size: CY_KEY_SIZE, num: true, spacing: 1 })}
-      <text x={box.x + box.w / 2} y={box.y + 66} fill={CYBER.on} fontSize="11.5" fontWeight="700" textAnchor="middle" letterSpacing="1" className="ms-ja">
+      {cyText("word", left + KEY_ICON_W + KEY_ICON_GAP, base, word, { size: CY_KEY_SIZE, num: true, spacing: 1, fill: color })}
+      <text x={box.x + box.w / 2} y={box.y + 66} fill={color} fontSize="11.5" fontWeight="700" textAnchor="middle" letterSpacing="1" className="ms-ja">
         {note}
       </text>
     </g>
   );
 };
-/** LIST・START のキーの枠: 角を切った太い線、上の辺に張り出し、右下に ▶▶▶。 */
-const cyberKey = (box: typeof RETRO_DEST, fill: number) => (
-  <g>
-    <path d={cyberCut(box.x, box.y, box.w, box.h, 12)} fill={CYBER.on} fillOpacity={fill} stroke={CYBER.on} strokeWidth="2" />
-    <polygon points={cyberLedge(box.x + 16, box.x + 60, box.y + 1)} fill={CYBER.on} />
-    <CyberArrows x={box.x + box.w - 30} y={box.y + box.h - 10} size={5} />
-  </g>
-);
+/** キーの中の八角形(START が押せるときは、ここを塗る)。 */
+const cyberKeyFace = (box: typeof RETRO_DEST) => cyberOctagon(box.x + 5, box.y + 5, box.w - 10, box.h - 10, 11);
+/** LIST・START のキー(ZターミナルのSTARTの形): 細い線の八角形の中に太い線の八角形、左右に小さな耳。 */
+const cyberKey = (box: typeof RETRO_DEST, color: string) => {
+  const cy = box.y + box.h / 2;
+  const ear = (x: number, out: number) => `${x},${cy - 16} ${x + out},${cy - 11} ${x + out},${cy + 11} ${x},${cy + 16}`;
+  return (
+    <g>
+      <path d={cyberOctagon(box.x, box.y, box.w, box.h, 14)} fill="none" stroke={color} strokeOpacity=".45" strokeWidth="1.5" />
+      <path d={cyberKeyFace(box)} fill={color} fillOpacity=".06" stroke={color} strokeWidth="2.5" />
+      <polygon points={ear(box.x - 2, -5)} fill={color} />
+      <polygon points={ear(box.x + box.w + 2, 5)} fill={color} />
+    </g>
+  );
+};
 
-/**
- * 今回だけの行き先のとき: START の下の字を行き先の名前にし、キーの上の辺に「今回だけ」の緑の札を付ける。
- * 下に消えている「ナビ開始」があるので、名前の所はキーの地の色で隠してから書く。
- */
-const CyberOnceStart = ({ label }: { label: string }) => {
+/** 今回だけの行き先のとき: START のキーの上の辺に「今回だけ」の札を付ける(キーの下の字は行き先の名前)。 */
+const CyberOnceStart = () => {
   const box = RETRO_START;
   const cx = box.x + box.w / 2;
   return (
     <g className="ms-cyber-once">
-      <rect x={box.x + 7} y={box.y + 52} width={box.w - 14} height={20} fill="#000" />
-      <rect x={box.x + 7} y={box.y + 52} width={box.w - 14} height={20} fill={CYBER.on} fillOpacity=".1" />
-      <text x={cx} y={box.y + 66} fill={CYBER.on} fontSize="11.5" fontWeight="700" textAnchor="middle" letterSpacing="1" className="ms-ja">
-        {startNote(label)}
-      </text>
-      <polygon points={`${cx - 36},${box.y - 7} ${cx + 36},${box.y - 7} ${cx + 31},${box.y + 8} ${cx - 31},${box.y + 8}`} fill={CYBER.on} />
-      <text x={cx} y={box.y + 4.5} fill={CYBER.ink} fontSize="10.5" fontWeight="900" textAnchor="middle" letterSpacing=".6" className="ms-ja">
+      <polygon points={`${cx - 36},${box.y - 7} ${cx + 36},${box.y - 7} ${cx + 31},${box.y + 8} ${cx - 31},${box.y + 8}`} fill={CYBER.x} />
+      <text x={cx} y={box.y + 4.5} fill={CYBER.xInk} fontSize="10.5" fontWeight="900" textAnchor="middle" letterSpacing=".6" className="ms-ja">
         今回だけ
       </text>
     </g>
   );
 };
 
-/** 点で描いた天気の絵(サイバーは緑だけ。雲は少し暗い緑)。 */
+/** 点で描いた天気の絵(サイバーは水色だけ。雲は少し暗い水色)。 */
 const CyberDotIcon = memo(function CyberDotIcon({ name, x, y, size }: { name: string; x: number; y: number; size: number }) {
   const rows = DOT_ICONS[name] ?? DOT_ICONS.cloud;
   const off: ReactNode[] = [];
@@ -1516,23 +1577,32 @@ const CyberDotIcon = memo(function CyberDotIcon({ name, x, y, size }: { name: st
 /** エコ運転のランプ(ECO)。 */
 const cyberEcoLamp = (lit: boolean) => cyText("ecoLamp", RETRO_ECO.x, RETRO_ECO.lamp, "ECO", { size: 22, num: true, spacing: 3, opacity: lit ? undefined : CYBER_OFF });
 
-/** サイバーの、動かない絵(枠・見出し・仕切り・説明の字・消えている棒)。 */
+/**
+ * サイバーの、動かない絵(枠・見出し・仕切り・説明の字・消えている棒)。
+ * 左・まん中・右の窓ごとにまとめる(cy-left・cy-center・cy-right)。
+ */
 const CyberFace = memo(function CyberFace() {
   const label = (key: string, x: number, y: number, text: string) => cyText(key, x, y, text);
   const unit = (key: string, x: number, y: number, text: string, size = 14) => cyText(key, x, y, text, { size, spacing: 0.5 });
   const divider = (key: string, x1: number, x2: number, y: number) => (
     <g key={key}>
-      <rect x={x1} y={y - 2} width="24" height="4" fill={CYBER.on} />
-      <line x1={x1 + 30} y1={y} x2={x2} y2={y} stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
+      <rect x={x1} y={y - 1.5} width="18" height="3" fill={CYBER.x} />
+      <line x1={x1 + 24} y1={y} x2={x2} y2={y} stroke={CYBER.on} strokeOpacity=".35" strokeWidth="1" />
     </g>
   );
-  const texts: ReactNode[] = [
+  const left: ReactNode[] = [
     label("date", 22, 112, "DATE"),
     label("temp", 22, 202, "OUT TEMP"),
     label("world", 22, 364, "WORLD TIME"),
     label("today", 22, 489, "TODAY DISTANCE"),
     unit("km", 220, 531, "km"),
     unit("deg", 122, 245, "°C", 16),
+  ];
+  ["NOW", "+3H", "+6H"].forEach((when, i) => left.push(cyText(`w${i}`, 46 + i * 78, 274, when, { anchor: "middle", spacing: 1.4 })));
+  ["CALIF.", "RUSSIA", "CHINA"].forEach((name, i) =>
+    left.push(cyText(`c${i}`, 22, 390 + i * 30, name, { size: 12, fill: CYBER.mid, spacing: 1.8 })),
+  );
+  const center: ReactNode[] = [
     label("cruise", AVG_CRUISE_X, GAUGE_ROW_Y + 12, "AVG CRUISE"),
     label("fuel", AVG_FUEL_X, GAUGE_ROW_Y + 12, "AVG FUEL"),
     cyText("speed", SPEED_X + 10, GAUGE_ROW_Y + 14, "SPEED", { spacing: 1.8 }),
@@ -1540,6 +1610,18 @@ const CyberFace = memo(function CyberFace() {
     unit("cruiseUnit", AVG_CRUISE_X + AVG_VALUE_END + 5, GAUGE_ROW_Y + 51, "km/h", 11),
     unit("fuelUnit", AVG_FUEL_X + AVG_VALUE_END + 4, GAUGE_ROW_Y + 51, "km/L", 11),
     cyText("rpm", GAUGE_R - 60, CY_RPM_Y, "RPM", { anchor: "end", spacing: 1.6 }),
+  ];
+  for (let k = 0; k <= 8; k += 1) {
+    center.push(
+      cyText(`n${k}`, r2(GAUGE_L + k * 4 * TACHO_PITCH - (k === 8 ? 3 : 0) + 4), 124, String(k), {
+        size: 11,
+        anchor: "middle",
+        spacing: 0,
+        fill: k >= 7 ? CYBER.x : CYBER.on,
+      }),
+    );
+  }
+  const right: ReactNode[] = [
     cyText("e", 778, RETRO_RIGHT.fuelBar + 14, "E", { size: 11, fill: CYBER.mid, spacing: 0 }),
     cyText("f", 1000, RETRO_RIGHT.fuelBar + 14, "F", { size: 11, fill: CYBER.mid, spacing: 0, anchor: "end" }),
     label("range", 778, RETRO_RIGHT.range + 18, "SAFE RANGE"),
@@ -1553,108 +1635,92 @@ const CyberFace = memo(function CyberFace() {
     label("eco", RETRO_ECO.x, RETRO_ECO.label, "ECO DRIVE"),
     cyText("ecoRpm", 1000, RETRO_ECO.lamp - 3, `≤${ECO_RPM} r/min`, { size: 11, anchor: "end", spacing: 0.6 }),
   ];
-  ["NOW", "+3H", "+6H"].forEach((when, i) => texts.push(cyText(`w${i}`, 46 + i * 78, 274, when, { anchor: "middle", spacing: 1.4 })));
-  ["CALIF.", "RUSSIA", "CHINA"].forEach((name, i) =>
-    texts.push(cyText(`c${i}`, 22, 390 + i * 30, name, { size: 12, fill: CYBER.mid, spacing: 1.8 })),
-  );
-  for (let k = 0; k <= 8; k += 1) {
-    texts.push(
-      cyText(`n${k}`, r2(GAUGE_L + k * 4 * TACHO_PITCH - (k === 8 ? 3 : 0) + 4), 124, String(k), {
-        size: 11,
-        anchor: "middle",
-        spacing: 0,
-        fill: k >= 7 ? CYBER.hi : CYBER.on,
-      }),
-    );
-  }
   const bay = RETRO_MAP_BAY;
   return (
     <svg className="ms-layer ms-static" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} aria-hidden="true">
       <defs>
         <pattern id="cy-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="2.2" height="6" fill={CYBER.on} opacity=".28" />
+          <rect width="2.2" height="6" fill={CYBER.x} opacity=".4" />
         </pattern>
       </defs>
       <rect width={BOARD_W} height={BOARD_H} fill={CYBER.ground} />
-      {/* 3つの窓: 太い線の枠(左上に見出しの札)、上の辺の張り出し、左の辺の太い所。左の窓だけ右下に ▶▶▶ と斜線。 */}
-      {RETRO_WINDOWS.map((w, i) => {
-        const right = w.x + w.w;
-        const bottom = w.y + w.h;
-        return (
-          <g key={i}>
-            <path d={cyberFrame(w, CYBER_TABS[i].w, i === 0)} fill={CYBER.panel} stroke={CYBER.on} strokeWidth="2" />
-            {cyText(`tab${i}`, w.x + 16, w.y + 11, CYBER_TABS[i].text)}
-            <polygon points={cyberLedge(right - CY_CUT - 74, right - CY_CUT - 8, w.y + CY_TAB_H)} fill={CYBER.on} />
-            <polygon points={`${w.x},${w.y + 150} ${w.x + 5},${w.y + 155} ${w.x + 5},${w.y + 215} ${w.x},${w.y + 220}`} fill={CYBER.on} />
-            {i === 0 ? (
-              <>
-                <CyberArrows x={right - 44} y={bottom - 13} size={7} />
-                <CyberHatch x={w.x + 116} y={bottom - 9} count={7} h={6} />
-              </>
-            ) : null}
+      <g className="cy-left">
+        {ztFrame(RETRO_WINDOWS[0], true)}
+        {ztHead(RETRO_WINDOWS[0], CYBER_HEADS[0])}
+        {divider("d1", 22, 248, 184)}
+        {divider("d2", 22, 248, 346)}
+        {divider("d3", 22, 248, 470)}
+        {/* 曜日の札(今日と出勤日は動く絵の方で点ける)。 */}
+        {WEEK_ORDER.map((dayIndex, i) => (
+          <g key={dayIndex}>
+            <path d={cyberDayTag(i)} fill="none" stroke={CYBER.dim} strokeWidth="1.2" />
+            <text x={35.5 + i * 32} y="164" textAnchor="middle" fontSize="12" fill={CYBER.dim} className="ms-ja">
+              {WEEKDAYS[dayIndex]}
+            </text>
           </g>
-        );
-      })}
-      {divider("d1", 22, 248, 184)}
-      {divider("d2", 22, 248, 346)}
-      {divider("d3", 22, 248, 470)}
-      {divider("d4", 778, 1002, RETRO_RIGHT.coolantBar - 26)}
-      {divider("d5", 778, 1002, RETRO_RIGHT.battery - 24)}
-      {divider("d6", 778, 1002, RETRO_RIGHT.battery + 40)}
-      {divider("d7", GAUGE_L, GAUGE_R, GAUGE_ROW_TOP)}
-      <line x1={GAUGE_SPLIT} y1={GAUGE_ROW_TOP + 10} x2={GAUGE_SPLIT} y2={GAUGE_ROW_Y + SPEED_DIGIT_H} stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
-      {/* 地図の窓の縁(地図そのものは CrtMap)。 */}
-      <path d={cyberCut(RETRO_CRT.x - 4, RETRO_CRT.y - 4, RETRO_CRT.w + 8, RETRO_CRT.h + 8, 16)} fill="#000" stroke={CYBER.on} strokeWidth="2" />
-      {/* 曜日の札(今日と出勤日は動く絵の方で点ける)。 */}
-      {WEEK_ORDER.map((dayIndex, i) => (
-        <g key={dayIndex}>
-          <path d={cyberDayTag(i)} fill="none" stroke={CYBER.dim} strokeWidth="1.2" />
-          <text x={35.5 + i * 32} y="164" textAnchor="middle" fontSize="12" fill={CYBER.dim} className="ms-ja">
-            {WEEKDAYS[dayIndex]}
-          </text>
-        </g>
-      ))}
-      {/* 日の出・日の入りの三角。 */}
-      <polygon points="150,216 156,206 162,216" fill={CYBER.on} />
-      <polygon points="150,228 156,238 162,228" fill={CYBER.mid} />
-      {texts}
-      {/* 回転計の棒(消えている方)。赤の所(6500回転より上)は斜線。 */}
-      {Array.from({ length: TACHO_BARS }, (_, i) => {
-        const bar = tachoBar(i);
-        return bar.rpm > RPM_RED ? (
-          <polygon key={i} points={cyberTachoPoints(bar)} fill="url(#cy-hatch)" stroke={CYBER.on} strokeOpacity=".5" />
-        ) : (
-          <polygon key={i} points={cyberTachoPoints(bar)} fill={CYBER.on} opacity={CYBER_OFF} />
-        );
-      })}
-      {/* 燃料と水温の棒(消えている方)。燃料の左の3本(空に近い所)は斜線。 */}
-      {Array.from({ length: BAR_SEGMENTS }, (_, i) => (
-        <g key={i}>
-          {i < 3 ? (
-            <polygon points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill="url(#cy-hatch)" stroke={CYBER.on} strokeOpacity=".4" />
+        ))}
+        {/* 日の出・日の入りの三角。 */}
+        <polygon points="150,216 156,206 162,216" fill={CYBER.on} />
+        <polygon points="150,228 156,238 162,228" fill={CYBER.mid} />
+        {left}
+      </g>
+      <g className="cy-center">
+        {ztFrame(RETRO_WINDOWS[1], false)}
+        {ztHead(RETRO_WINDOWS[1], CYBER_HEADS[1])}
+        {divider("d7", GAUGE_L, GAUGE_R, GAUGE_ROW_TOP)}
+        {/* 回転計の目盛り(棒1本ごとに短い線、1000回転ごとに長い線)。 */}
+        {Array.from({ length: TACHO_BARS }, (_, i) => {
+          const x = r2(tachoBar(i).x + 4);
+          const major = i % 4 === 0;
+          return <line key={`t${i}`} x1={x} y1={GAUGE_ROW_TOP - (major ? 6 : 3)} x2={x} y2={GAUGE_ROW_TOP} stroke={tachoBar(i).rpm > RPM_RED ? CYBER.x : CYBER.on} strokeOpacity={major ? 0.8 : 0.4} strokeWidth="1" />;
+        })}
+        <line x1={GAUGE_SPLIT} y1={GAUGE_ROW_TOP + 10} x2={GAUGE_SPLIT} y2={GAUGE_ROW_Y + SPEED_DIGIT_H} stroke={CYBER.on} strokeOpacity=".35" strokeWidth="1" />
+        {/* 地図の窓の縁(地図そのものは CrtMap)。 */}
+        {ztMapFrame()}
+        {center}
+        {/* 回転計の棒(消えている方)。赤の所(6500回転より上)は差し色の斜線。 */}
+        {Array.from({ length: TACHO_BARS }, (_, i) => {
+          const bar = tachoBar(i);
+          return bar.rpm > RPM_RED ? (
+            <polygon key={i} points={cyberTachoPoints(bar)} fill="url(#cy-hatch)" stroke={CYBER.x} strokeOpacity=".55" />
           ) : (
-            <polygon points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill={CYBER.on} opacity={CYBER_OFF} />
-          )}
-          <polygon points={cyberSegPoints(i, RETRO_RIGHT.coolantBar)} fill={CYBER.on} opacity={CYBER_OFF} />
-        </g>
-      ))}
-      {cyberEcoLamp(false)}
-      {Array.from({ length: ECO_SEGMENTS }, (_, i) => (
-        <polygon key={i} points={cyberEcoPoints(i)} fill={CYBER.on} opacity={CYBER_OFF} />
-      ))}
-      {/* 右下の箱(Google マップの小さな画面を置く所): 左上に「GOOGLE MAPS」の札。中に LIST・START。 */}
-      <path
-        d={`M${bay.x} ${bay.y + 10}L${bay.x + 10} ${bay.y}H${bay.x + 92}L${bay.x + 102} ${bay.y + 10}H${bay.x + bay.w - 10}L${bay.x + bay.w} ${bay.y + 20}V${bay.y + bay.h - 10}L${bay.x + bay.w - 10} ${bay.y + bay.h}H${bay.x}Z`}
-        fill="#000"
-        stroke={CYBER.on}
-        strokeWidth="2"
-      />
-      {cyText("bay", bay.x + 13, bay.y + 9, "GOOGLE MAPS", { size: 8.5, spacing: 1.6 })}
-      {cyberKey(RETRO_DEST, 0.04)}
-      {cyberKeyWord(RETRO_DEST, "LIST", "目的地を選ぶ", "list")}
-      {cyberKey(RETRO_START, 0.1)}
-      {/* START の字(消えている方。点いている方は、行き先があるときだけ上に重ねる)。 */}
-      <g opacity={CYBER_OFF}>{cyberKeyWord(RETRO_START, "START", "ナビ開始", "go")}</g>
+            <polygon key={i} points={cyberTachoPoints(bar)} fill={CYBER.on} opacity={CYBER_OFF} />
+          );
+        })}
+      </g>
+      <g className="cy-right">
+        {ztFrame(RETRO_WINDOWS[2], false)}
+        {ztHead(RETRO_WINDOWS[2], CYBER_HEADS[2])}
+        {divider("d4", 778, 1002, RETRO_RIGHT.coolantBar - 26)}
+        {divider("d5", 778, 1002, RETRO_RIGHT.battery - 24)}
+        {divider("d6", 778, 1002, RETRO_RIGHT.battery + 40)}
+        {right}
+        {/* 燃料と水温の棒(消えている方)。燃料の左の3本(空に近い所)と水温の右の3本(熱い所)は差し色の斜線。 */}
+        {Array.from({ length: BAR_SEGMENTS }, (_, i) => (
+          <g key={i}>
+            {cyberSegOff(i, RETRO_RIGHT.fuelBar, i < CY_WARN_SEGMENTS)}
+            {cyberSegOff(i, RETRO_RIGHT.coolantBar, i >= BAR_SEGMENTS - CY_WARN_SEGMENTS)}
+          </g>
+        ))}
+        {cyberEcoLamp(false)}
+        {Array.from({ length: ECO_SEGMENTS }, (_, i) => (
+          <polygon key={i} points={cyberEcoPoints(i)} fill={CYBER.on} opacity={CYBER_OFF} />
+        ))}
+        {/* 右下の箱(Google マップを開くキーを置く所): 細い線の枠、左上に「GOOGLE MAPS」の札。中に LIST(差し色)・START。 */}
+        <path
+          d={`M${bay.x} ${bay.y + 10}L${bay.x + 10} ${bay.y}H${bay.x + 92}L${bay.x + 102} ${bay.y + 10}H${bay.x + bay.w - 10}L${bay.x + bay.w} ${bay.y + 20}V${bay.y + bay.h - 10}L${bay.x + bay.w - 10} ${bay.y + bay.h}H${bay.x}Z`}
+          fill="#000"
+          stroke={CYBER.on}
+          strokeOpacity=".55"
+          strokeWidth="1.5"
+        />
+        {cyText("bay", bay.x + 13, bay.y + 9, "GOOGLE MAPS", { size: 8.5, spacing: 1.6, fill: CYBER.mid })}
+        {cyberKey(RETRO_DEST, CYBER.x)}
+        {cyberKeyWord(RETRO_DEST, "LIST", "目的地を選ぶ", "list", CYBER.x)}
+        {cyberKey(RETRO_START, CYBER.on)}
+        {/* START の字(消えている方。押せるときは、動く絵の方で八角形を塗って暗い字で書く)。 */}
+        <g opacity={CYBER_OFF * 2}>{cyberKeyWord(RETRO_START, "START", "ナビ開始", "go")}</g>
+      </g>
     </svg>
   );
 });
@@ -1693,65 +1759,78 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
         }
       />
       <svg className="ms-layer" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} aria-hidden="true">
-        {num("clock", 22, 84, data.clock, 54)}
-        {num("date", 22, 140, `${pad2(data.month)}-${pad2(data.day)}`, 22)}
-        {cyText("year", 132, 140, String(data.year), { size: 12, spacing: 2 })}
-        {/* 今日の札(緑に塗る)と、出勤日の札(緑の枠と下の線) */}
-        {WEEK_ORDER.map((dayIndex, i) => {
-          const today = dayIndex === data.weekday;
-          const work = data.workDays.includes(dayIndex);
-          if (!today && !work) return null;
-          return (
-            <g key={dayIndex} data-work={work ? "1" : undefined}>
-              <path d={cyberDayTag(i)} fill={today ? CYBER.on : "none"} stroke={CYBER.on} strokeWidth="1.5" />
-              <text x={35.5 + i * 32} y="164" textAnchor="middle" fontSize="12" fontWeight="900" fill={today ? CYBER.ink : CYBER.on} className="ms-ja">
-                {WEEKDAYS[dayIndex]}
-              </text>
-              {work ? <rect x={33.5 + i * 32} y="172" width="4" height="2" fill={CYBER.on} /> : null}
+        <g className="cy-left">
+          {num("clock", 22, 84, data.clock, 54, "start", CYBER.hi)}
+          {num("date", 22, 140, `${pad2(data.month)}-${pad2(data.day)}`, 22)}
+          {cyText("year", 132, 140, String(data.year), { size: 12, spacing: 2 })}
+          {/* 今日の札(差し色で塗る)と、出勤日の札(枠と下の線) */}
+          {WEEK_ORDER.map((dayIndex, i) => {
+            const today = dayIndex === data.weekday;
+            const work = data.workDays.includes(dayIndex);
+            if (!today && !work) return null;
+            return (
+              <g key={dayIndex} data-work={work ? "1" : undefined}>
+                <path d={cyberDayTag(i)} fill={today ? CYBER.x : "none"} stroke={today ? CYBER.x : CYBER.on} strokeWidth="1.5" />
+                <text x={35.5 + i * 32} y="164" textAnchor="middle" fontSize="12" fontWeight="900" fill={today ? CYBER.xInk : CYBER.on} className="ms-ja">
+                  {WEEKDAYS[dayIndex]}
+                </text>
+                {work ? <rect x={33.5 + i * 32} y="172" width="4" height="2" fill={today ? CYBER.x : CYBER.on} /> : null}
+              </g>
+            );
+          })}
+          {num("temp", 116, 246, temperature, 34, "end")}
+          {num("sunrise", 168, 216, data.sunrise ?? "--:--", 11)}
+          {num("sunset", 168, 238, data.sunset ?? "--:--", 11, "start", CYBER.mid)}
+          {weatherSlots.map((slot, i) => {
+            const kind = weatherKind(slot.code);
+            return (
+              <g key={i}>
+                <CyberDotIcon name={dotIconName(kind, slot.isDay)} x={26 + i * 78 - 2} y={281} size={3.8} />
+                {cyText(`word${i}`, 46 + i * 78, 334, WEATHER_WORD[kind], { size: 9.5, anchor: "middle", spacing: 1.2 })}
+              </g>
+            );
+          })}
+          {data.world.map((city, i) => num(`world${i}`, 248, 391 + i * 30, city.time, 17, "end"))}
+          {num("todayKm", 212, 532, Math.min(9999.9, data.todayKm).toFixed(1), 30, "end")}
+        </g>
+        <g className="cy-center">
+          {num("rpm", GAUGE_R, CY_RPM_Y, rpm === null ? "----" : String(Math.round(rpm)), 13, "end")}
+          {Array.from({ length: TACHO_BARS }, (_, i) => {
+            const bar = tachoBar(i);
+            return rpm !== null && bar.rpm <= rpm ? (
+              <polygon key={i} points={cyberTachoPoints(bar)} fill={bar.rpm > RPM_RED ? CYBER.x : CYBER.on} />
+            ) : null;
+          })}
+          {num("speed", SPEED_X, GAUGE_ROW_Y + SPEED_DIGIT_H, data.speed === null ? "---" : String(Math.round(data.speed)), 64, "end", CYBER.hi)}
+          {num("cruise", AVG_CRUISE_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgCruise === null ? "--" : String(Math.round(data.avgCruise)), 22, "end")}
+          {num("avgFuel", AVG_FUEL_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgFuel === null ? "--.-" : data.avgFuel.toFixed(1), 20, "end")}
+        </g>
+        <g className="cy-right">
+          {/* 燃料の棒(左の3本・空に近い所は差し色)。 */}
+          {Array.from({ length: Math.round(clamp01(data.fuelPercent / 100) * BAR_SEGMENTS) }, (_, i) => (
+            <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill={i < CY_WARN_SEGMENTS ? CYBER.x : CYBER.on} />
+          ))}
+          {num("range", 960, RETRO_RIGHT.range + 32, String(Math.round(data.rangeKm)), 26, "end")}
+          {data.coolant === null
+            ? null
+            : Array.from({ length: Math.round(clamp01((data.coolant - 50) / 70) * BAR_SEGMENTS) }, (_, i) => (
+                <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.coolantBar)} fill={i >= BAR_SEGMENTS - CY_WARN_SEGMENTS ? CYBER.x : CYBER.on} />
+              ))}
+          {num("coolant", 960, RETRO_RIGHT.coolant + 30, data.coolant === null ? "--" : String(Math.round(data.coolant)), 26, "end")}
+          {num("volt", 960, RETRO_RIGHT.battery + 30, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 26, "end")}
+          {/* 行き先があるとき: START の八角形を塗って、暗い字で書く(今回だけの行き先は、下の字を行き先の名前に)。 */}
+          {onStart ? (
+            <g className="ms-cyber-start-lit">
+              <path d={cyberKeyFace(RETRO_START)} fill={CYBER.on} />
+              {cyberKeyWord(RETRO_START, "START", data.destOnce && data.destLabel ? startNote(data.destLabel) : "ナビ開始", "go", CYBER.ink)}
             </g>
-          );
-        })}
-        {num("temp", 116, 246, temperature, 34, "end")}
-        {num("sunrise", 168, 216, data.sunrise ?? "--:--", 11)}
-        {num("sunset", 168, 238, data.sunset ?? "--:--", 11, "start", CYBER.mid)}
-        {weatherSlots.map((slot, i) => {
-          const kind = weatherKind(slot.code);
-          return (
-            <g key={i}>
-              <CyberDotIcon name={dotIconName(kind, slot.isDay)} x={26 + i * 78 - 2} y={281} size={3.8} />
-              {cyText(`word${i}`, 46 + i * 78, 334, WEATHER_WORD[kind], { size: 9.5, anchor: "middle", spacing: 1.2 })}
-            </g>
-          );
-        })}
-        {data.world.map((city, i) => num(`world${i}`, 248, 391 + i * 30, city.time, 17, "end"))}
-        {num("todayKm", 212, 532, Math.min(9999.9, data.todayKm).toFixed(1), 30, "end")}
-        {num("rpm", GAUGE_R, CY_RPM_Y, rpm === null ? "----" : String(Math.round(rpm)), 13, "end")}
-        {Array.from({ length: TACHO_BARS }, (_, i) => {
-          const bar = tachoBar(i);
-          return rpm !== null && bar.rpm <= rpm ? (
-            <polygon key={i} points={cyberTachoPoints(bar)} fill={bar.rpm > RPM_RED ? CYBER.hi : CYBER.on} />
-          ) : null;
-        })}
-        {num("speed", SPEED_X, GAUGE_ROW_Y + SPEED_DIGIT_H, data.speed === null ? "---" : String(Math.round(data.speed)), 64, "end")}
-        {num("cruise", AVG_CRUISE_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgCruise === null ? "--" : String(Math.round(data.avgCruise)), 22, "end")}
-        {num("avgFuel", AVG_FUEL_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgFuel === null ? "--.-" : data.avgFuel.toFixed(1), 20, "end")}
-        {Array.from({ length: Math.round(clamp01(data.fuelPercent / 100) * BAR_SEGMENTS) }, (_, i) => (
-          <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill={CYBER.on} />
-        ))}
-        {num("range", 960, RETRO_RIGHT.range + 32, String(Math.round(data.rangeKm)), 26, "end")}
-        {data.coolant === null
-          ? null
-          : Array.from({ length: Math.round(clamp01((data.coolant - 50) / 70) * BAR_SEGMENTS) }, (_, i) => (
-              <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.coolantBar)} fill={CYBER.on} />
-            ))}
-        {num("coolant", 960, RETRO_RIGHT.coolant + 30, data.coolant === null ? "--" : String(Math.round(data.coolant)), 26, "end")}
-        {num("volt", 960, RETRO_RIGHT.battery + 30, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 26, "end")}
-        {onStart ? <g className="ms-cyber-start-lit">{cyberKeyWord(RETRO_START, "START", data.destOnce ? "" : "ナビ開始", "go")}</g> : null}
-        {onStart && data.destOnce && data.destLabel ? <CyberOnceStart label={data.destLabel} /> : null}
-        {eco >= 0.5 ? cyberEcoLamp(true) : null}
-        {Array.from({ length: Math.round(eco * ECO_SEGMENTS) }, (_, i) => (
-          <polygon key={i} points={cyberEcoPoints(i)} fill={CYBER.on} />
-        ))}
+          ) : null}
+          {onStart && data.destOnce && data.destLabel ? <CyberOnceStart /> : null}
+          {eco >= 0.5 ? cyberEcoLamp(true) : null}
+          {Array.from({ length: Math.round(eco * ECO_SEGMENTS) }, (_, i) => (
+            <polygon key={i} points={cyberEcoPoints(i)} fill={CYBER.on} />
+          ))}
+        </g>
       </svg>
       <ClusterHits data={data} onFuel={onFuel} onDest={onDest} onStart={onStart} />
     </Board>
@@ -1811,30 +1890,34 @@ export function FuelTrend({ values, look }: { values: number[]; look: "retro" | 
 
 export function MeterStyleThumb({ style }: { style: MeterStyle }) {
   if (style === "cyber") {
+    // 窓(細い水色の線・右上と左下の角を切る)に、左上と右下の太い橙色のL字・文字の札・斜線。速さは白に近い色。
     return (
       <svg viewBox="0 0 120 70" className="ms-thumb" aria-hidden="true">
         <rect width="120" height="70" fill={CYBER_BASE.ground} />
-        <path d="M5 11L11 5H40L46 11H109L115 17V59L109 65H5Z" fill={CYBER_BASE.panel} stroke={CYBER_BASE.on} strokeWidth="1.6" />
-        <polygon points="80,11 104,11 101,14 83,14" fill={CYBER_BASE.on} />
+        <path d="M5 5H101L115 19V65H19L5 51Z" fill={CYBER_BASE.panel} stroke={CYBER_BASE.on} strokeOpacity=".7" strokeWidth="1.2" />
+        <path d="M4 4H50V7H7V24H4Z" fill={CYBER_ACCENT_BASE.on} />
+        <path d="M116 66H70V63H113V46H116Z" fill={CYBER_ACCENT_BASE.on} />
+        <path d="M10 11H20V17L18 19H10Z" fill={CYBER_ACCENT_BASE.on} />
+        <g fill={CYBER_ACCENT_BASE.on}>
+          {[0, 1, 2, 3].map((i) => (
+            <polygon key={i} points={`${55 + i * 5 + 2},6 ${55 + i * 5 + 4},6 ${55 + i * 5 + 2},10 ${55 + i * 5},10`} />
+          ))}
+        </g>
         {Array.from({ length: 14 }, (_, i) => (
           <polygon
             key={i}
-            points={`${12 + i * 6.6 + 2},${r2(29 - i * 0.9)} ${12 + i * 6.6 + 5.6},${r2(29 - i * 0.9)} ${12 + i * 6.6 + 3.6},34 ${12 + i * 6.6},34`}
-            fill={CYBER_BASE.on}
-            opacity={i < 6 ? 1 : CYBER_OFF}
+            points={`${12 + i * 6.6 + 2},${r2(31 - i * 0.9)} ${12 + i * 6.6 + 5.6},${r2(31 - i * 0.9)} ${12 + i * 6.6 + 3.6},36 ${12 + i * 6.6},36`}
+            fill={i >= 12 ? CYBER_ACCENT_BASE.on : CYBER_BASE.on}
+            opacity={i < 6 || i >= 12 ? 1 : CYBER_OFF}
           />
         ))}
-        <text x="12" y="57" fill={CYBER_BASE.on} fontSize="17" style={{ fontFamily: '"Michroma", sans-serif' }}>
+        <text x="12" y="58" fill={CYBER_BASE.hi} fontSize="17" style={{ fontFamily: '"Michroma", sans-serif' }}>
           58
         </text>
-        <text x="57" y="57" fill={CYBER_BASE.on} fontSize="8" fontWeight="700" style={{ fontFamily: '"Rajdhani", sans-serif' }}>
+        <text x="57" y="58" fill={CYBER_BASE.on} fontSize="8" fontWeight="700" style={{ fontFamily: '"Rajdhani", sans-serif' }}>
           km/h
         </text>
-        <g fill={CYBER_BASE.on}>
-          <polygon points="88,55 93,58 88,61" />
-          <polygon points="95,55 100,58 95,61" />
-          <polygon points="102,55 107,58 102,61" />
-        </g>
+        <path d="M86 46H102L106 50V58L102 62H86L82 58V50Z" fill={CYBER_BASE.on} />
       </svg>
     );
   }

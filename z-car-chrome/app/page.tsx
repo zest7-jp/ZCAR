@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { useObd2, type ObdConnectionStatus } from "./hooks/use-obd2";
 import { useParkingReport } from "./hooks/use-parking-report";
 import { estimateFuel, sortFuelEntries } from "./fuel-estimate";
-import { cyberStyle, retroStyle } from "./theme-colors";
+import { CYBER_STYLE, retroStyle } from "./theme-colors";
 import {
   addRecentTrip,
   RECENT_TRIPS_KEY,
@@ -52,7 +52,7 @@ import {
 import { MeterDesignGauge, type GaugeValues } from "./meter-designs";
 import {
   MeterStyleThumb,
-  cyberMapLook,
+  CYBER_MAP_LOOK,
   CyberCluster,
   FuelTrend,
   RETRO_MAP_LOOK,
@@ -1514,7 +1514,6 @@ export default function Home() {
   // 地図はメーター(近未来のどちらの形と、80年代・サイバーのテーマに地図がある)を出しているときだけ作る。
   // 地図の器はテーマ(近未来なら形)ごとに違う。
   const meterStyleId = meterStyleInfo(settings.meterStyle).id;
-  const meterThemeId = meterThemeInfo(settings.meterTheme).id;
   const mapHost = showFuel
     ? null
     : meterStyleId === "future"
@@ -1560,13 +1559,12 @@ export default function Home() {
           };
         };
         if (!greenGmapRef.current) {
-          // 80年代のテーマは昔の車の緑の画面ふう、サイバーは黒に明るさの違う線の道の地図にする
-          // (サイバーの線の色は、メーターの色選びに合わせる)。
+          // 80年代のテーマは昔の車の緑の画面ふう、サイバーは黒に明るさの違う水色の線の道の地図にする。
           const look =
             mapHost === "retro"
               ? RETRO_MAP_LOOK
               : mapHost === "cyber"
-                ? cyberMapLook(meterThemeId)
+                ? CYBER_MAP_LOOK
                 : {
                   zoom: GREEN_METER_MAP_ZOOM,
                   styles: GREEN_METER_MAP_STYLES,
@@ -1601,14 +1599,7 @@ export default function Home() {
       cancelled = true;
     };
     // 地図の向きを変えると地図の置き場所の大きさが変わるので、そのときも今の場所に合わせ直す。
-  }, [mapHost, location, mapsApiKey, mapHeadingUp, meterThemeId]);
-
-  // サイバーの地図を作ったあとにメーターの色を変えたら、地図の色も合わせる。
-  useEffect(() => {
-    if (mapHost !== "cyber" || !greenMapReady) return;
-    const look = cyberMapLook(meterThemeId);
-    greenGmapRef.current?.setOptions({ styles: look.styles, backgroundColor: look.background });
-  }, [mapHost, meterThemeId, greenMapReady]);
+  }, [mapHost, location, mapsApiKey, mapHeadingUp]);
 
   // オービスに近づいている間は、近づくほど拡大する(通り過ぎたら、選んだ縮尺に戻る)。
   const retroMapZoom = orbisAlert ? Math.max(retroZoom, orbisAlert.zoom) : retroZoom;
@@ -2413,10 +2404,10 @@ export default function Home() {
             ? `meter-theme-${activeTheme.id}${activeTheme.tinted ? ` meter-tinted zt-${activeTheme.id}` : ""}`
             : `meter-style-${activeStyle.id}`
         }`}
-        // サイバーの色と80年代のアクセント(水色)は、メーターの色選びに合わせる(CSS の変数で渡す)。
+        // サイバーの色(水色と橙色で決まっている)と、80年代のアクセント(水色。メーターの色選びに合わせる)を CSS の変数で渡す。
         style={
           activeStyle.id === "cyber"
-            ? cyberStyle(activeTheme.id)
+            ? CYBER_STYLE
             : activeStyle.id === "retro"
               ? retroStyle(activeTheme.id)
               : undefined
@@ -3062,11 +3053,11 @@ export default function Home() {
               );
             })}
           </div>
-          <p className="meter-theme-subhead">COLOR<small>メーターの色(80年代は水色の所)</small></p>
+          <p className="meter-theme-subhead">COLOR<small>メーターの色(80年代は水色の所。サイバーは変わらない)</small></p>
           {/* 8色。近未来はどれも同じ盤面で、ターコイズとオレンジは専用の CSS、
-              ほかは globals.css の .zt-<名前> の色を共通の決まりで使う。サイバーと80年代は theme-colors.ts で色を作る(80年代は水色の所だけ)。
+              ほかは globals.css の .zt-<名前> の色を共通の決まりで使う。80年代は theme-colors.ts で水色の所の色を作る。
               形はここでは選ばず、メーターの真ん中を押して変える。色を選んでもテーマはそのまま
-              (サイバーは全体、80年代はアクセントの水色の所がその色になる)。 */}
+              (80年代はアクセントの水色の所がその色になる。サイバーは水色と橙色で決まっていて変わらない)。 */}
           <div className="meter-theme-options">
             {METER_THEMES.map((theme) => {
               const selected = activeTheme.id === theme.id;

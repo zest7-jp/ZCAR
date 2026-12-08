@@ -9968,53 +9968,63 @@ main.zr[data-style="retro"] :is(.zr-toast, .zr-paired) { border-color: var(--zr-
 }
 
 /*
- * サイバーの色(CSS の変数)。ここは今までの緑(メーターの色がターコイズのとき)。
+ * サイバーの色(CSS の変数)。ここははじめの色(メーターの色がターコイズのとき): 主な色は水色(--cy-*)、差し色は橙色(--cx-*)。
  * ほかの色を選ぶと、車の #app とスマホの main.zr に theme-colors.ts が同じ名前で選んだ色を付ける。
  * 枠・印の絵(--cy-svg-<名前>)も theme-colors.ts が付ける。
  */
 :root {
-  --cy-on: #19f59b;
-  --cy-on-rgb: 25, 245, 155;
-  --cy-hi: #d4ffe8;
-  --cy-hi-rgb: 212, 255, 232;
-  --cy-pale: #d6ffe8;
-  --cy-pale-rgb: 214, 255, 232;
-  --cy-mid: #14c47c;
-  --cy-mid-rgb: 20, 196, 124;
-  --cy-dim: #11583b;
-  --cy-dim-rgb: 17, 88, 59;
-  --cy-deep: #0a3324;
-  --cy-deep-rgb: 10, 51, 36;
-  --cy-muted: #4fa77f;
-  --cy-muted-rgb: 79, 167, 127;
-  --cy-ink: #00170c;
-  --cy-ink-rgb: 0, 23, 12;
-  --cy-black: #000a05;
-  --cy-black-rgb: 0, 10, 5;
-  --cy-black2: #000c06;
-  --cy-black2-rgb: 0, 12, 6;
-  --cy-black3: #000804;
-  --cy-black3-rgb: 0, 8, 4;
-  --cy-shade: #040605;
-  --cy-shade-rgb: 4, 6, 5;
-  --cy-panel: #020504;
-  --cy-panel-rgb: 2, 5, 4;
-  --cy-ground: #070908;
-  --cy-ground-rgb: 7, 9, 8;
-  --cy-map: #010805;
-  --cy-map-rgb: 1, 8, 5;
-  --cy-map-block: #03140b;
-  --cy-map-block-rgb: 3, 20, 11;
-  --cy-map-local: #0d5234;
-  --cy-map-local-rgb: 13, 82, 52;
-  --cy-map-arterial: #13a568;
-  --cy-map-arterial-rgb: 19, 165, 104;
-  --cy-map-water: #032a1b;
-  --cy-map-water-rgb: 3, 42, 27;
+  --cy-on: #36d6e7;
+  --cy-on-rgb: 54, 214, 231;
+  --cy-hi: #dafcfb;
+  --cy-hi-rgb: 218, 252, 251;
+  --cy-pale: #dbfcfa;
+  --cy-pale-rgb: 219, 252, 250;
+  --cy-mid: #22b2c2;
+  --cy-mid-rgb: 34, 178, 194;
+  --cy-dim: #175158;
+  --cy-dim-rgb: 23, 81, 88;
+  --cy-deep: #0e2e33;
+  --cy-deep-rgb: 14, 46, 51;
+  --cy-muted: #5ba4a8;
+  --cy-muted-rgb: 91, 164, 168;
+  --cy-ink: #021617;
+  --cy-ink-rgb: 2, 22, 23;
+  --cy-black: #010a0a;
+  --cy-black-rgb: 1, 10, 10;
+  --cy-black2: #010c0c;
+  --cy-black2-rgb: 1, 12, 12;
+  --cy-black3: #010808;
+  --cy-black3-rgb: 1, 8, 8;
+  --cy-shade: #040606;
+  --cy-shade-rgb: 4, 6, 6;
+  --cy-panel: #020505;
+  --cy-panel-rgb: 2, 5, 5;
+  --cy-ground: #080909;
+  --cy-ground-rgb: 8, 9, 9;
+  --cy-map: #020708;
+  --cy-map-rgb: 2, 7, 8;
+  --cy-map-block: #041413;
+  --cy-map-block-rgb: 4, 20, 19;
+  --cy-map-local: #134d51;
+  --cy-map-local-rgb: 19, 77, 81;
+  --cy-map-arterial: #1f98a3;
+  --cy-map-arterial-rgb: 31, 152, 163;
+  --cy-map-water: #062529;
+  --cy-map-water-rgb: 6, 37, 41;
+  --cx-on: #ff7a45;
+  --cx-on-rgb: 255, 122, 69;
+  --cx-hi: #ffd8c8;
+  --cx-hi-rgb: 255, 216, 200;
+  --cx-mid: #d9612f;
+  --cx-mid-rgb: 217, 97, 47;
+  --cx-dim: #6d2b11;
+  --cx-dim-rgb: 109, 43, 17;
+  --cx-ink: #1c0600;
+  --cx-ink-rgb: 28, 6, 0;
 }
 
-/* サイバー: 送ってもらった緑のパックの絵に寄せる。太い平らな緑の線で囲む(左上と右下の角を切り、切り口は太く)。
-   上の辺に太い張り出し、▶▶▶ と斜線。光らせない。数字は Michroma、英語の小さな説明は Rajdhani。 */
+/* サイバー: 水色と橙色の2色(色は決まっていて、メーターの色選びでは変わらない)。水色の線で囲み(左上と右下の角を切る)、
+   切り口の太い線と斜線は橙色。上の辺に太い張り出し、▶▶▶。光らせない。数字は Michroma、英語の小さな説明は Rajdhani。 */
 main.zr[data-style="cyber"] {
   --zr-accent: var(--cy-on);
   --zr-accent-strong: var(--cy-hi);
@@ -10031,41 +10041,50 @@ main.zr[data-style="cyber"] {
 main.zr[data-style="cyber"] .zr-brand b { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 19px; font-weight: 400; letter-spacing: .12em; }
 main.zr[data-style="cyber"] .zr-brand small { color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .3em; }
 main.zr[data-style="cyber"] .zr-reload-stamp { color: var(--cy-muted); opacity: 1; font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 11px; letter-spacing: .08em; }
-/* 角を切った太い線の枠(カード)。上の辺の右に太い張り出し。 */
+/* Zターミナルのカードの形: 細い水色の線(右上と左下の角を切る)。 */
 main.zr[data-style="cyber"] :is(.zr-panel, .zr-park-card, .zr-hero, .zr-link) {
   position: relative;
   border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-panel) 20 fill / 20px / 0 stretch;
   box-shadow: none;
 }
-main.zr[data-style="cyber"] :is(.zr-panel, .zr-park-card, .zr-hero)::before {
+/* 左上と右下の太い橙色のL字。上の辺は L字のあとに斜線、下の辺は L字の手前に暗い斜線(車の燃費の画面も同じ)。 */
+main.zr[data-style="cyber"] :is(.zr-panel, .zr-park-card, .zr-hero)::before,
+#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card)::before {
   content: "";
   position: absolute;
   z-index: 7;
-  top: 0;
-  right: 40px;
-  width: 80px;
-  height: 5px;
-  background: var(--cy-on);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%);
+  top: -2px;
+  left: -2px;
+  width: calc(42% + 52px);
+  height: 60px;
+  background:
+    linear-gradient(var(--cx-on), var(--cx-on)) left top / calc(100% - 52px) 5px no-repeat,
+    linear-gradient(var(--cx-on), var(--cx-on)) left top / 5px 100% no-repeat,
+    var(--cy-svg-hatch) right top 2px / 44px 8px no-repeat;
   pointer-events: none;
 }
-main.zr[data-style="cyber"] .zr-panel::after {
+main.zr[data-style="cyber"] :is(.zr-panel, .zr-park-card, .zr-hero)::after,
+#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card)::after {
   content: "";
   position: absolute;
-  right: 18px;
-  bottom: 9px;
-  width: 30px;
-  height: 10px;
-  background: var(--cy-svg-arrows) center / contain no-repeat;
+  z-index: 7;
+  right: -2px;
+  bottom: -2px;
+  width: calc(42% + 52px);
+  height: 60px;
+  background:
+    linear-gradient(var(--cx-on), var(--cx-on)) right bottom / calc(100% - 52px) 5px no-repeat,
+    linear-gradient(var(--cx-on), var(--cx-on)) right bottom / 5px 100% no-repeat,
+    var(--cy-svg-hatch-dim) left bottom 4px / 44px 8px no-repeat;
   pointer-events: none;
 }
 main.zr[data-style="cyber"] .zr-park-card { overflow: visible; }
-main.zr[data-style="cyber"] .zr-park-map { margin: 2px 2px 0; border-radius: 0; background: var(--cy-black); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
+main.zr[data-style="cyber"] .zr-park-map { margin: 2px 2px 0; border-radius: 0; background: var(--cy-black); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
 main.zr[data-style="cyber"] .zr-park-map::after { box-shadow: inset 0 0 36px rgba(0, 0, 0, .55); }
 main.zr[data-style="cyber"] :is(.zr-theme, .zr-design, .zr-style) { border: 1.5px solid var(--cy-dim); border-radius: 0; background: var(--cy-panel); box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 main.zr[data-style="cyber"] :is(.zr-theme, .zr-design, .zr-style).is-active { border-color: var(--cy-on); box-shadow: inset 0 0 0 1px var(--cy-on); }
 main.zr[data-style="cyber"] :is(.zr-panel-head small, .zr-themes-toggle small, .zr-car-tile > small) { font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-weight: 700; letter-spacing: .24em; }
-main.zr[data-style="cyber"] .zr-panel-head small { display: inline-block; padding: 3px 9px 2px; border: 2px solid var(--cy-on); color: var(--cy-on); font-size: 10px; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+main.zr[data-style="cyber"] .zr-panel-head small { display: inline-block; padding: 3px 9px 2px; border: 2px solid var(--cx-on); background: var(--cx-on); color: var(--cx-ink); font-size: 10px; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 main.zr[data-style="cyber"] .zr-panel-head b { color: var(--cy-hi); }
 /* 数字(停めてからの時間・時刻・燃費・車両情報)は Michroma。傾けず、光らせない。 */
 main.zr[data-style="cyber"] :is(.zr-park-elapsed strong, .zr-hero-value strong) { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-weight: 400; letter-spacing: 0; transform: none; text-shadow: none; }
@@ -10074,11 +10093,12 @@ main.zr[data-style="cyber"] .zr-hero-value strong { font-size: clamp(42px, 6.4dv
 main.zr[data-style="cyber"] :is(.zr-park-elapsed, .zr-hero-value) em { color: var(--cy-on); }
 main.zr[data-style="cyber"] :is(.zr-park-elapsed small, .zr-park-facts dt, .zr-hero-stats dt) { color: var(--cy-on); }
 main.zr[data-style="cyber"] .zr-park-facts { border-top: 2px solid var(--cy-on); background: transparent; }
-/* サイバー: 緑一色(車の FUEL と同じく、目盛りは残りわずかでも緑)。 */
+/* サイバー: 目盛りは水色、空に近い所は橙色(車の FUEL と同じ)。 */
 main.zr[data-style="cyber"] .zr-park-fuel { border-top: 1px solid rgba(var(--cy-on-rgb), .45); }
 main.zr[data-style="cyber"] .zr-park-fuel-label small { color: var(--cy-on); }
 main.zr[data-style="cyber"] .zr-park-fuel-gauge i { border-radius: 0; background: rgba(var(--cy-on-rgb), .14); transform: skewX(-12deg); }
-main.zr[data-style="cyber"] .zr-park-fuel-gauge i:is(.is-on, .is-low) { background: var(--cy-on); box-shadow: none; }
+main.zr[data-style="cyber"] .zr-park-fuel-gauge i.is-on { background: var(--cy-on); box-shadow: none; }
+main.zr[data-style="cyber"] .zr-park-fuel-gauge i.is-low { background: var(--cx-on); box-shadow: none; }
 main.zr[data-style="cyber"] .zr-park-fuel-range { color: var(--cy-on); font: 400 24px/1 "Michroma", "Rajdhani", sans-serif; }
 main.zr[data-style="cyber"] .zr-park-fuel-range em { color: var(--cy-muted); font: 700 12px/1 "Rajdhani", "Noto Sans JP", sans-serif; }
 main.zr[data-style="cyber"] :is(.zr-park-facts dd, .zr-hero-stats dd) { color: var(--cy-on); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 14px; font-weight: 400; }
@@ -10088,7 +10108,7 @@ main.zr[data-style="cyber"] .zr-hero-stats dd em { font-family: "Rajdhani", "Not
 main.zr[data-style="cyber"] .zr-park-state { border: 2px solid var(--cy-on); border-radius: 0; background: rgba(var(--cy-black-rgb), .88); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .24em; box-shadow: none; text-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 main.zr[data-style="cyber"] .zr-park-state, main.zr[data-style="cyber"] .zr-park-pin { --zr-state: var(--cy-on); --zr-state-rgb: var(--cy-on-rgb); }
 main.zr[data-style="cyber"] .zr-park-state small { color: var(--cy-hi); }
-/* スマホの点からの線は緑へ(車の側が緑)。札は角を切った太い線。 */
+/* スマホの点からの線は水色へ(車の側が水色)。札は角を切った太い線。 */
 main.zr[data-style="cyber"] .zr-park-you-line-to { stop-color: var(--cy-on); }
 main.zr[data-style="cyber"] .zr-park-you-line-path,
 main.zr[data-style="cyber"] .zr-park-you-line-head { filter: none; }
@@ -10124,7 +10144,7 @@ main.zr[data-style="cyber"] .zr-once-head b { color: var(--cy-hi); }
 main.zr[data-style="cyber"] .zr-once .star-mark.is-filled { filter: none; }
 main.zr[data-style="cyber"] .zr-once .zr-place-name em { border-color: var(--cy-on); color: var(--cy-on); }
 main.zr[data-style="cyber"] .zr-once-save { border: 2px solid var(--cy-on); border-radius: 0; background: rgba(var(--cy-on-rgb), .12); color: var(--cy-on); box-shadow: none; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-/* 下のタブ: 上に太い緑の線、選んでいるタブの上に太い張り出し。 */
+/* 下のタブ: 上に太い水色の線、選んでいるタブの上に太い張り出し。 */
 main.zr[data-style="cyber"] .zr-tabs { border-top: 2px solid var(--cy-on); background: rgba(var(--cy-shade-rgb), .96); box-shadow: none; }
 main.zr[data-style="cyber"] .zr-tabs button { color: var(--cy-dim); }
 main.zr[data-style="cyber"] .zr-tabs button.is-active { color: var(--cy-on); text-shadow: none; }
@@ -10136,7 +10156,7 @@ main.zr[data-style="cyber"] .zr-tabs button.is-active::after {
   left: 22%;
   right: 22%;
   height: 5px;
-  background: var(--cy-on);
+  background: var(--cx-on);
   clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%);
 }
 main.zr[data-style="cyber"] .zr-sheet-card { border-top: 2px solid var(--cy-on); border-radius: 0; background: var(--cy-panel); }
@@ -10669,8 +10689,8 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 #app.meter-style-retro .meter-full-button { border-color: rgba(var(--rt-accent-rgb), .4); color: var(--rt-accent); }
 
 /* ------------------------------------------------------------------
-   緑一色のサイバーパンクのテーマ(app/meter-styles.tsx の CyberCluster)。
-   80年代と同じ 1024x566 の板。太い平らな緑の線で、光らせない。数字は Michroma、説明は Rajdhani。
+   水色と橙色のサイバーパンクのテーマ(app/meter-styles.tsx の CyberCluster。Zターミナルのカードの形)。
+   80年代と同じ 1024x566 の板。細い水色の線と太い橙色のL字で、光らせない。数字は Michroma、説明は Rajdhani。
    ------------------------------------------------------------------ */
 #app.meter-style-cyber.is-fullscreen {
   width: 100vw;
@@ -10691,7 +10711,7 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
 }
 .ms-cyber .ms-retro-scan { background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, .5) 100%); }
-/* 自分の車は、いままでと同じ大きさの白っぽい矢印(緑一色のテーマなので、琥珀色と光は使わない)。 */
+/* 自分の車は、いままでと同じ大きさの白っぽい矢印(サイバーなので、琥珀色と光は使わない)。 */
 .ms-cyber .ms-retro-cursor { width: 121px; height: 121px; fill: var(--cy-hi); filter: none; }
 .ms-cyber .ms-retro-beam { display: none; }
 .ms-cyber .ms-retro-arrow { stroke: none; }
@@ -10723,7 +10743,7 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 .ms-cyber .ms-retro-credit { color: rgba(var(--cy-on-rgb), .7); }
 /* 地図の左上の「LOCATION」の札(オービスの帯が出ると、その下に隠れる)。 */
 .ms-cy-loc { position: absolute; left: 10px; top: 10px; z-index: 3; width: 112px; height: 22px; pointer-events: none; }
-/* 上の状態のバー: 下に太い緑の線。説明は Rajdhani。 */
+/* 上の状態のバー: 下に太い水色の線。説明は Rajdhani。 */
 #app.meter-style-cyber .meter-status { background: var(--cy-ground); box-shadow: inset 0 -2px 0 var(--cy-on); }
 #app.meter-style-cyber .meter-status-item small,
 #app.meter-style-cyber .meter-status-item b,
@@ -10788,8 +10808,9 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 #app.meter-style-cyber :is(.fuel-page-heading small, .fuel-entry-card header small, .fuel-history-card header small) {
   width: max-content;
   padding: 2px 8px 1px;
-  border: 2px solid var(--cy-on);
-  color: var(--cy-on);
+  border: 2px solid var(--cx-on);
+  background: var(--cx-on);
+  color: var(--cx-ink);
   font-family: "Rajdhani", "Noto Sans JP", sans-serif;
   font-size: 9px;
   font-weight: 700;
@@ -10800,14 +10821,12 @@ main.zr[data-style="cyber"] :is(.zr-toast, .zr-paired) { border: 2px solid var(-
 #app.meter-style-cyber .fuel-page-heading p { color: var(--cy-muted); }
 #app.meter-style-cyber .fuel-summary article { position: relative; border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-card) 16 fill / 16px / 0 stretch; box-shadow: none; }
 #app.meter-style-cyber .fuel-summary .fuel-summary-primary { border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-card-on) 16 fill / 16px / 0 stretch; box-shadow: none; }
-#app.meter-style-cyber .fuel-summary-primary::after { content: ""; position: absolute; z-index: 2; top: 0; height: 5px; background: var(--cy-on); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%); pointer-events: none; right: 26px; width: 60px; }
+#app.meter-style-cyber .fuel-summary-primary::after { content: ""; position: absolute; z-index: 2; top: 0; height: 5px; background: var(--cx-on); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%); pointer-events: none; right: 26px; width: 60px; }
 #app.meter-style-cyber .fuel-summary small { color: var(--cy-on); }
 #app.meter-style-cyber .fuel-summary strong { color: var(--cy-hi); font-family: "Michroma", "Rajdhani", sans-serif; font-size: 22px; font-weight: 400; letter-spacing: 0; }
 #app.meter-style-cyber .fuel-summary .fuel-summary-primary strong { color: var(--cy-on); font-size: 28px; text-shadow: none; }
 #app.meter-style-cyber .fuel-summary em { color: var(--cy-on); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 10px; font-weight: 700; }
 #app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) { position: relative; border: 1px solid transparent; border-radius: 0; background: none; border-image: var(--cy-svg-panel) 20 fill / 20px / 0 stretch; box-shadow: none; }
-#app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card)::before { content: ""; position: absolute; z-index: 2; top: 0; height: 5px; background: var(--cy-on); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 5px 100%); pointer-events: none; right: 40px; width: 80px; }
-#app.meter-style-cyber .fuel-history-card::after { content: ""; position: absolute; right: 18px; bottom: 7px; width: 30px; height: 10px; background: var(--cy-svg-arrows) center / contain no-repeat; pointer-events: none; }
 #app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) > header { border-bottom: 2px solid var(--cy-on); background: none; }
 #app.meter-style-cyber :is(.fuel-entry-card, .fuel-history-card) header b { color: var(--cy-muted); font-family: "Rajdhani", "Noto Sans JP", sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .16em; }
 #app.meter-style-cyber .fuel-entry-card label { color: var(--cy-on); }
@@ -11184,7 +11203,7 @@ main.zr[data-style="cyber"] .zr-orbis-switch small { border-radius: 0; font-fami
 
 /* --- 速度取締区間(オービスのタブで「取締区間」を選んだとき)。色は紫(車の地図と同じ。オービスの赤と見分ける) --- */
 main.zr .zr-zone .zr-panel-head small { color: #9b87ff; }
-main.zr[data-style="cyber"] .zr-zone .zr-panel-head small { border-color: #9b87ff; }
+main.zr[data-style="cyber"] .zr-zone .zr-panel-head small { border-color: #9b87ff; background: #9b87ff; color: #120a26; }
 main.zr .zr-place-name em.zr-zone-num {
   flex: none;
   align-self: center;
