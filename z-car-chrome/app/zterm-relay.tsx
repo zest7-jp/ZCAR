@@ -22,7 +22,9 @@ const STORE_KEY = "zcar-zterm-relay";
 const SECRET_SHAPE = /^[0-9a-f]{64}$/;
 const ENDPOINT = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/zterm.php`;
 /** 新しいものが無いかを見に行く間隔(ミリ秒)。 */
-const POLL_MS = 4000;
+const POLL_MS = 2000;
+/** 開いた時に、さかのぼって読む長さ(みんなの状態だけ使う。声は読まない)。状態は 60 秒ごとに届くので、それより少し長く。 */
+const CATCH_UP_MS = 70000;
 /** つながらない時に待つ長さ(ミリ秒)。 */
 const RETRY_MS = 20000;
 /** 声が終わったあと、「話している」の印を出しておく長さ(ミリ秒)。 */
@@ -330,6 +332,8 @@ export function useZtermRelay(on: boolean): ZtermFeed {
       const id = hex(await sha256(`zcar-zterm-id-v1:${secret}`));
       const key = await crypto.subtle.importKey("raw", await sha256(`zcar-zterm-enc-v1:${secret}`), "AES-GCM", false, ["decrypt"]);
       let since = -1;
+      // これより新しいものだけ、声と言葉を出す(開く前のものは、みんなの状態だけ使う)。
+      let liveFrom = Number.MAX_SAFE_INTEGER;
       let claimed = false;
 
       const claim = async () => {
@@ -355,7 +359,12 @@ export function useZtermRelay(on: boolean): ZtermFeed {
                 claimed = false;
                 wait = RETRY_MS;
               } else if (response.status === 204) {
-                if (since < 0) since = Number(response.headers.get("X-Zterm-Now")) || Date.now();
+                if (since < 0) {
+                  // 最初の問い合わせ: 今の時刻をもらい、少し前からすぐ読みなおす(みんなの状態が、開いてすぐ出るように)。
+                  liveFrom = Number(response.headers.get("X-Zterm-Now")) || Date.now();
+                  since = liveFrom - CATCH_UP_MS;
+                  wait = 300;
+                }
               } else if (response.ok) {
                 const seq = Number(response.headers.get("X-Zterm-Seq"));
                 const data = await response.arrayBuffer();
@@ -371,7 +380,7 @@ export function useZtermRelay(on: boolean): ZtermFeed {
                     return merged;
                   });
                 }
-                if (opened && (opened.text || opened.audio)) {
+                if (opened && (opened.text || opened.audio) && seq > liveFrom) {
                   queue.current.push(opened);
                   if (!playing.current) playNext();
                 }
