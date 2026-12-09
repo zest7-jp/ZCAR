@@ -11320,6 +11320,10 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
   overflow: hidden;
   pointer-events: none;
 }
+/* わくの左半分＝もう一度、右半分＝次へ。見えない押し場所(見た目は変えない)。 */
+.ms-zterm-tap { position: absolute; top: 0; bottom: 0; width: 50%; margin: 0; padding: 0; border: 0; background: none; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.ms-zterm-tap[data-side="l"] { left: 0; }
+.ms-zterm-tap[data-side="r"] { right: 0; }
 .ms-zterm-panel header {
   flex: none;
   display: flex;

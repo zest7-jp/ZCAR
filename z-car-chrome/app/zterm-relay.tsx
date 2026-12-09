@@ -44,7 +44,15 @@ export type ZtermLog = { key: number; who: string; text: string };
 /** 1 人の状態: work(作業中)・think(考え中)・idle(休み)と、最後に動いた時刻。 */
 export type ZtermMember = { state: "work" | "think" | "idle"; at: number };
 export type ZtermMembers = Record<string, ZtermMember>;
-export type ZtermFeed = { say: ZtermSay | null; log: ZtermLog[]; members: ZtermMembers };
+export type ZtermFeed = {
+  say: ZtermSay | null;
+  log: ZtermLog[];
+  members: ZtermMembers;
+  /** いまの声を止めて、次へ。 */
+  skip: () => void;
+  /** いちばん新しい声を、もう一度はじめから。 */
+  repeat: () => void;
+};
 
 const readSecret = (): string => {
   try {
@@ -213,8 +221,9 @@ export function useZtermRelay(on: boolean): ZtermFeed {
   const [log, setLog] = useState<ZtermLog[]>([]);
   const [members, setMembers] = useState<ZtermMembers>({});
   const count = useRef(0);
-  const queue = useRef<Opened[]>([]);
+  const queue = useRef<(Opened & { again?: boolean })[]>([]);
   const playing = useRef(false);
+  const controls = useRef({ skip: () => {}, repeat: () => {} });
 
   useEffect(() => {
     if (!on) return;
@@ -225,6 +234,9 @@ export function useZtermRelay(on: boolean): ZtermFeed {
     let timer = 0;
     let hideTimer = 0;
     let player: HTMLAudioElement | null = null;
+    // いま出している声を、すぐ終わらせる手(スキップ用)。出していなければ null。
+    let cut: (() => void) | null = null;
+    let last: Opened | null = null;
 
     const playNext = () => {
       if (stopped) return;
@@ -235,9 +247,13 @@ export function useZtermRelay(on: boolean): ZtermFeed {
       }
       playing.current = true;
       window.clearTimeout(hideTimer);
-      count.current += 1;
-      const entry = { key: count.current, who: next.who, text: next.text };
-      setLog((before) => [entry, ...before].slice(0, MAX_LOG));
+      last = next;
+      // もう一度(リピート)の時は、言葉の行を増やさない。
+      if (!next.again) {
+        count.current += 1;
+        const entry = { key: count.current, who: next.who, text: next.text };
+        setLog((before) => [entry, ...before].slice(0, MAX_LOG));
+      }
       // 話した人は「いま動いた」ことにする(状態が届かない人も、話した時は棒が点く)。
       setMembers((before) => ({ ...before, [next.who]: { state: before[next.who]?.state ?? "idle", at: Date.now() } }));
       const finish = (wait: number) => {
@@ -247,19 +263,37 @@ export function useZtermRelay(on: boolean): ZtermFeed {
         }, wait);
         playNext();
       };
+      let done = false;
       if (!next.audio) {
         setSay({ who: next.who, text: next.text, muted: false });
-        window.setTimeout(() => finish(LINGER_MS), Math.min(TEXT_ONLY_MS, 2500 + next.text.length * 90));
+        const endText = (wait: number) => {
+          if (done) return;
+          done = true;
+          cut = null;
+          finish(wait);
+        };
+        const textTimer = window.setTimeout(() => endText(LINGER_MS), Math.min(TEXT_ONLY_MS, 2500 + next.text.length * 90));
+        cut = () => {
+          window.clearTimeout(textTimer);
+          endText(0);
+        };
         return;
       }
       const url = URL.createObjectURL(next.audio);
       const audio = new Audio(url);
       player = audio;
       const end = (wait: number) => {
+        if (done) return;
+        done = true;
+        cut = null;
+        audio.onended = null;
+        audio.onerror = null;
+        audio.pause();
         URL.revokeObjectURL(url);
         if (player === audio) player = null;
         finish(wait);
       };
+      cut = () => end(0);
       audio.onended = () => end(LINGER_MS);
       audio.onerror = () => end(TEXT_ONLY_MS);
       setSay({ who: next.who, text: next.text, muted: false });
@@ -268,6 +302,16 @@ export function useZtermRelay(on: boolean): ZtermFeed {
         setSay({ who: next.who, text: next.text, muted: true });
         window.setTimeout(() => end(LINGER_MS), TEXT_ONLY_MS - LINGER_MS);
       });
+    };
+
+    controls.current = {
+      skip: () => cut?.(),
+      repeat: () => {
+        if (!last) return;
+        queue.current.unshift({ ...last, again: true });
+        if (cut) cut();
+        else if (!playing.current) playNext();
+      },
     };
 
     void (async () => {
@@ -342,10 +386,11 @@ export function useZtermRelay(on: boolean): ZtermFeed {
       if (player) player.pause();
       queue.current = [];
       playing.current = false;
+      controls.current = { skip: () => {}, repeat: () => {} };
     };
   }, [on]);
 
-  return { say, log, members };
+  return { say, log, members, skip: () => controls.current.skip(), repeat: () => controls.current.repeat() };
 }
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -354,6 +399,7 @@ const place = (box: Box) => ({ left: box.x, top: box.y, width: box.w, height: bo
 /**
  * サイバーの真ん中(地図のかわり): Z ターミナルで話した人の札と言葉。新しいものが上で、いちばん上は大きく出す。
  * 鍵を持っている車載機でだけ出す(持っていなければ、今までどおり地図)。
+ * わくの左半分を押すと「もう一度」、右半分を押すと「次へ」(見た目は変えない)。
  */
 export function ZtermPanel({ box, feed }: { box: Box; feed: ZtermFeed }) {
   const { say, log } = feed;
@@ -375,6 +421,8 @@ export function ZtermPanel({ box, feed }: { box: Box; feed: ZtermFeed }) {
           ))}
         </ol>
       )}
+      <button type="button" className="ms-zterm-tap" data-side="l" aria-label="もう一度" onClick={feed.repeat} />
+      <button type="button" className="ms-zterm-tap" data-side="r" aria-label="次へ" onClick={feed.skip} />
     </div>
   );
 }
