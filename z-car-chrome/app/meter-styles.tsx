@@ -10,7 +10,6 @@ import { WEEKDAY_ELEMENT_COLORS } from "./workday-marks";
 import type { MeterStyle, MeterTheme } from "./settings-store";
 import { CYBER_BASE, cyberMapColors, RETRO_ACCENT_BASE } from "./theme-colors";
 import { zoneLengthText } from "./speed-zone";
-import { useZTerminalBase, ZTerminalPanel } from "./zterminal-panel";
 
 const BOARD_W = 1024;
 const BOARD_H = 566;
@@ -1333,16 +1332,6 @@ export const cyberMapLook = (theme: MeterTheme): typeof RETRO_MAP_LOOK => ({
 
 /** 速さの数字の右の端と、その右の説明(SPEED・km/h)は 10 右から。回転数の字の下の位置(見出しの札の下)。 */
 const SPEED_X = 466;
-/** Z ターミナルとつながっている時: まん中の列ぜんぶ(Z ターミナルを映す)と、右の列の上(速さ・回転・燃料・水温・バッテリーを集める)。BATTERY より下は変えない。 */
-const ZT_CENTER = { x: 268, y: 6, w: 496, h: 552 };
-/** 左の列の「世界の時刻」の場所: 7 人の列を置く(七塚さん 2026-12-09)。 */
-const ZT_LEFT = { x: 16, y: 352, w: 238, h: 124 };
-const ZT_RIGHT = { x: 772, y: 12, w: 236, h: 240 };
-const ZT_BAR = 20;
-const ztSegPoints = (i: number, y: number, hgt: number) => {
-  const x = 780 + i * 11;
-  return `${x + 2.5},${y} ${x + 9},${y} ${x + 6.5},${y + hgt} ${x},${y + hgt}`;
-};
 const CY_RPM_Y = 46;
 
 /** 3つの窓の左上の見出しの札(字と札の幅)。 */
@@ -1682,8 +1671,6 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
   const eco = ecoLevel(rpm, data.speed);
   const num = (key: string, x: number, y: number, text: string, size: number, anchor: "start" | "end" = "start", fill?: string) =>
     cyText(key, x, y, text, { size, anchor, num: true, fill });
-  // Z ターミナルとつながっている車載機では、まん中の列を Z ターミナルにして、速さと回転を右の列の上に集める。
-  const ztBase = useZTerminalBase();
   return (
     <Board className="ms-cyber">
       <CyberFace />
@@ -1738,59 +1725,27 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
         })}
         {data.world.map((city, i) => num(`world${i}`, 248, 391 + i * 30, city.time, 17, "end"))}
         {num("todayKm", 212, 532, Math.min(9999.9, data.todayKm).toFixed(1), 30, "end")}
-        {ztBase ? (
-          <g>
-            <rect x={ZT_RIGHT.x} y={ZT_RIGHT.y} width={ZT_RIGHT.w} height={ZT_RIGHT.h} fill="var(--cy-black)" />
-            {cyText("ztSpeedL", 778, 30, "SPEED", { spacing: 1.8 })}
-            {num("ztRpm", 962, 30, rpm === null ? "----" : String(Math.round(rpm)), 13, "end")}
-            {cyText("ztRpmU", 966, 30, "r/min", { size: 9.5, spacing: 0.4 })}
-            {num("ztSpeed", 946, 84, data.speed === null ? "---" : String(Math.round(data.speed)), 54, "end")}
-            {cyText("ztSpeedU", 952, 84, "km/h", { size: 13, spacing: 0.5 })}
-            {Array.from({ length: ZT_BAR }, (_, i) => {
-              const lit = rpm !== null && (i + 1) * (RPM_MAX / ZT_BAR) <= rpm;
-              const red = (i + 1) * (RPM_MAX / ZT_BAR) > RPM_RED;
-              return <polygon key={`r${i}`} points={ztSegPoints(i, 96, 12)} fill={red ? CYBER.hi : CYBER.on} fillOpacity={lit ? 1 : CYBER_OFF} />;
-            })}
-            <line x1="778" y1="120" x2="1000" y2="120" stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
-            {cyText("ztFuelL", 778, 140, "FUEL", { spacing: 1.8 })}
-            {num("ztRange", 962, 143, String(Math.round(data.rangeKm)), 20, "end")}
-            {cyText("ztRangeU", 968, 143, "km", { size: 13, spacing: 0.5 })}
-            {Array.from({ length: ZT_BAR }, (_, i) => (
-              <polygon key={`f${i}`} points={ztSegPoints(i, 151, 10)} fill={CYBER.on} fillOpacity={i < Math.round(clamp01(data.fuelPercent / 100) * ZT_BAR) ? 1 : CYBER_OFF} />
+        {num("rpm", GAUGE_R, CY_RPM_Y, rpm === null ? "----" : String(Math.round(rpm)), 13, "end")}
+        {Array.from({ length: TACHO_BARS }, (_, i) => {
+          const bar = tachoBar(i);
+          return rpm !== null && bar.rpm <= rpm ? (
+            <polygon key={i} points={cyberTachoPoints(bar)} fill={bar.rpm > RPM_RED ? CYBER.hi : CYBER.on} />
+          ) : null;
+        })}
+        {num("speed", SPEED_X, GAUGE_ROW_Y + SPEED_DIGIT_H, data.speed === null ? "---" : String(Math.round(data.speed)), 64, "end")}
+        {num("cruise", AVG_CRUISE_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgCruise === null ? "--" : String(Math.round(data.avgCruise)), 22, "end")}
+        {num("avgFuel", AVG_FUEL_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgFuel === null ? "--.-" : data.avgFuel.toFixed(1), 20, "end")}
+        {Array.from({ length: Math.round(clamp01(data.fuelPercent / 100) * BAR_SEGMENTS) }, (_, i) => (
+          <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill={CYBER.on} />
+        ))}
+        {num("range", 960, RETRO_RIGHT.range + 32, String(Math.round(data.rangeKm)), 26, "end")}
+        {data.coolant === null
+          ? null
+          : Array.from({ length: Math.round(clamp01((data.coolant - 50) / 70) * BAR_SEGMENTS) }, (_, i) => (
+              <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.coolantBar)} fill={CYBER.on} />
             ))}
-            <line x1="778" y1="172" x2="1000" y2="172" stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
-            {cyText("ztCoolL", 778, 198, "COOLANT", { spacing: 1.8 })}
-            {num("ztCool", 962, 202, data.coolant === null ? "--" : String(Math.round(data.coolant)), 22, "end")}
-            {cyText("ztCoolU", 968, 202, "°C", { size: 13, spacing: 0.5 })}
-            {cyText("ztBatL", 778, 232, "BATTERY", { spacing: 1.8 })}
-            {num("ztBat", 962, 236, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 22, "end")}
-            {cyText("ztBatU", 968, 236, "V", { size: 13, spacing: 0.5 })}
-          </g>
-        ) : (
-          <>
-            {num("rpm", GAUGE_R, CY_RPM_Y, rpm === null ? "----" : String(Math.round(rpm)), 13, "end")}
-            {Array.from({ length: TACHO_BARS }, (_, i) => {
-              const bar = tachoBar(i);
-              return rpm !== null && bar.rpm <= rpm ? (
-                <polygon key={i} points={cyberTachoPoints(bar)} fill={bar.rpm > RPM_RED ? CYBER.hi : CYBER.on} />
-              ) : null;
-            })}
-            {num("speed", SPEED_X, GAUGE_ROW_Y + SPEED_DIGIT_H, data.speed === null ? "---" : String(Math.round(data.speed)), 64, "end")}
-            {num("cruise", AVG_CRUISE_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgCruise === null ? "--" : String(Math.round(data.avgCruise)), 22, "end")}
-            {num("avgFuel", AVG_FUEL_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgFuel === null ? "--.-" : data.avgFuel.toFixed(1), 20, "end")}
-            {Array.from({ length: Math.round(clamp01(data.fuelPercent / 100) * BAR_SEGMENTS) }, (_, i) => (
-              <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill={CYBER.on} />
-            ))}
-            {num("range", 960, RETRO_RIGHT.range + 32, String(Math.round(data.rangeKm)), 26, "end")}
-            {data.coolant === null
-              ? null
-              : Array.from({ length: Math.round(clamp01((data.coolant - 50) / 70) * BAR_SEGMENTS) }, (_, i) => (
-                  <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.coolantBar)} fill={CYBER.on} />
-                ))}
-            {num("coolant", 960, RETRO_RIGHT.coolant + 30, data.coolant === null ? "--" : String(Math.round(data.coolant)), 26, "end")}
-            {num("volt", 960, RETRO_RIGHT.battery + 30, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 26, "end")}
-          </>
-        )}
+        {num("coolant", 960, RETRO_RIGHT.coolant + 30, data.coolant === null ? "--" : String(Math.round(data.coolant)), 26, "end")}
+        {num("volt", 960, RETRO_RIGHT.battery + 30, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 26, "end")}
         {onStart ? <g className="ms-cyber-start-lit">{cyberKeyWord(RETRO_START, "START", data.destOnce ? "" : "ナビ開始", "go")}</g> : null}
         {onStart && data.destOnce && data.destLabel ? <CyberOnceStart label={data.destLabel} /> : null}
         {eco >= 0.5 ? cyberEcoLamp(true) : null}
@@ -1799,8 +1754,6 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
         ))}
       </svg>
       <ClusterHits data={data} onFuel={onFuel} onDest={onDest} onStart={onStart} />
-      {ztBase ? <ZTerminalPanel base={ztBase} box={ZT_CENTER} view="card" /> : null}
-      {ztBase ? <ZTerminalPanel base={ztBase} box={ZT_LEFT} view="list" /> : null}
     </Board>
   );
 }
