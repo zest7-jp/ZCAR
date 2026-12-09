@@ -200,6 +200,45 @@ export const cyberStyle = (theme: MeterTheme): CSSProperties => {
   ]) as CSSProperties;
 };
 
+/**
+ * サイバーのフルカラー(Z ターミナルの受信機を出している車載機だけ。家の PC 版 Z ターミナルと同じ色):
+ * こん色の地・水色の線・白い字。燃料は緑・水温は青・電圧は黄(--zt-<名前>)。人ごとの色は globals.css。
+ */
+const CYBER_FULL: CyberColors = {
+  on: "#22c7e8",
+  hi: "#ffffff",
+  pale: "#e9f1ff",
+  mid: "#1a9cc0",
+  dim: "#1c4660",
+  deep: "#11283a",
+  muted: "#7fa3c4",
+  ink: "#04121c",
+  black: "#070c16",
+  black2: "#080e19",
+  black3: "#060a13",
+  shade: "#090d14",
+  panel: "#0b1220",
+  ground: "#0a0f1a",
+  map: "#0b1220",
+  mapBlock: "#0d1626",
+  mapLocal: "#1c4660",
+  mapArterial: "#1a9cc0",
+  mapWater: "#0b2238",
+};
+export const cyberFullStyle = (): CSSProperties => {
+  const c = CYBER_FULL;
+  const svg: SvgColors = { on: `%23${c.on.slice(1)}`, panel: `%23${c.panel.slice(1)}` };
+  return Object.fromEntries([
+    ...colorVars("cy", c),
+    ...Object.entries(CYBER_SVGS).map(([name, draw]) => [`--cy-svg-${kebab(name)}`, draw(svg)]),
+    ["--zt-num", "#ffffff"],
+    ["--zt-text", "#e9f1ff"],
+    ["--zt-fuel", "#5fe08a"],
+    ["--zt-cool", "#4bb4ff"],
+    ["--zt-bat", "#f0c24a"],
+  ]) as CSSProperties;
+};
+
 /** サイバーの地図の色(Google マップの styles): 黒い下地に、明るさの違う線の道。字は町の名前だけ。 */
 export const cyberMapColors = (theme: MeterTheme) => {
   const c = cyberColors(theme);

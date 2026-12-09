@@ -1757,8 +1757,8 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
       />
       )}
       <svg className="ms-layer" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} aria-hidden="true">
-        {num("clock", 22, 84, data.clock, 54)}
-        {num("date", 22, 140, `${pad2(data.month)}-${pad2(data.day)}`, 22)}
+        {num("clock", 22, 84, data.clock, 54, "start", "var(--zt-num, var(--cy-on))")}
+        {num("date", 22, 140, `${pad2(data.month)}-${pad2(data.day)}`, 22, "start", "var(--zt-num, var(--cy-on))")}
         {cyText("year", 132, 140, String(data.year), { size: 12, spacing: 2 })}
         {/* 今日の札(緑に塗る)と、出勤日の札(緑の枠と下の線) */}
         {WEEK_ORDER.map((dayIndex, i) => {
@@ -1792,23 +1792,23 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
             {data.world.map((city, i) => num(`world${i}`, 248, 391 + i * 30, city.time, 17, "end"))}
           </>
         )}
-        {num("todayKm", 212, 532, Math.min(9999.9, data.todayKm).toFixed(1), 30, "end")}
+        {num("todayKm", 212, 532, Math.min(9999.9, data.todayKm).toFixed(1), 30, "end", "var(--zt-num, var(--cy-on))")}
         {linked ? (
           <>
-            {num("speed", ZT.split - 8, ZT.speed, data.speed === null ? "---" : String(Math.round(data.speed)), 38, "end")}
-            {num("rpm", 1002, ZT.speed - 2, rpm === null ? "----" : String(Math.round(rpm)), 19, "end", rpm !== null && rpm > RPM_RED ? CYBER.hi : undefined)}
+            {num("speed", ZT.split - 8, ZT.speed, data.speed === null ? "---" : String(Math.round(data.speed)), 38, "end", "var(--zt-num, var(--cy-on))")}
+            {num("rpm", 1002, ZT.speed - 2, rpm === null ? "----" : String(Math.round(rpm)), 19, "end", rpm !== null && rpm > RPM_RED ? "var(--zt-bat, var(--cy-hi))" : "var(--zt-num, var(--cy-on))")}
             {Array.from({ length: Math.round(clamp01(data.fuelPercent / 100) * BAR_SEGMENTS) }, (_, i) => (
-              <polygon key={i} points={cyberSegPoints(i, ZT.fuelBar)} fill={CYBER.on} />
+              <polygon key={i} points={cyberSegPoints(i, ZT.fuelBar)} fill="var(--zt-fuel, var(--cy-on))" />
             ))}
-            {num("range", 960, ZT.range + 32, String(Math.round(data.rangeKm)), 26, "end")}
+            {num("range", 960, ZT.range + 32, String(Math.round(data.rangeKm)), 26, "end", "var(--zt-fuel, var(--cy-on))")}
             {data.coolant === null
               ? null
               : Array.from({ length: Math.round(clamp01((data.coolant - 50) / 70) * BAR_SEGMENTS) }, (_, i) => (
-                  <polygon key={i} points={cyberSegPoints(i, ZT.coolantBar)} fill={CYBER.on} />
+                  <polygon key={i} points={cyberSegPoints(i, ZT.coolantBar)} fill="var(--zt-cool, var(--cy-on))" />
                 ))}
-            {num("coolant", 960, ZT.coolant + 3, data.coolant === null ? "--" : String(Math.round(data.coolant)), 17, "end")}
-            {num("volt", 960, ZT.battery + 4, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 17, "end")}
-            {num("avgFuel", 960, ZT.avg + 4, data.avgFuel === null ? "--.-" : data.avgFuel.toFixed(1), 17, "end")}
+            {num("coolant", 960, ZT.coolant + 3, data.coolant === null ? "--" : String(Math.round(data.coolant)), 17, "end", "var(--zt-cool, var(--cy-on))")}
+            {num("volt", 960, ZT.battery + 4, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 17, "end", "var(--zt-bat, var(--cy-on))")}
+            {num("avgFuel", 960, ZT.avg + 4, data.avgFuel === null ? "--.-" : data.avgFuel.toFixed(1), 17, "end", "var(--zt-num, var(--cy-on))")}
           </>
         ) : (
           <>

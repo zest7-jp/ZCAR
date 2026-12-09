@@ -212,6 +212,18 @@ const open = async (key: CryptoKey, data: ArrayBuffer): Promise<Opened | null> =
   };
 };
 
+/** 受信機の鍵を持っているか(鍵があとから届いた時も、すぐ変わる)。 */
+export function useZtermLinked(): boolean {
+  const [linked, setLinked] = useState(false);
+  useEffect(() => {
+    const refresh = () => setLinked(ztermLinked());
+    refresh();
+    window.addEventListener(ZTERM_LINKED_EVENT, refresh);
+    return () => window.removeEventListener(ZTERM_LINKED_EVENT, refresh);
+  }, []);
+  return linked;
+}
+
 /**
  * 受信機から届いたもの: いま話している言葉(無ければ null)、これまでの言葉(新しいものが上)、みんなの状態。
  * 声もここから出す。on が false(鍵を持っていない)なら何もしない。
@@ -414,7 +426,7 @@ export function ZtermPanel({ box, feed }: { box: Box; feed: ZtermFeed }) {
       ) : (
         <ol role="log">
           {log.map((entry, index) => (
-            <li key={entry.key} data-now={index === 0 && say ? "1" : undefined}>
+            <li key={entry.key} data-who={entry.who || "Z"} data-now={index === 0 && say ? "1" : undefined}>
               <b>{entry.who || "Z"}</b>
               <span className="ms-ja">{entry.text}</span>
             </li>
@@ -441,7 +453,7 @@ export function ZtermMemberList({ box, feed }: { box: Box; feed: ZtermFeed }) {
   }, []);
   return (
     <div className="ms-zterm-members" style={place(box)}>
-      <div className="ms-zterm-speaker" data-on={say ? "1" : undefined}>
+      <div className="ms-zterm-speaker" data-who={say ? say.who || "Z" : undefined} data-on={say ? "1" : undefined}>
         <b className="ms-ja">{say ? say.who || "Z" : "--"}</b>
         <span>{say ? "SPEAKING" : "STANDBY"}</span>
       </div>
@@ -456,7 +468,7 @@ export function ZtermMemberList({ box, feed }: { box: Box; feed: ZtermFeed }) {
               ? BAR_COUNT
               : Math.max(0, BAR_COUNT - Math.floor(Math.max(0, now - member.at) / BAR_STEP_MS));
           return (
-            <li key={name} data-on={busy || speaking ? "1" : undefined}>
+            <li key={name} data-who={name} data-on={busy || speaking ? "1" : undefined}>
               <b className="ms-ja">{name}</b>
               <span aria-hidden="true">
                 {Array.from({ length: BAR_COUNT }, (_, i) => (
