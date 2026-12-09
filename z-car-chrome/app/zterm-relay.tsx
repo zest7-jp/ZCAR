@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MIN_SYNC_KEY_LENGTH, readSettings } from "./settings-store";
+import { CAR_DEVICE_KEY, MIN_SYNC_KEY_LENGTH, readSettings } from "./settings-store";
 
 /**
  * 受信機: 家の PC の Z ターミナルの「だれが話したか・言葉・声」と「みんなの状態」を、車で受け取る。
@@ -13,7 +13,11 @@ import { MIN_SYNC_KEY_LENGTH, readSettings } from "./settings-store";
  *   (# のうしろはサーバーへ送られない。受け取ったらすぐ # を消す)。コード・サーバー・同期のデータには入れない。
  * - 受け口を作れるのは、合言葉でつないである車だけ。
  * - 鍵が無い時は、何もしない(通信もしない)。
+ * - 車載機で長い鍵を打たなくてよいように、スマホからわたせる: スマホの設定ページで `#zr=...` つきの住所を開くと、
+ *   鍵を合言葉で暗号にして受け口へ預け(スマホには残さない)、同じ合言葉の車載機が次に開いた時に受け取る(受け取ったら消える)。
  */
+/** 鍵が入った時に出す合図(画面が、地図から Z ターミナルへ切りかわる)。 */
+export const ZTERM_LINKED_EVENT = "zcar-zterm-linked";
 const STORE_KEY = "zcar-zterm-relay";
 const SECRET_SHAPE = /^[0-9a-f]{64}$/;
 const ENDPOINT = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/zterm.php`;
@@ -64,6 +68,99 @@ export const takeZtermSecretFromHash = (): void => {
     /* 覚えられなくても、画面は止めない */
   }
   window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+};
+
+const isCarDevice = (): boolean => {
+  try {
+    return window.localStorage.getItem(CAR_DEVICE_KEY) === "car" && !/iPhone|iPad|iPod/.test(navigator.userAgent);
+  } catch {
+    return false;
+  }
+};
+
+/** 鍵をわたす時の暗号の鍵(合言葉から作る)。 */
+const wrapKey = async (syncKey: string, usage: "encrypt" | "decrypt") =>
+  crypto.subtle.importKey("raw", await sha256(`zcar-zterm-wrap-v1:${syncKey}`), "AES-GCM", false, [usage]);
+
+const postJson = (body: Record<string, unknown>) =>
+  fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" });
+
+/**
+ * スマホの設定ページで呼ぶ: `#zr=...` があれば、合言葉で暗号にして受け口へ預ける(この端末には残さない)。
+ * none(鍵つきの住所ではない)・sent(預けた)・unpaired(合言葉でつないでいない)・failed(送れなかった)。
+ */
+export const handOffZtermSecretFromHash = async (): Promise<"none" | "sent" | "unpaired" | "failed"> => {
+  const match = /(?:^#|&)zr=([0-9a-f]{64})(?:&|$)/.exec(window.location.hash);
+  if (!match) return "none";
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  const syncKey = readSettings().syncKey.trim();
+  if (syncKey.length < MIN_SYNC_KEY_LENGTH) return "unpaired";
+  try {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = new Uint8Array(
+      await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await wrapKey(syncKey, "encrypt"), new TextEncoder().encode(match[1])),
+    );
+    const response = await postJson({ key: syncKey, wrap: hex(iv.buffer) + hex(sealed.buffer) });
+    return response.ok ? "sent" : response.status === 403 ? "unpaired" : "failed";
+  } catch {
+    return "failed";
+  }
+};
+
+/** 車載機で呼ぶ: 鍵をまだ持っていなければ、スマホが預けた鍵を受け取る(受け取ると、受け口からは消える)。 */
+export const pickUpZtermSecret = async (): Promise<void> => {
+  if (!isCarDevice() || readSecret() !== "" || !crypto?.subtle) return;
+  const syncKey = readSettings().syncKey.trim();
+  if (syncKey.length < MIN_SYNC_KEY_LENGTH) return;
+  try {
+    const response = await postJson({ key: syncKey, take: true });
+    if (!response.ok) return;
+    const wrap = ((await response.json()) as { wrap?: unknown }).wrap;
+    if (typeof wrap !== "string" || !/^[0-9a-f]{56,400}$/.test(wrap)) return;
+    const bytes = new Uint8Array((wrap.match(/../g) ?? []).map((pair) => parseInt(pair, 16)));
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, await wrapKey(syncKey, "decrypt"), bytes.slice(12));
+    const secret = new TextDecoder().decode(plain);
+    if (!SECRET_SHAPE.test(secret)) return;
+    window.localStorage.setItem(STORE_KEY, secret);
+    window.dispatchEvent(new Event(ZTERM_LINKED_EVENT));
+  } catch {
+    /* 受け取れなくても、画面は止めない(次に開いた時にまた見る) */
+  }
+};
+
+/**
+ * 車載機で短い番号を打ってわたす道: 住所のうしろに `#zc=番号`(12 字。家の PC が出す。30 分だけ・1 回だけ)。
+ * 番号から作った鍵で、預けてある受信機の鍵をほどいて覚える。ok(入った)・none(番号つきの住所ではない)・bad(合わない・期限切れ)。
+ */
+export const takeZtermCodeFromHash = async (): Promise<"none" | "ok" | "bad"> => {
+  const match = /(?:^#|&)zc=([0-9a-z-]{12,20})(?:&|$)/i.exec(window.location.hash);
+  if (!match) return "none";
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  const code = match[1].toUpperCase().replace(/[^A-Z2-9]/g, "");
+  const syncKey = readSettings().syncKey.trim();
+  if (code.length !== 12 || syncKey.length < MIN_SYNC_KEY_LENGTH || !crypto?.subtle) return "bad";
+  try {
+    const response = await postJson({ key: syncKey, codeTake: hex(await sha256(`zcar-zterm-code-id-v1:${code}`)) });
+    if (!response.ok) return "bad";
+    const wrap = ((await response.json()) as { wrap?: unknown }).wrap;
+    if (typeof wrap !== "string" || !/^[0-9a-f]{56,400}$/.test(wrap)) return "bad";
+    const bytes = new Uint8Array((wrap.match(/../g) ?? []).map((pair) => parseInt(pair, 16)));
+    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("zcar-zterm-code-key-v1"), iterations: 200000 },
+      material,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"],
+    );
+    const secret = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12)));
+    if (!SECRET_SHAPE.test(secret)) return "bad";
+    window.localStorage.setItem(STORE_KEY, secret);
+    window.dispatchEvent(new Event(ZTERM_LINKED_EVENT));
+    return "ok";
+  } catch {
+    return "bad";
+  }
 };
 
 const hex = (bytes: ArrayBuffer): string =>

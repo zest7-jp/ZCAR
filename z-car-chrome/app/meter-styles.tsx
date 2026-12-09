@@ -9,7 +9,7 @@ import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { WEEKDAY_ELEMENT_COLORS } from "./workday-marks";
 import type { MeterStyle, MeterTheme } from "./settings-store";
 import { CYBER_BASE, cyberMapColors, RETRO_ACCENT_BASE } from "./theme-colors";
-import { ZtermMemberList, ZtermPanel, useZtermRelay, ztermLinked } from "./zterm-relay";
+import { ZTERM_LINKED_EVENT, ZtermMemberList, ZtermPanel, useZtermRelay, ztermLinked } from "./zterm-relay";
 import { zoneLengthText } from "./speed-zone";
 
 const BOARD_W = 1024;
@@ -1722,7 +1722,13 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
     : [];
   const temperature = data.weather ? String(Math.round(data.weather.temperature)) : "--";
   const eco = ecoLevel(rpm, data.speed);
-  const [linked] = useState(ztermLinked);
+  const [linked, setLinked] = useState(ztermLinked);
+  // スマホからわたされた鍵が、画面を出したあとに届いた時も、すぐ切りかえる。
+  useEffect(() => {
+    const refresh = () => setLinked(ztermLinked());
+    window.addEventListener(ZTERM_LINKED_EVENT, refresh);
+    return () => window.removeEventListener(ZTERM_LINKED_EVENT, refresh);
+  }, []);
   const feed = useZtermRelay(linked);
   const num = (key: string, x: number, y: number, text: string, size: number, anchor: "start" | "end" = "start", fill?: string) =>
     cyText(key, x, y, text, { size, anchor, num: true, fill });

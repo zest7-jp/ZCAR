@@ -10,6 +10,12 @@
  * 1. 受け口を作る(車の Z CAR が呼ぶ。POST・JSON):
  *      {"key":"同期の合言葉","claim":"受け口の名前(64けたの16進)"}  ->  {"ok":true}
  *    合言葉でつないである車だけが作れる。作り直すと、前の受け口は消える(1つの合言葉に1つ)。
+ * 1'. 鍵をわたす(スマホ → 車載機。車で長い鍵を打たなくてよいように。どちらも POST・JSON):
+ *      預ける   : {"key":"同期の合言葉","wrap":"合言葉で暗号にした鍵(16進)"}  ->  {"ok":true}
+ *      受け取る : {"key":"同期の合言葉","take":true}  ->  {"ok":true,"wrap":"..."|null}  (受け取ると消える。30分で消える)
+ * 1''. 短い番号でわたす(家の PC → 車載機。番号は車で打つ。番号そのものは送られて来ない):
+ *      預ける   : {"codePut":"番号から作った名前(64けたの16進)","wrap":"番号で暗号にした鍵(16進)"}  ->  {"ok":true}
+ *      受け取る : {"key":"同期の合言葉","codeTake":"番号から作った名前"}  ->  {"ok":true,"wrap":"..."|null}  (受け取ると消える。30分で消える)
  * 2. 置く(家の PC が呼ぶ。POST・本文は暗号のかたまり):
  *      zterm.php?id=受け口の名前   ->  {"ok":true,"seq":番号}
  *    作ってある受け口にしか置けない。新しいもの MAX_KEEP 個だけを持ち、KEEP_MS を過ぎたら消す。
@@ -30,6 +36,10 @@ const MIN_KEY_LENGTH = 8;
 const MAX_KEY_LENGTH = 128;
 /** 続けて置ける間隔(ミリ秒)。いたずらで埋められないように。 */
 const MIN_PUT_GAP_MS = 300;
+/** スマホが預けた鍵を持っておく長さ(ミリ秒)。 */
+const WRAP_KEEP_MS = 1800000;
+/** 預けておける短い番号の数。 */
+const MAX_CODES = 10;
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -113,15 +123,76 @@ if ($method === 'POST' && $id === '') {
         fail(413, 'body too large');
     }
     $body = json_decode((string) $raw, true);
+    // --- 1''. 短い番号でわたす: 預ける(家の PC から。合言葉は要らないが、数と長さと期限を絞る) ---
+    $codePut = is_array($body) && is_string($body['codePut'] ?? null) ? $body['codePut'] : null;
+    if ($codePut !== null) {
+        $held = 0;
+        foreach (glob("$dir/zrc-*.zrc") ?: [] as $old) {
+            if ($now - (int) (filemtime($old) * 1000) >= WRAP_KEEP_MS) {
+                @unlink($old);
+            } else {
+                $held++;
+            }
+        }
+        $codeWrap = is_string($body['wrap'] ?? null) ? $body['wrap'] : '';
+        if ($held >= MAX_CODES) {
+            fail(429, 'too many');
+        }
+        if (!preg_match('/^[0-9a-f]{64}$/', $codePut) || !preg_match('/^[0-9a-f]{56,400}$/', $codeWrap) || !writeAtomic("$dir/zrc-$codePut.zrc", $codeWrap)) {
+            fail(400, 'invalid request');
+        }
+        done([]);
+    }
     $key = is_array($body) && is_string($body['key'] ?? null) ? trim($body['key']) : '';
     $claim = is_array($body) && is_string($body['claim'] ?? null) ? $body['claim'] : '';
+    $wrap = is_array($body) && is_string($body['wrap'] ?? null) ? $body['wrap'] : null;
+    $take = is_array($body) && ($body['take'] ?? null) === true;
     $keyLength = strlen($key);
-    if ($keyLength < MIN_KEY_LENGTH || $keyLength > MAX_KEY_LENGTH || !preg_match('/^[0-9a-f]{64}$/', $claim)) {
+    if ($keyLength < MIN_KEY_LENGTH || $keyLength > MAX_KEY_LENGTH) {
         fail(400, 'invalid request');
     }
     $settingsHash = hash('sha256', $key);
     if (!is_file("$dir/$settingsHash.json")) {
         fail(403, 'not paired');
+    }
+    // --- 1'. 鍵をわたす(スマホが預け、車載機が受け取る。中身は合言葉で暗号にしてある) ---
+    $wrapFile = "$dir/$settingsHash.zrw";
+    if ($wrap !== null) {
+        if (!preg_match('/^[0-9a-f]{56,400}$/', $wrap) || !writeAtomic($wrapFile, $wrap)) {
+            fail(400, 'invalid wrap');
+        }
+        done([]);
+    }
+    if ($take) {
+        $held = null;
+        if (is_file($wrapFile)) {
+            if ($now - (int) (filemtime($wrapFile) * 1000) < WRAP_KEEP_MS) {
+                $read = trim((string) file_get_contents($wrapFile));
+                $held = preg_match('/^[0-9a-f]{56,400}$/', $read) ? $read : null;
+            }
+            @unlink($wrapFile);
+        }
+        done(['wrap' => $held]);
+    }
+    // --- 1''. 短い番号でわたす: 受け取る(合言葉でつないである車だけ) ---
+    $codeTake = is_array($body) && is_string($body['codeTake'] ?? null) ? $body['codeTake'] : null;
+    if ($codeTake !== null) {
+        if (!preg_match('/^[0-9a-f]{64}$/', $codeTake)) {
+            fail(400, 'invalid request');
+        }
+        $codeFile = "$dir/zrc-$codeTake.zrc";
+        $held = null;
+        if (is_file($codeFile)) {
+            if ($now - (int) (filemtime($codeFile) * 1000) < WRAP_KEEP_MS) {
+                $read = trim((string) file_get_contents($codeFile));
+                $held = preg_match('/^[0-9a-f]{56,400}$/', $read) ? $read : null;
+            }
+            @unlink($codeFile);
+        }
+        done(['wrap' => $held]);
+    }
+    if (!preg_match('/^[0-9a-f]{64}$/', $claim)) {
+        fail(400, 'invalid request');
     }
     $pointer = "$dir/$settingsHash.zterm";
     $previous = is_file($pointer) ? trim((string) file_get_contents($pointer)) : '';

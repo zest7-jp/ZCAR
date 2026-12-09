@@ -1,5 +1,6 @@
 "use client";
 
+import { handOffZtermSecretFromHash } from "../zterm-relay";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSharedSync } from "../hooks/use-shared-sync";
 import { useTripExpiry } from "../hooks/use-trip-expiry";
@@ -306,6 +307,14 @@ export default function PhoneSettingsPage() {
     const timer = window.setTimeout(() => setPairedNotice(false), 3500);
     return () => window.clearTimeout(timer);
   }, [pairedNotice]);
+  // 受信機の鍵つきの住所(#zr=...)で開いた時は、鍵を合言葉で暗号にして、車載機へわたす(この端末には残さない)。
+  useEffect(() => {
+    void handOffZtermSecretFromHash().then((result) => {
+      if (result === "sent") setToast("受信機の鍵を、車載機へ送りました");
+      else if (result === "unpaired") setToast("先に、車載機と合言葉でつないでください");
+      else if (result === "failed") setToast("受信機の鍵を送れませんでした");
+    });
+  }, []);
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 2600);

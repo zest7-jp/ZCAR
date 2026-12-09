@@ -1,6 +1,6 @@
 "use client";
 
-import { takeZtermSecretFromHash } from "./zterm-relay";
+import { pickUpZtermSecret, takeZtermCodeFromHash, takeZtermSecretFromHash } from "./zterm-relay";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useObd2, type ObdConnectionStatus } from "./hooks/use-obd2";
 import { useParkingReport } from "./hooks/use-parking-report";
@@ -1368,6 +1368,12 @@ export default function Home() {
   // 受信機の鍵(#zr=...)は、テーマに関係なく、開いたらすぐ受け取る。
   useEffect(() => {
     takeZtermSecretFromHash();
+    // 車載機は、スマホが預けた鍵があれば受け取る(長い鍵を車で打たなくてよいように)。
+    void pickUpZtermSecret();
+    // 短い番号つきの住所(#zc=...)で開いた時は、番号で鍵を受け取る。合わない時だけ知らせる。
+    void takeZtermCodeFromHash().then((result) => {
+      if (result === "bad") window.alert("番号が合わないか、期限が切れています");
+    });
   }, []);
 
   // 「戻る」でメーターに帰れるよう、最初の履歴に印を付けておく。
