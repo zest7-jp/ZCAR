@@ -1,0 +1,327 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { MIN_SYNC_KEY_LENGTH, readSettings } from "./settings-store";
+
+/**
+ * 受信機: 家の PC の Z ターミナルの「だれが話したか・言葉・声」と「みんなの状態」を、車で受け取る。
+ *
+ * 車載機は VPN(Tailscale)をうらで保てないので、家の PC が zest7.jp の受け口(api/zterm.php)へ置き、
+ * 車がそこから取ってくる。中身は、家の PC と車だけが知る鍵で暗号にしてある(サーバーは読めない)。
+ *
+ * - 鍵は、家の PC が作る。車載機で 1 回だけ `#zr=...` つきの住所を開くと受け取り、この車載機の中にだけ置く
+ *   (# のうしろはサーバーへ送られない。受け取ったらすぐ # を消す)。コード・サーバー・同期のデータには入れない。
+ * - 受け口を作れるのは、合言葉でつないである車だけ。
+ * - 鍵が無い時は、何もしない(通信もしない)。
+ */
+const STORE_KEY = "zcar-zterm-relay";
+const SECRET_SHAPE = /^[0-9a-f]{64}$/;
+const ENDPOINT = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/zterm.php`;
+/** 新しいものが無いかを見に行く間隔(ミリ秒)。 */
+const POLL_MS = 4000;
+/** つながらない時に待つ長さ(ミリ秒)。 */
+const RETRY_MS = 20000;
+/** 声が終わったあと、「話している」の印を出しておく長さ(ミリ秒)。 */
+const LINGER_MS = 6000;
+/** 声が無い(出せない)時に、「話している」の印を出しておく長さ(ミリ秒)。 */
+const TEXT_ONLY_MS = 12000;
+/** 言葉の長さの上限(長い返事は頭だけ)。 */
+const MAX_TEXT = 160;
+/** 画面に残しておく数(新しいものが上)。 */
+const MAX_LOG = 8;
+/** みんなの並び(役わり表の順。いつも同じ場所に出す)。 */
+export const ZTERM_MEMBERS = ["B", "Y", "隼", "D", "W", "Z", "X"];
+/** 棒の数と、1 本ぶんの時間(動いてから 1 分ごとに 1 本ずつ消える)。 */
+const BAR_COUNT = 10;
+const BAR_STEP_MS = 60000;
+
+export type ZtermSay = { who: string; text: string; muted: boolean };
+export type ZtermLog = { key: number; who: string; text: string };
+/** 1 人の状態: work(作業中)・think(考え中)・idle(休み)と、最後に動いた時刻。 */
+export type ZtermMember = { state: "work" | "think" | "idle"; at: number };
+export type ZtermMembers = Record<string, ZtermMember>;
+export type ZtermFeed = { say: ZtermSay | null; log: ZtermLog[]; members: ZtermMembers };
+
+const readSecret = (): string => {
+  try {
+    const value = window.localStorage.getItem(STORE_KEY) ?? "";
+    return SECRET_SHAPE.test(value) ? value : "";
+  } catch {
+    return "";
+  }
+};
+
+/** この車載機が、受信機の鍵を持っているか(持っていれば、サイバーの真ん中は地図ではなく Z ターミナル)。 */
+export const ztermLinked = (): boolean => typeof window !== "undefined" && readSecret() !== "";
+
+/** `#zr=...` で渡された鍵を覚えて、# を消す。画面を開いたらすぐ呼ぶ(テーマに関係なく)。 */
+export const takeZtermSecretFromHash = (): void => {
+  const match = /(?:^#|&)zr=([0-9a-f]{64})(?:&|$)/.exec(window.location.hash);
+  if (!match) return;
+  try {
+    window.localStorage.setItem(STORE_KEY, match[1]);
+  } catch {
+    /* 覚えられなくても、画面は止めない */
+  }
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+};
+
+const hex = (bytes: ArrayBuffer): string =>
+  Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+
+const sha256 = (text: string): Promise<ArrayBuffer> => crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+
+type Opened = { who: string; text: string; audio: Blob | null; members: ZtermMembers | null };
+
+/** みんなの状態の形を確かめて読む。形: { 名前: [状態, 最後に動いてからの秒] }。 */
+const readMembers = (value: unknown, now: number): ZtermMembers | null => {
+  if (!value || typeof value !== "object") return null;
+  const members: ZtermMembers = {};
+  for (const name of ZTERM_MEMBERS) {
+    const entry = (value as Record<string, unknown>)[name];
+    if (!Array.isArray(entry)) continue;
+    const state = entry[0] === "work" || entry[0] === "think" ? entry[0] : "idle";
+    const age = typeof entry[1] === "number" && entry[1] >= 0 ? entry[1] : 86400;
+    members[name] = { state, at: now - age * 1000 };
+  }
+  return members;
+};
+
+/** 暗号のかたまりをほどく。形: "ZT1" + 乱数12 + AES-GCM( 長さ4 + JSON + 声 )。 */
+const open = async (key: CryptoKey, data: ArrayBuffer): Promise<Opened | null> => {
+  const bytes = new Uint8Array(data);
+  if (bytes.length < 3 + 12 + 16 + 4 || bytes[0] !== 0x5a || bytes[1] !== 0x54 || bytes[2] !== 0x31) return null;
+  const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(3, 15) }, key, bytes.slice(15)));
+  const jsonLength = new DataView(plain.buffer, plain.byteOffset, 4).getUint32(0);
+  if (jsonLength > plain.length - 4) return null;
+  const head = JSON.parse(new TextDecoder().decode(plain.slice(4, 4 + jsonLength))) as Record<string, unknown>;
+  const who = typeof head.who === "string" ? head.who.slice(0, 4) : "";
+  const text = typeof head.text === "string" ? head.text.replace(/\s+/g, " ").trim().slice(0, MAX_TEXT) : "";
+  const mime = head.mime === "audio/mpeg" || head.mime === "audio/wav" ? head.mime : "";
+  const sound = plain.slice(4 + jsonLength);
+  return {
+    who,
+    text,
+    audio: mime && sound.length > 0 ? new Blob([sound], { type: mime }) : null,
+    members: readMembers(head.st, Date.now()),
+  };
+};
+
+/**
+ * 受信機から届いたもの: いま話している言葉(無ければ null)、これまでの言葉(新しいものが上)、みんなの状態。
+ * 声もここから出す。on が false(鍵を持っていない)なら何もしない。
+ */
+export function useZtermRelay(on: boolean): ZtermFeed {
+  const [say, setSay] = useState<ZtermSay | null>(null);
+  const [log, setLog] = useState<ZtermLog[]>([]);
+  const [members, setMembers] = useState<ZtermMembers>({});
+  const count = useRef(0);
+  const queue = useRef<Opened[]>([]);
+  const playing = useRef(false);
+
+  useEffect(() => {
+    if (!on) return;
+    const secret = readSecret();
+    const syncKey = readSettings().syncKey.trim();
+    if (!secret || !crypto?.subtle) return;
+    let stopped = false;
+    let timer = 0;
+    let hideTimer = 0;
+    let player: HTMLAudioElement | null = null;
+
+    const playNext = () => {
+      if (stopped) return;
+      const next = queue.current.shift();
+      if (!next) {
+        playing.current = false;
+        return;
+      }
+      playing.current = true;
+      window.clearTimeout(hideTimer);
+      count.current += 1;
+      const entry = { key: count.current, who: next.who, text: next.text };
+      setLog((before) => [entry, ...before].slice(0, MAX_LOG));
+      // 話した人は「いま動いた」ことにする(状態が届かない人も、話した時は棒が点く)。
+      setMembers((before) => ({ ...before, [next.who]: { state: before[next.who]?.state ?? "idle", at: Date.now() } }));
+      const finish = (wait: number) => {
+        if (stopped) return;
+        hideTimer = window.setTimeout(() => {
+          if (queue.current.length === 0) setSay(null);
+        }, wait);
+        playNext();
+      };
+      if (!next.audio) {
+        setSay({ who: next.who, text: next.text, muted: false });
+        window.setTimeout(() => finish(LINGER_MS), Math.min(TEXT_ONLY_MS, 2500 + next.text.length * 90));
+        return;
+      }
+      const url = URL.createObjectURL(next.audio);
+      const audio = new Audio(url);
+      player = audio;
+      const end = (wait: number) => {
+        URL.revokeObjectURL(url);
+        if (player === audio) player = null;
+        finish(wait);
+      };
+      audio.onended = () => end(LINGER_MS);
+      audio.onerror = () => end(TEXT_ONLY_MS);
+      setSay({ who: next.who, text: next.text, muted: false });
+      audio.play().catch(() => {
+        // 画面にまだ触れていない(ブラウザが声を出させない)。言葉だけ出す。
+        setSay({ who: next.who, text: next.text, muted: true });
+        window.setTimeout(() => end(LINGER_MS), TEXT_ONLY_MS - LINGER_MS);
+      });
+    };
+
+    void (async () => {
+      const id = hex(await sha256(`zcar-zterm-id-v1:${secret}`));
+      const key = await crypto.subtle.importKey("raw", await sha256(`zcar-zterm-enc-v1:${secret}`), "AES-GCM", false, ["decrypt"]);
+      let since = -1;
+      let claimed = false;
+
+      const claim = async () => {
+        if (syncKey.length < MIN_SYNC_KEY_LENGTH) return false;
+        const response = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: syncKey, claim: id }),
+          cache: "no-store",
+        });
+        return response.ok;
+      };
+
+      const poll = async () => {
+        if (stopped) return;
+        let wait = POLL_MS;
+        try {
+          if (document.visibilityState === "visible") {
+            if (!claimed) claimed = await claim();
+            if (claimed) {
+              const response = await fetch(`${ENDPOINT}?id=${id}&since=${since}`, { cache: "no-store" });
+              if (response.status === 404) {
+                claimed = false;
+                wait = RETRY_MS;
+              } else if (response.status === 204) {
+                if (since < 0) since = Number(response.headers.get("X-Zterm-Now")) || Date.now();
+              } else if (response.ok) {
+                const seq = Number(response.headers.get("X-Zterm-Seq"));
+                const data = await response.arrayBuffer();
+                if (Number.isFinite(seq) && seq > since) since = seq;
+                const opened = await open(key, data).catch(() => null);
+                if (opened?.members) {
+                  const fresh = opened.members;
+                  setMembers((before) => {
+                    const merged: ZtermMembers = { ...before };
+                    for (const name of Object.keys(fresh)) {
+                      merged[name] = { state: fresh[name].state, at: Math.max(fresh[name].at, before[name]?.at ?? 0) };
+                    }
+                    return merged;
+                  });
+                }
+                if (opened && (opened.text || opened.audio)) {
+                  queue.current.push(opened);
+                  if (!playing.current) playNext();
+                }
+                wait = 300;
+              } else {
+                wait = RETRY_MS;
+              }
+            } else {
+              wait = RETRY_MS;
+            }
+          }
+        } catch {
+          wait = RETRY_MS;
+        }
+        if (!stopped) timer = window.setTimeout(() => void poll(), wait);
+      };
+      void poll();
+    })();
+
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(hideTimer);
+      if (player) player.pause();
+      queue.current = [];
+      playing.current = false;
+    };
+  }, [on]);
+
+  return { say, log, members };
+}
+
+type Box = { x: number; y: number; w: number; h: number };
+const place = (box: Box) => ({ left: box.x, top: box.y, width: box.w, height: box.h });
+
+/**
+ * サイバーの真ん中(地図のかわり): Z ターミナルで話した人の札と言葉。新しいものが上で、いちばん上は大きく出す。
+ * 鍵を持っている車載機でだけ出す(持っていなければ、今までどおり地図)。
+ */
+export function ZtermPanel({ box, feed }: { box: Box; feed: ZtermFeed }) {
+  const { say, log } = feed;
+  return (
+    <div className="ms-zterm-panel" style={place(box)}>
+      <header>
+        <i>VOICE LOG</i>
+        <em data-on={say ? "1" : undefined}>{say ? (say.muted ? "TEXT ONLY" : "ON AIR") : "STANDBY"}</em>
+      </header>
+      {log.length === 0 ? (
+        <p>NO SIGNAL</p>
+      ) : (
+        <ol role="log">
+          {log.map((entry, index) => (
+            <li key={entry.key} data-now={index === 0 && say ? "1" : undefined}>
+              <b>{entry.who || "Z"}</b>
+              <span className="ms-ja">{entry.text}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/**
+ * サイバーの左の列(気温・天気・世界の時計のかわり): みんなの状態。
+ * いちばん上に、いま話している人を大きく。その下に 7 人を、いつも同じ並びで出す。
+ * 棒は「どれだけ最近動いたか」: 作業中・考え中は全部点き、止まってから 1 分ごとに 1 本ずつ消える。
+ */
+export function ZtermMemberList({ box, feed }: { box: Box; feed: ZtermFeed }) {
+  const { say, members } = feed;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <div className="ms-zterm-members" style={place(box)}>
+      <div className="ms-zterm-speaker" data-on={say ? "1" : undefined}>
+        <b className="ms-ja">{say ? say.who || "Z" : "--"}</b>
+        <span>{say ? "SPEAKING" : "STANDBY"}</span>
+      </div>
+      <ul>
+        {ZTERM_MEMBERS.map((name) => {
+          const member = members[name];
+          const busy = member ? member.state !== "idle" : false;
+          const speaking = say?.who === name;
+          const lit = !member
+            ? 0
+            : busy || speaking
+              ? BAR_COUNT
+              : Math.max(0, BAR_COUNT - Math.floor(Math.max(0, now - member.at) / BAR_STEP_MS));
+          return (
+            <li key={name} data-on={busy || speaking ? "1" : undefined}>
+              <b className="ms-ja">{name}</b>
+              <span aria-hidden="true">
+                {Array.from({ length: BAR_COUNT }, (_, i) => (
+                  <i key={i} data-lit={i < lit ? "1" : undefined} />
+                ))}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

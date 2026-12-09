@@ -11305,3 +11305,68 @@ main.zr .zr-add.is-zone { border-color: rgba(155, 135, 255, .5); color: #ddd5ff;
 main.zr .zr-add.is-zone svg { stroke: #9b87ff; }
 main.zr[data-style="retro"] .zr-add.is-zone { border: 1.5px dashed rgba(155, 135, 255, .6); }
 main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M8.8 0.8L63.2 0.8L63.2 55.2L55.2 63.2L0.8 63.2L0.8 8.8Z' fill='%23000' fill-opacity='0' stroke='%239b87ff' stroke-opacity='1' stroke-width='1.6' stroke-dasharray='5 3'/%3E%3C/svg%3E") 14 fill / 14px / 0 stretch; color: #ddd5ff; }
+
+/* 受信機(サイバーの真ん中。地図のかわり): Z ターミナルで話した人の札と言葉。新しいものが上。 */
+.ms-zterm-panel {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 12px 16px 14px;
+  background: var(--cy-map, #010805);
+  color: var(--cy-on, #3dffa0);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.ms-zterm-panel header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 8px 8px;
+  border-bottom: 1.5px solid var(--cy-on, #3dffa0);
+}
+.ms-zterm-panel header i { font: 400 13px/1 "Michroma", "Rajdhani", sans-serif; letter-spacing: .28em; }
+.ms-zterm-panel header em { padding: 4px 8px; border: 1.5px solid var(--cy-on, #3dffa0); font: 700 11px/1 "Rajdhani", sans-serif; letter-spacing: .2em; }
+.ms-zterm-panel header em[data-on] { background: var(--cy-on, #3dffa0); color: #020a06; }
+.ms-zterm-panel p { margin: auto; font: 700 13px/1 "Rajdhani", sans-serif; letter-spacing: .4em; opacity: .55; }
+.ms-zterm-panel ol { flex: 1; min-height: 0; margin: 0; padding: 10px 0 0; list-style: none; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.ms-zterm-panel li { flex: none; display: flex; align-items: flex-start; gap: 10px; opacity: .6; }
+.ms-zterm-panel li:first-child { opacity: 1; }
+.ms-zterm-panel li b {
+  flex: none;
+  width: 34px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--cy-on, #3dffa0);
+  font: 900 16px/1 "Rajdhani", "Noto Sans JP", sans-serif;
+}
+.ms-zterm-panel li span {
+  flex: 1;
+  min-width: 0;
+  font: 700 15px/1.3 "Rajdhani", "Noto Sans JP", sans-serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ms-zterm-panel li:first-child b { width: 44px; height: 34px; font-size: 24px; }
+.ms-zterm-panel li:first-child span { font-size: 22px; -webkit-line-clamp: 6; }
+.ms-zterm-panel li[data-now] b { background: var(--cy-on, #3dffa0); color: #020a06; }
+
+/* 受信機(サイバーの左の列。気温・天気・世界の時計のかわり): みんなの状態。上に話している人、下に 7 人(いつも同じ並び)。 */
+.ms-zterm-members { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 8px; color: var(--cy-on, #3dffa0); pointer-events: none; }
+.ms-zterm-speaker { flex: none; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 12px; box-sizing: border-box; border: 1.5px solid var(--cy-dim, #17784c); color: var(--cy-dim, #17784c); }
+.ms-zterm-speaker[data-on] { background: var(--cy-on, #3dffa0); border-color: var(--cy-on, #3dffa0); color: #020a06; }
+.ms-zterm-speaker b { min-width: 30px; font: 900 26px/1 "Rajdhani", "Noto Sans JP", sans-serif; }
+.ms-zterm-speaker span { font: 700 13px/1 "Rajdhani", sans-serif; letter-spacing: .22em; }
+.ms-zterm-members ul { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; }
+.ms-zterm-members li { display: flex; align-items: center; gap: 10px; height: 24px; }
+.ms-zterm-members li b { flex: none; width: 32px; height: 24px; box-sizing: border-box; display: grid; place-items: center; border: 1.5px solid var(--cy-dim, #17784c); color: var(--cy-mid, #1fae6f); font: 900 15px/1 "Rajdhani", "Noto Sans JP", sans-serif; }
+.ms-zterm-members li[data-on] b { border-color: var(--cy-on, #3dffa0); color: var(--cy-on, #3dffa0); }
+.ms-zterm-members li span { flex: 1; display: flex; gap: 4px; }
+.ms-zterm-members li i { flex: 1; height: 10px; background: var(--cy-on, #3dffa0); opacity: .13; }
+.ms-zterm-members li i[data-lit] { opacity: 1; }

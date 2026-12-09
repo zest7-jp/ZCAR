@@ -9,8 +9,8 @@ import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { WEEKDAY_ELEMENT_COLORS } from "./workday-marks";
 import type { MeterStyle, MeterTheme } from "./settings-store";
 import { CYBER_BASE, cyberMapColors, RETRO_ACCENT_BASE } from "./theme-colors";
+import { ZtermMemberList, ZtermPanel, useZtermRelay, ztermLinked } from "./zterm-relay";
 import { zoneLengthText } from "./speed-zone";
-import { useZTerminalBase, ZTerminalPanel } from "./zterminal-panel";
 
 const BOARD_W = 1024;
 const BOARD_H = 566;
@@ -1174,11 +1174,16 @@ function CrtMap({
 }
 
 /** 板の上の押せる所(80年代とサイバーで同じ場所): 燃費の記録を開く2か所と、LIST・START。 */
-function ClusterHits({ data, onFuel, onDest, onStart }: ClusterProps) {
+function ClusterHits({ data, onFuel, onDest, onStart, zt = false }: ClusterProps & { zt?: boolean }) {
   return (
     <>
-      <Hit box={[770, 10, 240, 92]} label="燃費の記録・確認を開く" onPress={onFuel} />
-      <Hit box={[AVG_FUEL_X - 8, GAUGE_ROW_TOP + 4, GAUGE_R - AVG_FUEL_X + 8, RETRO_CRT.y - GAUGE_ROW_TOP - 10]} label="燃費の記録・確認を開く" onPress={onFuel} />
+      {/* zt(サイバーで真ん中が Z ターミナルの時)は、燃料と平均燃費が右の列の下の方にある。 */}
+      <Hit box={zt ? [770, 114, 240, 72] : [770, 10, 240, 92]} label="燃費の記録・確認を開く" onPress={onFuel} />
+      <Hit
+        box={zt ? [770, 286, 240, 30] : [AVG_FUEL_X - 8, GAUGE_ROW_TOP + 4, GAUGE_R - AVG_FUEL_X + 8, RETRO_CRT.y - GAUGE_ROW_TOP - 10]}
+        label="燃費の記録・確認を開く"
+        onPress={onFuel}
+      />
       <Hit box={[RETRO_DEST.x, RETRO_DEST.y, RETRO_DEST.w, RETRO_DEST.h]} label="目的地を選ぶ" onPress={onDest} />
       <Hit
         box={[RETRO_START.x, RETRO_START.y, RETRO_START.w, RETRO_START.h]}
@@ -1333,16 +1338,6 @@ export const cyberMapLook = (theme: MeterTheme): typeof RETRO_MAP_LOOK => ({
 
 /** 速さの数字の右の端と、その右の説明(SPEED・km/h)は 10 右から。回転数の字の下の位置(見出しの札の下)。 */
 const SPEED_X = 466;
-/** Z ターミナルとつながっている時: まん中の列ぜんぶ(Z ターミナルを映す)と、右の列の上(速さ・回転・燃料・水温・バッテリーを集める)。BATTERY より下は変えない。 */
-const ZT_CENTER = { x: 268, y: 6, w: 496, h: 552 };
-/** 左の列の「世界の時刻」の場所: 7 人の列を置く(七塚さん 2026-12-09)。 */
-const ZT_LEFT = { x: 16, y: 352, w: 238, h: 124 };
-const ZT_RIGHT = { x: 772, y: 12, w: 236, h: 240 };
-const ZT_BAR = 20;
-const ztSegPoints = (i: number, y: number, hgt: number) => {
-  const x = 780 + i * 11;
-  return `${x + 2.5},${y} ${x + 9},${y} ${x + 6.5},${y + hgt} ${x},${y + hgt}`;
-};
 const CY_RPM_Y = 46;
 
 /** 3つの窓の左上の見出しの札(字と札の幅)。 */
@@ -1528,7 +1523,16 @@ const CyberDotIcon = memo(function CyberDotIcon({ name, x, y, size }: { name: st
 const cyberEcoLamp = (lit: boolean) => cyText("ecoLamp", RETRO_ECO.x, RETRO_ECO.lamp, "ECO", { size: 22, num: true, spacing: 3, opacity: lit ? undefined : CYBER_OFF });
 
 /** サイバーの、動かない絵(枠・見出し・仕切り・説明の字・消えている棒)。 */
-const CyberFace = memo(function CyberFace() {
+/**
+ * 受信機の鍵を持っている車載機のサイバー: 真ん中の列は上から下まで Z ターミナル(字だけ)。
+ * 速さと回転は右の列のいちばん上に数字で並べ、その下に燃料・水温・電圧・平均燃費(エコ運転と平均の速さは出さない)。
+ */
+const ZT_BOX = { x: 284, y: 44, w: 469, h: 498 };
+/** 左の列の、みんなの状態(気温・天気・世界の時計のかわり)。日付の下から、今日の距離の上まで。 */
+const ZT_MEMBERS = { x: 22, y: 210, w: 226, h: 250 };
+const ZT = { top: 48, speed: 98, split: 892, line: 110, fuelBar: 120, range: 146, coolant: 207, coolantBar: 218, battery: 268, avg: 304 };
+
+const CyberFace = memo(function CyberFace({ zt = false }: { zt?: boolean }) {
   const label = (key: string, x: number, y: number, text: string) => cyText(key, x, y, text);
   const unit = (key: string, x: number, y: number, text: string, size = 14) => cyText(key, x, y, text, { size, spacing: 0.5 });
   const divider = (key: string, x1: number, x2: number, y: number) => (
@@ -1539,36 +1543,56 @@ const CyberFace = memo(function CyberFace() {
   );
   const texts: ReactNode[] = [
     label("date", 22, 112, "DATE"),
-    label("temp", 22, 202, "OUT TEMP"),
-    label("world", 22, 364, "WORLD TIME"),
+    ...(zt ? [label("members", 22, 202, "MEMBERS")] : [label("temp", 22, 202, "OUT TEMP"), label("world", 22, 364, "WORLD TIME")]),
     label("today", 22, 489, "TODAY DISTANCE"),
     unit("km", 220, 531, "km"),
-    unit("deg", 122, 245, "°C", 16),
-    label("cruise", AVG_CRUISE_X, GAUGE_ROW_Y + 12, "AVG CRUISE"),
-    label("fuel", AVG_FUEL_X, GAUGE_ROW_Y + 12, "AVG FUEL"),
-    cyText("speed", SPEED_X + 10, GAUGE_ROW_Y + 14, "SPEED", { spacing: 1.8 }),
-    unit("kmh", SPEED_X + 10, GAUGE_ROW_Y + SPEED_DIGIT_H - 2, "km/h", 15),
-    unit("cruiseUnit", AVG_CRUISE_X + AVG_VALUE_END + 5, GAUGE_ROW_Y + 51, "km/h", 11),
-    unit("fuelUnit", AVG_FUEL_X + AVG_VALUE_END + 4, GAUGE_ROW_Y + 51, "km/L", 11),
-    cyText("rpm", GAUGE_R - 60, CY_RPM_Y, "RPM", { anchor: "end", spacing: 1.6 }),
-    cyText("e", 778, RETRO_RIGHT.fuelBar + 14, "E", { size: 11, fill: CYBER.mid, spacing: 0 }),
-    cyText("f", 1000, RETRO_RIGHT.fuelBar + 14, "F", { size: 11, fill: CYBER.mid, spacing: 0, anchor: "end" }),
-    label("range", 778, RETRO_RIGHT.range + 18, "SAFE RANGE"),
-    unit("rangeUnit", 966, RETRO_RIGHT.range + 31, "km"),
-    label("coolant", 778, RETRO_RIGHT.coolantBar - 9, "COOLANT"),
-    cyText("c", 778, RETRO_RIGHT.coolantBar + 14, "C", { size: 11, fill: CYBER.mid, spacing: 0 }),
-    cyText("h", 1000, RETRO_RIGHT.coolantBar + 14, "H", { size: 11, fill: CYBER.mid, spacing: 0, anchor: "end" }),
-    unit("coolantUnit", 966, RETRO_RIGHT.coolant + 29, "°C"),
-    label("battery", 778, RETRO_RIGHT.battery - 7, "BATTERY"),
-    unit("voltUnit", 968, RETRO_RIGHT.battery + 29, "V"),
-    label("eco", RETRO_ECO.x, RETRO_ECO.label, "ECO DRIVE"),
-    cyText("ecoRpm", 1000, RETRO_ECO.lamp - 3, `≤${ECO_RPM} r/min`, { size: 11, anchor: "end", spacing: 0.6 }),
+    ...(zt ? [] : [unit("deg", 122, 245, "°C", 16)]),
   ];
-  ["NOW", "+3H", "+6H"].forEach((when, i) => texts.push(cyText(`w${i}`, 46 + i * 78, 274, when, { anchor: "middle", spacing: 1.4 })));
-  ["CALIF.", "RUSSIA", "CHINA"].forEach((name, i) =>
+  if (zt) {
+    texts.push(
+      cyText("speed", 778, ZT.top, "SPEED km/h", { spacing: 1.8 }),
+      cyText("rpm", ZT.split + 10, ZT.top, "RPM", { spacing: 1.6 }),
+      cyText("e", 778, ZT.fuelBar + 14, "E", { size: 11, fill: CYBER.mid, spacing: 0 }),
+      cyText("f", 1000, ZT.fuelBar + 14, "F", { size: 11, fill: CYBER.mid, spacing: 0, anchor: "end" }),
+      label("range", 778, ZT.range + 18, "SAFE RANGE"),
+      unit("rangeUnit", 966, ZT.range + 31, "km"),
+      label("coolant", 778, ZT.coolant, "COOLANT"),
+      unit("coolantUnit", 966, ZT.coolant + 2, "°C", 12),
+      cyText("c", 778, ZT.coolantBar + 14, "C", { size: 11, fill: CYBER.mid, spacing: 0 }),
+      cyText("h", 1000, ZT.coolantBar + 14, "H", { size: 11, fill: CYBER.mid, spacing: 0, anchor: "end" }),
+      label("battery", 778, ZT.battery, "BATTERY"),
+      unit("voltUnit", 968, ZT.battery + 3, "V", 12),
+      label("fuel", 778, ZT.avg, "AVG FUEL"),
+      unit("fuelUnit", 968, ZT.avg + 3, "km/L", 11),
+    );
+  } else {
+    texts.push(
+      label("cruise", AVG_CRUISE_X, GAUGE_ROW_Y + 12, "AVG CRUISE"),
+      label("fuel", AVG_FUEL_X, GAUGE_ROW_Y + 12, "AVG FUEL"),
+      cyText("speed", SPEED_X + 10, GAUGE_ROW_Y + 14, "SPEED", { spacing: 1.8 }),
+      unit("kmh", SPEED_X + 10, GAUGE_ROW_Y + SPEED_DIGIT_H - 2, "km/h", 15),
+      unit("cruiseUnit", AVG_CRUISE_X + AVG_VALUE_END + 5, GAUGE_ROW_Y + 51, "km/h", 11),
+      unit("fuelUnit", AVG_FUEL_X + AVG_VALUE_END + 4, GAUGE_ROW_Y + 51, "km/L", 11),
+      cyText("rpm", GAUGE_R - 60, CY_RPM_Y, "RPM", { anchor: "end", spacing: 1.6 }),
+      cyText("e", 778, RETRO_RIGHT.fuelBar + 14, "E", { size: 11, fill: CYBER.mid, spacing: 0 }),
+      cyText("f", 1000, RETRO_RIGHT.fuelBar + 14, "F", { size: 11, fill: CYBER.mid, spacing: 0, anchor: "end" }),
+      label("range", 778, RETRO_RIGHT.range + 18, "SAFE RANGE"),
+      unit("rangeUnit", 966, RETRO_RIGHT.range + 31, "km"),
+      label("coolant", 778, RETRO_RIGHT.coolantBar - 9, "COOLANT"),
+      cyText("c", 778, RETRO_RIGHT.coolantBar + 14, "C", { size: 11, fill: CYBER.mid, spacing: 0 }),
+      cyText("h", 1000, RETRO_RIGHT.coolantBar + 14, "H", { size: 11, fill: CYBER.mid, spacing: 0, anchor: "end" }),
+      unit("coolantUnit", 966, RETRO_RIGHT.coolant + 29, "°C"),
+      label("battery", 778, RETRO_RIGHT.battery - 7, "BATTERY"),
+      unit("voltUnit", 968, RETRO_RIGHT.battery + 29, "V"),
+      label("eco", RETRO_ECO.x, RETRO_ECO.label, "ECO DRIVE"),
+      cyText("ecoRpm", 1000, RETRO_ECO.lamp - 3, `≤${ECO_RPM} r/min`, { size: 11, anchor: "end", spacing: 0.6 }),
+    );
+  }
+  (zt ? [] : ["NOW", "+3H", "+6H"]).forEach((when, i) => texts.push(cyText(`w${i}`, 46 + i * 78, 274, when, { anchor: "middle", spacing: 1.4 })));
+  (zt ? [] : ["CALIF.", "RUSSIA", "CHINA"]).forEach((name, i) =>
     texts.push(cyText(`c${i}`, 22, 390 + i * 30, name, { size: 12, fill: CYBER.mid, spacing: 1.8 })),
   );
-  for (let k = 0; k <= 8; k += 1) {
+  for (let k = 0; !zt && k <= 8; k += 1) {
     texts.push(
       cyText(`n${k}`, r2(GAUGE_L + k * 4 * TACHO_PITCH - (k === 8 ? 3 : 0) + 4), 124, String(k), {
         size: 11,
@@ -1594,7 +1618,7 @@ const CyberFace = memo(function CyberFace() {
         return (
           <g key={i}>
             <path d={cyberFrame(w, CYBER_TABS[i].w, i === 0)} fill={CYBER.panel} stroke={CYBER.on} strokeWidth="2" />
-            {cyText(`tab${i}`, w.x + 16, w.y + 11, CYBER_TABS[i].text)}
+            {cyText(`tab${i}`, w.x + 16, w.y + 11, zt && i === 1 ? "Z TERMINAL" : zt && i === 2 ? "DRIVE" : CYBER_TABS[i].text)}
             <polygon points={cyberLedge(right - CY_CUT - 74, right - CY_CUT - 8, w.y + CY_TAB_H)} fill={CYBER.on} />
             <polygon points={`${w.x},${w.y + 150} ${w.x + 5},${w.y + 155} ${w.x + 5},${w.y + 215} ${w.x},${w.y + 220}`} fill={CYBER.on} />
             {i === 0 ? (
@@ -1607,15 +1631,29 @@ const CyberFace = memo(function CyberFace() {
         );
       })}
       {divider("d1", 22, 248, 184)}
-      {divider("d2", 22, 248, 346)}
+      {zt ? null : divider("d2", 22, 248, 346)}
       {divider("d3", 22, 248, 470)}
-      {divider("d4", 778, 1002, RETRO_RIGHT.coolantBar - 26)}
-      {divider("d5", 778, 1002, RETRO_RIGHT.battery - 24)}
-      {divider("d6", 778, 1002, RETRO_RIGHT.battery + 40)}
-      {divider("d7", GAUGE_L, GAUGE_R, GAUGE_ROW_TOP)}
-      <line x1={GAUGE_SPLIT} y1={GAUGE_ROW_TOP + 10} x2={GAUGE_SPLIT} y2={GAUGE_ROW_Y + SPEED_DIGIT_H} stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
-      {/* 地図の窓の縁(地図そのものは CrtMap)。 */}
-      <path d={cyberCut(RETRO_CRT.x - 4, RETRO_CRT.y - 4, RETRO_CRT.w + 8, RETRO_CRT.h + 8, 16)} fill="#000" stroke={CYBER.on} strokeWidth="2" />
+      {zt ? (
+        <>
+          {divider("z1", 778, 1002, ZT.line)}
+          {divider("z2", 778, 1002, ZT.coolant - 17)}
+          {divider("z3", 778, 1002, ZT.battery - 20)}
+          {divider("z4", 778, 1002, ZT.avg - 20)}
+          <line x1={ZT.split} y1={ZT.top - 8} x2={ZT.split} y2={ZT.speed + 2} stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
+          {/* Z ターミナルの窓の縁(中身は ZtermPanel)。 */}
+          <path d={cyberCut(ZT_BOX.x - 4, ZT_BOX.y - 4, ZT_BOX.w + 8, ZT_BOX.h + 8, 16)} fill="#000" stroke={CYBER.on} strokeWidth="2" />
+        </>
+      ) : (
+        <>
+          {divider("d4", 778, 1002, RETRO_RIGHT.coolantBar - 26)}
+          {divider("d5", 778, 1002, RETRO_RIGHT.battery - 24)}
+          {divider("d6", 778, 1002, RETRO_RIGHT.battery + 40)}
+          {divider("d7", GAUGE_L, GAUGE_R, GAUGE_ROW_TOP)}
+          <line x1={GAUGE_SPLIT} y1={GAUGE_ROW_TOP + 10} x2={GAUGE_SPLIT} y2={GAUGE_ROW_Y + SPEED_DIGIT_H} stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
+          {/* 地図の窓の縁(地図そのものは CrtMap)。 */}
+          <path d={cyberCut(RETRO_CRT.x - 4, RETRO_CRT.y - 4, RETRO_CRT.w + 8, RETRO_CRT.h + 8, 16)} fill="#000" stroke={CYBER.on} strokeWidth="2" />
+        </>
+      )}
       {/* 曜日の札(今日と出勤日は動く絵の方で点ける)。 */}
       {WEEK_ORDER.map((dayIndex, i) => (
         <g key={dayIndex}>
@@ -1626,11 +1664,15 @@ const CyberFace = memo(function CyberFace() {
         </g>
       ))}
       {/* 日の出・日の入りの三角。 */}
-      <polygon points="150,216 156,206 162,216" fill={CYBER.on} />
-      <polygon points="150,228 156,238 162,228" fill={CYBER.mid} />
+      {zt ? null : (
+        <>
+          <polygon points="150,216 156,206 162,216" fill={CYBER.on} />
+          <polygon points="150,228 156,238 162,228" fill={CYBER.mid} />
+        </>
+      )}
       {texts}
       {/* 回転計の棒(消えている方)。赤の所(6500回転より上)は斜線。 */}
-      {Array.from({ length: TACHO_BARS }, (_, i) => {
+      {Array.from({ length: zt ? 0 : TACHO_BARS }, (_, i) => {
         const bar = tachoBar(i);
         return bar.rpm > RPM_RED ? (
           <polygon key={i} points={cyberTachoPoints(bar)} fill="url(#cy-hatch)" stroke={CYBER.on} strokeOpacity=".5" />
@@ -1642,15 +1684,15 @@ const CyberFace = memo(function CyberFace() {
       {Array.from({ length: BAR_SEGMENTS }, (_, i) => (
         <g key={i}>
           {i < 3 ? (
-            <polygon points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill="url(#cy-hatch)" stroke={CYBER.on} strokeOpacity=".4" />
+            <polygon points={cyberSegPoints(i, zt ? ZT.fuelBar : RETRO_RIGHT.fuelBar)} fill="url(#cy-hatch)" stroke={CYBER.on} strokeOpacity=".4" />
           ) : (
-            <polygon points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill={CYBER.on} opacity={CYBER_OFF} />
+            <polygon points={cyberSegPoints(i, zt ? ZT.fuelBar : RETRO_RIGHT.fuelBar)} fill={CYBER.on} opacity={CYBER_OFF} />
           )}
-          <polygon points={cyberSegPoints(i, RETRO_RIGHT.coolantBar)} fill={CYBER.on} opacity={CYBER_OFF} />
+          <polygon points={cyberSegPoints(i, zt ? ZT.coolantBar : RETRO_RIGHT.coolantBar)} fill={CYBER.on} opacity={CYBER_OFF} />
         </g>
       ))}
-      {cyberEcoLamp(false)}
-      {Array.from({ length: ECO_SEGMENTS }, (_, i) => (
+      {zt ? null : cyberEcoLamp(false)}
+      {Array.from({ length: zt ? 0 : ECO_SEGMENTS }, (_, i) => (
         <polygon key={i} points={cyberEcoPoints(i)} fill={CYBER.on} opacity={CYBER_OFF} />
       ))}
       {/* 右下の箱(Google マップの小さな画面を置く所): 左上に「GOOGLE MAPS」の札。中に LIST・START。 */}
@@ -1680,13 +1722,15 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
     : [];
   const temperature = data.weather ? String(Math.round(data.weather.temperature)) : "--";
   const eco = ecoLevel(rpm, data.speed);
+  const [linked] = useState(ztermLinked);
+  const feed = useZtermRelay(linked);
   const num = (key: string, x: number, y: number, text: string, size: number, anchor: "start" | "end" = "start", fill?: string) =>
     cyText(key, x, y, text, { size, anchor, num: true, fill });
-  // Z ターミナルとつながっている車載機では、まん中の列を Z ターミナルにして、速さと回転を右の列の上に集める。
-  const ztBase = useZTerminalBase();
   return (
     <Board className="ms-cyber">
-      <CyberFace />
+      <CyberFace zt={linked} />
+      {/* 受信機の鍵を持っている車載機では、真ん中は地図ではなく Z ターミナル(話した人と言葉。声もここから)。 */}
+      {linked ? <ZtermPanel box={ZT_BOX} feed={feed} /> : (
       <CrtMap
         data={data}
         mapRef={mapRef}
@@ -1705,6 +1749,7 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
           </svg>
         }
       />
+      )}
       <svg className="ms-layer" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} aria-hidden="true">
         {num("clock", 22, 84, data.clock, 54)}
         {num("date", 22, 140, `${pad2(data.month)}-${pad2(data.day)}`, 22)}
@@ -1724,48 +1769,41 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
             </g>
           );
         })}
-        {num("temp", 116, 246, temperature, 34, "end")}
-        {num("sunrise", 168, 216, data.sunrise ?? "--:--", 11)}
-        {num("sunset", 168, 238, data.sunset ?? "--:--", 11, "start", CYBER.mid)}
-        {weatherSlots.map((slot, i) => {
-          const kind = weatherKind(slot.code);
-          return (
-            <g key={i}>
-              <CyberDotIcon name={dotIconName(kind, slot.isDay)} x={26 + i * 78 - 2} y={281} size={3.8} />
-              {cyText(`word${i}`, 46 + i * 78, 334, WEATHER_WORD[kind], { size: 9.5, anchor: "middle", spacing: 1.2 })}
-            </g>
-          );
-        })}
-        {data.world.map((city, i) => num(`world${i}`, 248, 391 + i * 30, city.time, 17, "end"))}
-        {num("todayKm", 212, 532, Math.min(9999.9, data.todayKm).toFixed(1), 30, "end")}
-        {ztBase ? (
-          <g>
-            <rect x={ZT_RIGHT.x} y={ZT_RIGHT.y} width={ZT_RIGHT.w} height={ZT_RIGHT.h} fill="var(--cy-black)" />
-            {cyText("ztSpeedL", 778, 30, "SPEED", { spacing: 1.8 })}
-            {num("ztRpm", 962, 30, rpm === null ? "----" : String(Math.round(rpm)), 13, "end")}
-            {cyText("ztRpmU", 966, 30, "r/min", { size: 9.5, spacing: 0.4 })}
-            {num("ztSpeed", 946, 84, data.speed === null ? "---" : String(Math.round(data.speed)), 54, "end")}
-            {cyText("ztSpeedU", 952, 84, "km/h", { size: 13, spacing: 0.5 })}
-            {Array.from({ length: ZT_BAR }, (_, i) => {
-              const lit = rpm !== null && (i + 1) * (RPM_MAX / ZT_BAR) <= rpm;
-              const red = (i + 1) * (RPM_MAX / ZT_BAR) > RPM_RED;
-              return <polygon key={`r${i}`} points={ztSegPoints(i, 96, 12)} fill={red ? CYBER.hi : CYBER.on} fillOpacity={lit ? 1 : CYBER_OFF} />;
+        {linked ? null : (
+          <>
+            {num("temp", 116, 246, temperature, 34, "end")}
+            {num("sunrise", 168, 216, data.sunrise ?? "--:--", 11)}
+            {num("sunset", 168, 238, data.sunset ?? "--:--", 11, "start", CYBER.mid)}
+            {weatherSlots.map((slot, i) => {
+              const kind = weatherKind(slot.code);
+              return (
+                <g key={i}>
+                  <CyberDotIcon name={dotIconName(kind, slot.isDay)} x={26 + i * 78 - 2} y={281} size={3.8} />
+                  {cyText(`word${i}`, 46 + i * 78, 334, WEATHER_WORD[kind], { size: 9.5, anchor: "middle", spacing: 1.2 })}
+                </g>
+              );
             })}
-            <line x1="778" y1="120" x2="1000" y2="120" stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
-            {cyText("ztFuelL", 778, 140, "FUEL", { spacing: 1.8 })}
-            {num("ztRange", 962, 143, String(Math.round(data.rangeKm)), 20, "end")}
-            {cyText("ztRangeU", 968, 143, "km", { size: 13, spacing: 0.5 })}
-            {Array.from({ length: ZT_BAR }, (_, i) => (
-              <polygon key={`f${i}`} points={ztSegPoints(i, 151, 10)} fill={CYBER.on} fillOpacity={i < Math.round(clamp01(data.fuelPercent / 100) * ZT_BAR) ? 1 : CYBER_OFF} />
+            {data.world.map((city, i) => num(`world${i}`, 248, 391 + i * 30, city.time, 17, "end"))}
+          </>
+        )}
+        {num("todayKm", 212, 532, Math.min(9999.9, data.todayKm).toFixed(1), 30, "end")}
+        {linked ? (
+          <>
+            {num("speed", ZT.split - 8, ZT.speed, data.speed === null ? "---" : String(Math.round(data.speed)), 38, "end")}
+            {num("rpm", 1002, ZT.speed - 2, rpm === null ? "----" : String(Math.round(rpm)), 19, "end", rpm !== null && rpm > RPM_RED ? CYBER.hi : undefined)}
+            {Array.from({ length: Math.round(clamp01(data.fuelPercent / 100) * BAR_SEGMENTS) }, (_, i) => (
+              <polygon key={i} points={cyberSegPoints(i, ZT.fuelBar)} fill={CYBER.on} />
             ))}
-            <line x1="778" y1="172" x2="1000" y2="172" stroke={CYBER.on} strokeOpacity=".45" strokeWidth="1.5" />
-            {cyText("ztCoolL", 778, 198, "COOLANT", { spacing: 1.8 })}
-            {num("ztCool", 962, 202, data.coolant === null ? "--" : String(Math.round(data.coolant)), 22, "end")}
-            {cyText("ztCoolU", 968, 202, "°C", { size: 13, spacing: 0.5 })}
-            {cyText("ztBatL", 778, 232, "BATTERY", { spacing: 1.8 })}
-            {num("ztBat", 962, 236, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 22, "end")}
-            {cyText("ztBatU", 968, 236, "V", { size: 13, spacing: 0.5 })}
-          </g>
+            {num("range", 960, ZT.range + 32, String(Math.round(data.rangeKm)), 26, "end")}
+            {data.coolant === null
+              ? null
+              : Array.from({ length: Math.round(clamp01((data.coolant - 50) / 70) * BAR_SEGMENTS) }, (_, i) => (
+                  <polygon key={i} points={cyberSegPoints(i, ZT.coolantBar)} fill={CYBER.on} />
+                ))}
+            {num("coolant", 960, ZT.coolant + 3, data.coolant === null ? "--" : String(Math.round(data.coolant)), 17, "end")}
+            {num("volt", 960, ZT.battery + 4, data.voltage === null ? "--.-" : data.voltage.toFixed(1), 17, "end")}
+            {num("avgFuel", 960, ZT.avg + 4, data.avgFuel === null ? "--.-" : data.avgFuel.toFixed(1), 17, "end")}
+          </>
         ) : (
           <>
             {num("rpm", GAUGE_R, CY_RPM_Y, rpm === null ? "----" : String(Math.round(rpm)), 13, "end")}
@@ -1793,14 +1831,13 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
         )}
         {onStart ? <g className="ms-cyber-start-lit">{cyberKeyWord(RETRO_START, "START", data.destOnce ? "" : "ナビ開始", "go")}</g> : null}
         {onStart && data.destOnce && data.destLabel ? <CyberOnceStart label={data.destLabel} /> : null}
-        {eco >= 0.5 ? cyberEcoLamp(true) : null}
-        {Array.from({ length: Math.round(eco * ECO_SEGMENTS) }, (_, i) => (
+        {!linked && eco >= 0.5 ? cyberEcoLamp(true) : null}
+        {Array.from({ length: linked ? 0 : Math.round(eco * ECO_SEGMENTS) }, (_, i) => (
           <polygon key={i} points={cyberEcoPoints(i)} fill={CYBER.on} />
         ))}
       </svg>
-      <ClusterHits data={data} onFuel={onFuel} onDest={onDest} onStart={onStart} />
-      {ztBase ? <ZTerminalPanel base={ztBase} box={ZT_CENTER} view="card" /> : null}
-      {ztBase ? <ZTerminalPanel base={ztBase} box={ZT_LEFT} view="list" /> : null}
+      {linked ? <ZtermMemberList box={ZT_MEMBERS} feed={feed} /> : null}
+      <ClusterHits data={data} onFuel={onFuel} onDest={onDest} onStart={onStart} zt={linked} />
     </Board>
   );
 }

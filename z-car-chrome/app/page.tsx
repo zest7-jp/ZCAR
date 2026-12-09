@@ -1,5 +1,6 @@
 "use client";
 
+import { takeZtermSecretFromHash } from "./zterm-relay";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useObd2, type ObdConnectionStatus } from "./hooks/use-obd2";
 import { useParkingReport } from "./hooks/use-parking-report";
@@ -1363,6 +1364,11 @@ export default function Home() {
     }, AUTO_START_MS);
     return () => window.clearTimeout(timer);
   }, [hasStarted]);
+
+  // 受信機の鍵(#zr=...)は、テーマに関係なく、開いたらすぐ受け取る。
+  useEffect(() => {
+    takeZtermSecretFromHash();
+  }, []);
 
   // 「戻る」でメーターに帰れるよう、最初の履歴に印を付けておく。
   useEffect(() => {
