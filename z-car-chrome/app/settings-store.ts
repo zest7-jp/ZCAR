@@ -1138,7 +1138,7 @@ export type MeterStyleInfo = {
 export const METER_STYLES: MeterStyleInfo[] = [
   { id: "future", name: "FUTURE", caption: "近未来(色と形を選べる)", captionEn: "NEON COCKPIT", shortJa: "近未来", shortEn: "FUTURE" },
   { id: "retro", name: "DIGITAL 80s", caption: "80年代のデジタル", captionEn: "RETRO DIGITAL DASH", shortJa: "80年代", shortEn: "80s" },
-  { id: "cyber", name: "CYBER", caption: "1色のサイバーパンク", captionEn: "NEON CYBER HUD", shortJa: "サイバー", shortEn: "CYBER" },
+  { id: "cyber", name: "Z TERMINAL", caption: "Z ターミナルとつながる", captionEn: "Z TERMINAL LINK", shortJa: "Z", shortEn: "TERMINAL" },
 ];
 
 /** テーマの説明を引く。知らない名前なら近未来。 */
