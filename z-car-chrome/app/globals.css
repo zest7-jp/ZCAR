@@ -11320,6 +11320,10 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
   overflow: hidden;
   pointer-events: none;
 }
+/* わくの左半分＝もう一度、右半分＝次へ。見えない押し場所(見た目は変えない)。 */
+.ms-zterm-tap { position: absolute; top: 0; bottom: 0; width: 50%; margin: 0; padding: 0; border: 0; background: none; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.ms-zterm-tap[data-side="l"] { left: 0; }
+.ms-zterm-tap[data-side="r"] { right: 0; }
 .ms-zterm-panel header {
   flex: none;
   display: flex;
@@ -11370,3 +11374,17 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 .ms-zterm-members li span { flex: 1; display: flex; gap: 4px; }
 .ms-zterm-members li i { flex: 1; height: 10px; background: var(--cy-on, #3dffa0); opacity: .13; }
 .ms-zterm-members li i[data-lit] { opacity: 1; }
+/* 人ごとの色(家の PC 版 Z ターミナルと同じ)。札・棒・言葉の頭に使う。 */
+.ms-zterm-panel li[data-who="B"], .ms-zterm-members li[data-who="B"], .ms-zterm-speaker[data-who="B"] { --who: #f0c24a; }
+.ms-zterm-panel li[data-who="Y"], .ms-zterm-members li[data-who="Y"], .ms-zterm-speaker[data-who="Y"] { --who: #8a7bff; }
+.ms-zterm-panel li[data-who="隼"], .ms-zterm-members li[data-who="隼"], .ms-zterm-speaker[data-who="隼"] { --who: #22c7e8; }
+.ms-zterm-panel li[data-who="D"], .ms-zterm-members li[data-who="D"], .ms-zterm-speaker[data-who="D"] { --who: #e08a5c; }
+.ms-zterm-panel li[data-who="W"], .ms-zterm-members li[data-who="W"], .ms-zterm-speaker[data-who="W"] { --who: #c9d1e0; }
+.ms-zterm-panel li[data-who="Z"], .ms-zterm-members li[data-who="Z"], .ms-zterm-speaker[data-who="Z"] { --who: #7fc46a; }
+.ms-zterm-panel li[data-who="X"], .ms-zterm-members li[data-who="X"], .ms-zterm-speaker[data-who="X"] { --who: #4b82ff; }
+.ms-zterm-panel li span { color: var(--zt-text, var(--cy-on, #3dffa0)); }
+.ms-zterm-panel li b { border-color: var(--who, var(--cy-on, #3dffa0)); color: var(--who, var(--cy-on, #3dffa0)); }
+.ms-zterm-panel li[data-now] b { background: var(--who, var(--cy-on, #3dffa0)); color: var(--cy-ink, #020a06); }
+.ms-zterm-speaker[data-on] { background: var(--who, var(--cy-on, #3dffa0)); border-color: var(--who, var(--cy-on, #3dffa0)); }
+.ms-zterm-members li b, .ms-zterm-members li[data-on] b { border-color: var(--who, var(--cy-on, #3dffa0)); color: var(--who, var(--cy-on, #3dffa0)); }
+.ms-zterm-members li i { background: var(--who, var(--cy-on, #3dffa0)); }

@@ -1,11 +1,11 @@
 "use client";
 
-import { pickUpZtermSecret, takeZtermCodeFromHash, takeZtermSecretFromHash } from "./zterm-relay";
+import { pickUpZtermSecret, takeZtermCodeFromHash, takeZtermSecretFromHash, useZtermLinked } from "./zterm-relay";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useObd2, type ObdConnectionStatus } from "./hooks/use-obd2";
 import { useParkingReport } from "./hooks/use-parking-report";
 import { estimateFuel, sortFuelEntries } from "./fuel-estimate";
-import { cyberStyle, retroStyle } from "./theme-colors";
+import { cyberFullStyle, cyberStyle, retroStyle } from "./theme-colors";
 import {
   addRecentTrip,
   RECENT_TRIPS_KEY,
@@ -482,6 +482,8 @@ const BUILD_STAMP = (() => {
 
 export default function Home() {
   const [settings, setSettings] = useState<Settings>(defaults);
+  // Z ターミナルの受信機を出している車載機は、サイバーをフルカラーにする。
+  const ztLinked = useZtermLinked();
   // 目的地の一覧。車の LIST とスマホで同じ並び(スマホで並び替えた順)。
   const allNavChoices = listNavChoices(settings);
   // DEST の「選ぶ」に出す候補(住所があるものだけ)。
@@ -2409,7 +2411,9 @@ export default function Home() {
         // サイバーの色と80年代のアクセント(水色)は、メーターの色選びに合わせる(CSS の変数で渡す)。
         style={
           activeStyle.id === "cyber"
-            ? cyberStyle(activeTheme.id)
+            ? ztLinked
+              ? cyberFullStyle()
+              : cyberStyle(activeTheme.id)
             : activeStyle.id === "retro"
               ? retroStyle(activeTheme.id)
               : undefined
