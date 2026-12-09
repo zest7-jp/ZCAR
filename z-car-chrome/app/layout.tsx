@@ -33,7 +33,7 @@ if(!/iPhone|iPod/.test(ua)&&longEdge>=${PHONE_LONG_EDGE_MAX})return;
 location.replace(b+"/settings/")
 }catch(e){}})();`;
 
-const ICON_VERSION = 3;
+const ICON_VERSION = 4;
 
 export const metadata: Metadata = {
   title: "Z CAR",
