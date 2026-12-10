@@ -10,7 +10,7 @@
  *      {"key":"同期の合言葉","issue":true}  ->  {"ok":true,"token":"…"}
  *    作り直すと、前の鍵は使えなくなります。ショートカット用の鍵(share.php)とは別の鍵です。
  * 2. 足す(B さんが呼ぶ。POST・JSON):
- *      bdest.php?k=鍵   本文 {"text":"Google マップのリンク"}
+ *      bdest.php?k=鍵   本文 {"text":"Google マップのリンク"}  ("star":false を付けると一覧に足すだけ)
  *      ->  {"ok":true,"label":"…"} か {"ok":false,"error":"…"}
  *
  * この鍵でできるのは、目的地を 1 つ足して ★ にすることだけです
@@ -155,9 +155,12 @@ if ($id === '') {
     $places[] = ['id' => $id, 'label' => $entry['label'], 'destination' => $entry['destination']];
 }
 $settings['places'] = $places;
-$settings['startTarget'] = $id;
-// 今回だけの行き先があると START がそちらへ行くので、B さんの行き先を先にする。
-$settings['trip'] = null;
+// 「star」が false の時は一覧に足すだけ(Z ターミナルの YES)。そのほかは ★ にする(GO・前からの使い方)。
+if (($body['star'] ?? true) !== false) {
+    $settings['startTarget'] = $id;
+    // 今回だけの行き先があると START がそちらへ行くので、B さんの行き先を先にする。
+    $settings['trip'] = null;
+}
 
 $now = (int) round(microtime(true) * 1000);
 $payload = json_encode(['updatedAt' => $now, 'settings' => $settings], JSON_UNESCAPED_UNICODE);
@@ -169,4 +172,4 @@ if ($payload === false || !writeAtomic($settingsFile, $payload)) {
     fail(500, 'could not save');
 }
 
-answer(200, ['ok' => true, 'label' => $entry['label']]);
+answer(200, ['ok' => true, 'label' => $entry['label'], 'destination' => $entry['destination']]);
