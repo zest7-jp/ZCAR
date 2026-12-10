@@ -168,6 +168,36 @@ export const issueShareToken = async (key: string): Promise<string | null> => {
   }
 };
 
+export const BDEST_ENDPOINT = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/bdest.php`;
+
+/**
+ * B さん(家の PC のナビ係)専用の受け口の鍵を作る(目的地を 1 つ足して ★ にすることしかできない)。
+ * 作り直すと、前の鍵は使えなくなる。作れなければ null。
+ */
+export const issueBdestToken = async (key: string): Promise<string | null> => {
+  try {
+    const response = await fetch(BDEST_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, issue: true }),
+      cache: "no-store",
+    });
+    const result = (await response.json()) as { ok?: boolean; token?: unknown };
+    return result.ok === true && typeof result.token === "string" && /^[0-9a-f]{32}$/.test(result.token)
+      ? result.token
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+/** B さんの PC に置く送り先(鍵入り)。画面には出さず、コピーだけする。 */
+export const bdestUrlFor = (token: string) =>
+  `${window.location.origin}${BDEST_ENDPOINT}?k=${token}`;
+
+/** B さんが足した目的地か(id の頭が「b」)。一覧に「B」の札を出すのに使う。 */
+export const addedByB = (id: string) => /^b[0-9a-z]+$/.test(id);
+
 /** ショートカットに貼る送り先(鍵入り)。画面には出さず、コピーだけする。 */
 export const shareUrlFor = (token: string) =>
   `${window.location.origin}${SHARE_ENDPOINT}?k=${token}`;

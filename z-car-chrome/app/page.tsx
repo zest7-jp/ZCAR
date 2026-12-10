@@ -80,7 +80,7 @@ import {
   type ShiftFeed,
 } from "./shifts";
 import { WorkdayMarks } from "./workday-marks";
-import { readCoords } from "./place-import";
+import { addedByB, readCoords } from "./place-import";
 import { distanceMeters } from "./parking";
 import {
   combineOrbisSpots,
@@ -3243,7 +3243,11 @@ export default function Home() {
                       }}
                     >
                       <StarMark filled={starred} />
-                      <b>{choice.label}</b>
+                      <b>
+                        {choice.label}
+                        {/* B さんが足した目的地の札(俊介さん 2026-12-10) */}
+                        {addedByB(choice.key) ? <span className="zr-btag">B</span> : null}
+                      </b>
                       <small>{placeAddress(choice.label, choice.destination)}</small>
                     </button>
                   );
