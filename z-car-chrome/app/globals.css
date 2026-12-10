@@ -11420,3 +11420,19 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 }
 .zr-addbox-btns button.is-once { background: var(--zr-accent); color: #0b1210; }
 .zr-addbox-btns button:disabled { opacity: .5; }
+
+/* B さん(ナビ係)が足した目的地の札。Z ターミナルの札と同じ角を切った形(俊介さん 2026-12-10)。 */
+.zr-btag {
+  display: inline-block;
+  flex: none;
+  margin-left: 6px;
+  padding: 2px 6px 2px 7px;
+  background: #ff8a3d;
+  color: #0b1210;
+  font: 900 11px/1.1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .08em;
+  vertical-align: 2px;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+}
+.zr-bkey { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.zr-bkey .zr-primary { margin: 0; }

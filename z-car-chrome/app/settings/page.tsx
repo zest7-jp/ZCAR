@@ -52,6 +52,9 @@ import {
   issueShareToken,
   readCopiedPlace,
   shareUrlFor,
+  issueBdestToken,
+  bdestUrlFor,
+  addedByB,
   type PlaceDraft,
   type PlaceImportError,
 } from "../place-import";
@@ -230,6 +233,9 @@ export default function PhoneSettingsPage() {
   // 「Google マップから直接送る」(ショートカットの作り方)を開いているところ。
   const [shortcutOpen, setShortcutOpen] = useState(false);
   const [shortcutFailed, setShortcutFailed] = useState(false);
+  // B さん(家の PC のナビ係)専用の受け口の鍵。作ったその場でコピーするだけで、保存しない。
+  const [bToken, setBToken] = useState<string | null>(null);
+  const [bBusy, setBBusy] = useState(false);
   // 「CarPlay のとき」(停めた場所を iPhone のショートカットで送る作り方)を開いているところ。
   const [carplayOpen, setCarplayOpen] = useState(false);
   const [carplayFailed, setCarplayFailed] = useState(false);
@@ -631,6 +637,23 @@ export default function PhoneSettingsPage() {
     navigator.clipboard
       .writeText(shareUrlFor(shareToken))
       .then(() => setToast("送り先をコピーしました。ショートカットに貼り付けてください"))
+      .catch(() => setToast("コピーできませんでした。もう一度押してください"));
+  };
+
+  /** B さんの鍵を作る(作り直すと前の鍵は使えなくなる)。iPhone は押した瞬間にしかコピーできないので、コピーは次のボタンで。 */
+  const makeBToken = async () => {
+    if (!shareKey || bBusy) return;
+    setBBusy(true);
+    const token = await issueBdestToken(shareKey);
+    setBBusy(false);
+    setBToken(token);
+    setToast(token ? "B さんの鍵を作りました。「B さんの送り先をコピー」を押してください" : "作れませんでした。もう一度押してください");
+  };
+  const copyBUrl = () => {
+    if (!bToken) return;
+    navigator.clipboard
+      .writeText(bdestUrlFor(bToken))
+      .then(() => setToast("B さんの送り先をコピーしました。PC に置いてください"))
       .catch(() => setToast("コピーできませんでした。もう一度押してください"));
   };
 
@@ -1361,6 +1384,7 @@ export default function PhoneSettingsPage() {
                     >
                       <span className="zr-place-name">
                         <b>{choice.label}</b>
+                        {addedByB(choice.key) ? <span className="zr-btag" title="B さんが足した目的地">B</span> : null}
                         {starred ? <em>START</em> : null}
                       </span>
                       <span className="zr-place-addr">{placeAddress(choice.label, choice.destination) || "未登録"}</span>
@@ -1840,6 +1864,22 @@ export default function PhoneSettingsPage() {
                   </p>
                   <p className="zr-note">
                     送り先には専用の鍵が入っています。他の人には教えないでください(この鍵でできるのは、今回だけの行き先を送ることだけです)。
+                  </p>
+                  {/* B さん(家の PC のナビ係)専用の受け口(俊介さん 2026-12-10)。 */}
+                  <p className="zr-note zr-share-lead">
+                    <b>B さん(ナビ係)の送り先</b> 家の PC の B さんが目的地を足すための、専用の送り先です。
+                    B さんが足した目的地には「B」の札が付き、★ になります。
+                  </p>
+                  <div className="zr-bkey">
+                    <button type="button" className="zr-primary" disabled={bBusy} onClick={() => void makeBToken()}>
+                      {bBusy ? "作っています…" : bToken ? "B さんの鍵を作り直す" : "B さんの鍵を作る"}
+                    </button>
+                    <button type="button" className="zr-primary" disabled={!bToken} onClick={copyBUrl}>
+                      B さんの送り先をコピー
+                    </button>
+                  </div>
+                  <p className="zr-note">
+                    作り直すと、前の鍵は使えなくなります。この鍵でできるのは、目的地を 1 つ足すことだけです。
                   </p>
                 </>
               ) : (
