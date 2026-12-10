@@ -1369,10 +1369,7 @@ export function CarLocationPanel({
           {status === "lost"
             ? "車から場所が届いていません(CarPlay の画面にした・電波が届かないなど)。車の Z CAR の画面に戻るか、CarPlay が切れて iPhone から停めた場所が届くと、元の表示に戻ります。"
             : null}
-          {/* 車載機を CarPlay にしている間は場所が届かないので、iPhone から停めた場所を送る作り方。 */}
-          <button type="button" className="zr-inline-link" onClick={onOpenCarPlay}>
-            CarPlay のとき ›
-          </button>
+          {/* 「CarPlay のとき ›」のリンクはやめた(俊介さん 2026-12-10「これいらない」)。 */}
         </p>
       ) : null}
       {vehicleOpen ? (
