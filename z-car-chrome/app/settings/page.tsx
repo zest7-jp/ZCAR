@@ -34,6 +34,7 @@ import {
   saveNavChoice,
   tripAddress,
   tripChoice,
+  createTrip,
   tripRegistered,
   writeSettings,
   type FuelEntry,
@@ -223,6 +224,8 @@ export default function PhoneSettingsPage() {
   const [themesOpen, setThemesOpen] = useState(false);
   // Google マップのコピーを読み取っているところ。
   const [pasting, setPasting] = useState(false);
+  // 目的地の入力欄(店の名前・住所・Google マップのリンク)。
+  const [addText, setAddText] = useState("");
   // 貼り付けて足した(★を移した)場所。少しのあいだ一覧で枠を光らせる。
   const [freshKey, setFreshKey] = useState<string | null>(null);
   // 「Google マップから直接送る」(ショートカットの作り方)を開いているところ。
@@ -557,42 +560,46 @@ export default function PhoneSettingsPage() {
   };
 
   /**
-   * Google マップで「共有」→「コピー」した場所を読み取り、そのまま目的地に足して ★(車の START の行き先)にする。
-   * 名前は店名のまま(打たなくてよい)。同じ場所がもうあれば足さずに ★ を移す。
+   * 入力欄に入れた場所(店の名前・住所・Google マップのリンク)を、一覧に登録して ★ にするか、
+   * 今回だけの行き先にする(俊介さん 2026-12-10「使い方シンプルに」→ 見本 C)。
+   * 名前は読めた店名のまま。あとで行の › から直せる。
    */
-  const pastePlace = async () => {
+  const addFromText = async (mode: "list" | "once") => {
     if (pasting) return;
-    let copied = "";
-    try {
-      copied = await navigator.clipboard.readText();
-    } catch {
-      setToast(PASTE_NOTES.clipboard);
+    const text = addText.trim();
+    if (!text) {
+      setToast("店の名前・住所・Google マップのリンクを入れてください");
       return;
     }
     setPasting(true);
-    const result = await readCopiedPlace(linked ? draft.syncKey.trim() : "", copied);
+    const result = await readCopiedPlace(linked ? draft.syncKey.trim() : "", text);
     setPasting(false);
     if (!result.ok) {
       setToast(PASTE_NOTES[result.error]);
-      // 読めなかったときも、手で入れられるように新しい目的地の欄を開く。
-      if (result.error === "unreadable") {
-        setEditKey(NEW_PLACE_KEY);
-        setEditDraft({ label: "", destination: "" });
-      }
       return;
     }
-    // 同じ行き先がもうあれば足さずに、そこへ ★ を移す。
+    setAddText("");
+    setEditKey(null);
+    setMenuKey(null);
+    if (mode === "once") {
+      const trip = createTrip(result.draft);
+      if (!trip) {
+        setToast(PASTE_NOTES.unreadable);
+        return;
+      }
+      setDraft((current) => ({ ...current, trip }));
+      setToast(`今回だけ「${tripChoice(trip).label}」へ案内します${sendNote}`);
+      return;
+    }
     const same = draft.places.find((place) => place.destination === result.draft.destination);
     if (!same && draft.places.length >= MAX_PLACES) {
       setToast(`目的地は${MAX_PLACES}件までです。要らない場所を消してください`);
       return;
     }
     const id = same ? same.id : createPlaceId();
-    setDraft((current) => addStarredPlace(current, result.draft, id));
-    setEditKey(null);
-    setMenuKey(null);
+    setDraft((current) => addStarredPlace({ ...current, trip: null }, result.draft, id));
     setFreshKey(id);
-    setToast(same ? `START → ${placeLabel(same)}${sendNote}` : `追加して ★ にしました${sendNote}`);
+    setToast(same ? `START → ${placeLabel(same)}${sendNote}` : `登録して ★ にしました${sendNote}`);
   };
 
   /** 今回だけの行き先を消す(START は★の場所に戻る)。 */
@@ -1409,30 +1416,33 @@ export default function PhoneSettingsPage() {
             ) : null}
           </ul>
           {!sorting && editKey !== NEW_PLACE_KEY ? (
-            <div className="zr-add-row">
-              {draft.places.length < MAX_PLACES ? (
-                <button type="button" className="zr-add" onClick={() => openEditor(null)}>
-                  <i aria-hidden="true" />
-                  <b>ADD PLACE</b>
-                  <small>目的地を追加</small>
+            /* 目的地を足す入口は1つ(俊介さん 2026-12-10「使い方シンプルに」→ 見本 C)。
+               入力欄に入れて「一覧に登録」か「今回だけ案内」。 */
+            <form
+              className="zr-addbox"
+              aria-busy={pasting}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void addFromText("list");
+              }}
+            >
+              <input
+                type="text"
+                value={addText}
+                enterKeyHint="done"
+                placeholder="店の名前・住所・リンク"
+                aria-label="行き先(店の名前・住所・Google マップのリンク)"
+                onChange={(event) => setAddText(event.target.value)}
+              />
+              <div className="zr-addbox-btns">
+                <button type="button" disabled={pasting} onClick={() => void addFromText("list")}>
+                  {pasting ? "読み取り中…" : "一覧に登録"}
                 </button>
-              ) : null}
-              {/* Google マップで「共有」→「コピー」した場所を貼り付けると、そのまま足して ★ にする
-                  (もうある場所なら ★ を移すだけなので、一覧がいっぱいでも押せる)。 */}
-              <button
-                type="button"
-                className="zr-add is-paste"
-                aria-busy={pasting}
-                onClick={() => void pastePlace()}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
-                  <circle cx="12" cy="10" r="2.4" />
-                </svg>
-                <b>FROM MAPS</b>
-                <small>{pasting ? "読み取り中…" : "コピーを貼り付け"}</small>
-              </button>
-            </div>
+                <button type="button" className="is-once" disabled={pasting} onClick={() => void addFromText("once")}>
+                  今回だけ案内
+                </button>
+              </div>
+            </form>
           ) : null}
           <p className="zr-note">
             <StarMark filled />
