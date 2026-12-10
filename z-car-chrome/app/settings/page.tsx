@@ -34,7 +34,6 @@ import {
   saveNavChoice,
   tripAddress,
   tripChoice,
-  createTrip,
   tripRegistered,
   writeSettings,
   type FuelEntry,
@@ -560,11 +559,10 @@ export default function PhoneSettingsPage() {
   };
 
   /**
-   * 入力欄に入れた場所(店の名前・住所・Google マップのリンク)を、一覧に登録して ★ にするか、
-   * 今回だけの行き先にする(俊介さん 2026-12-10「使い方シンプルに」→ 見本 C)。
+   * 入力欄に入れた場所(店の名前・住所・Google マップのリンク)を、一覧に登録して ★ にする(俊介さん 2026-12-10「使い方シンプルに」→ 見本 C)。
    * 名前は読めた店名のまま。あとで行の › から直せる。
    */
-  const addFromText = async (mode: "list" | "once") => {
+  const addFromText = async () => {
     if (pasting) return;
     const text = addText.trim();
     if (!text) {
@@ -581,16 +579,6 @@ export default function PhoneSettingsPage() {
     setAddText("");
     setEditKey(null);
     setMenuKey(null);
-    if (mode === "once") {
-      const trip = createTrip(result.draft);
-      if (!trip) {
-        setToast(PASTE_NOTES.unreadable);
-        return;
-      }
-      setDraft((current) => ({ ...current, trip }));
-      setToast(`今回だけ「${tripChoice(trip).label}」へ案内します${sendNote}`);
-      return;
-    }
     const same = draft.places.find((place) => place.destination === result.draft.destination);
     if (!same && draft.places.length >= MAX_PLACES) {
       setToast(`目的地は${MAX_PLACES}件までです。要らない場所を消してください`);
@@ -1423,7 +1411,7 @@ export default function PhoneSettingsPage() {
               aria-busy={pasting}
               onSubmit={(event) => {
                 event.preventDefault();
-                void addFromText("list");
+                void addFromText();
               }}
             >
               <input
@@ -1434,12 +1422,10 @@ export default function PhoneSettingsPage() {
                 aria-label="行き先(店の名前・住所・Google マップのリンク)"
                 onChange={(event) => setAddText(event.target.value)}
               />
+              {/* 「今回だけ案内」はやめた(俊介さん 2026-12-10「今回だけ案内消そう」)。 */}
               <div className="zr-addbox-btns">
-                <button type="button" disabled={pasting} onClick={() => void addFromText("list")}>
+                <button type="submit" className="is-once" disabled={pasting}>
                   {pasting ? "読み取り中…" : "一覧に登録"}
-                </button>
-                <button type="button" className="is-once" disabled={pasting} onClick={() => void addFromText("once")}>
-                  今回だけ案内
                 </button>
               </div>
             </form>

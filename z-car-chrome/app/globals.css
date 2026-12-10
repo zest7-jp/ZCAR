@@ -11405,7 +11405,7 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
   font-size: 16px;
 }
 .zr-addbox input::placeholder { color: var(--zr-muted); }
-.zr-addbox-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.zr-addbox-btns { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
 .zr-addbox-btns button {
   min-height: 44px;
   border: 2px solid var(--zr-accent);
