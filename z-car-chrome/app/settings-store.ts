@@ -512,6 +512,22 @@ export const addStarredPlace = (
 };
 
 /**
+ * 車載機の VOICE LOG で、B さんの候補を足す(俊介さん 2026-12-11)。
+ * star が true(SET)なら ★ にして START の行き先に、false(SEND)なら一覧に足すだけ。
+ * id は B さんの受け口(bdest.php)と同じく「b」で始める(一覧に B の札が出る)。同じ行き先が既にあれば足さない。
+ */
+export const addPlaceFromB = (settings: Settings, draft: { label: string; destination: string }, star: boolean): Settings => {
+  const destination = draft.destination.trim().slice(0, MAX_DESTINATION_TEXT);
+  if (!destination) return settings;
+  const same = settings.places.find((place) => place.destination === destination);
+  if (same) return star ? { ...settings, startTarget: same.id, trip: null } : settings;
+  if (settings.places.length >= MAX_PLACES) return settings;
+  const id = `b${Date.now().toString(36)}${Math.floor(Math.random() * 36 ** 4).toString(36).padStart(4, "0")}`;
+  const places = [...settings.places, { id, label: clipText(draft.label.trim(), MAX_DESTINATION_LABEL), destination }];
+  return star ? { ...settings, places, startTarget: id, trip: null } : { ...settings, places };
+};
+
+/**
  * 目的地を1つ上(-1)か下(+1)へ動かす。一番上・一番下からは、それ以上動かさない。
  * ★を付けていない(一番上が START になっている)ときも、★はいまの場所に付けたままにする
  * (並び替えで START の行き先が変わらないように)。

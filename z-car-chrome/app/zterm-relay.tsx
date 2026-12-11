@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CAR_DEVICE_KEY, MIN_SYNC_KEY_LENGTH, readSettings } from "./settings-store";
 
 /**
@@ -46,8 +46,15 @@ export type ZtermLog = { key: number; who: string; text: string };
 /** 1 人の状態: work(作業中)・think(考え中)・idle(休み)と、最後に動いた時刻。 */
 export type ZtermMember = { state: "work" | "think" | "idle"; at: number };
 export type ZtermMembers = Record<string, ZtermMember>;
+/**
+ * B さんの目的地の候補(家の PC の Z ターミナルで「ZCAR 〇〇」と打ったとき)。俊介さん 2026-12-11。
+ * at: 候補を作った時刻(同じ候補かどうかの印)。cands: 候補(名前と地域)。i: いま B さんが出している番号。
+ */
+export type ZcarPick = { at: number; q: string; cands: { name: string; area: string }[]; i: number; step: string };
 export type ZtermFeed = {
   say: ZtermSay | null;
+  /** B さんの目的地の候補(無ければ null)。 */
+  zc: ZcarPick | null;
   log: ZtermLog[];
   members: ZtermMembers;
   /** いまの声を止めて、次へ。 */
@@ -178,7 +185,26 @@ const hex = (bytes: ArrayBuffer): string =>
 
 const sha256 = (text: string): Promise<ArrayBuffer> => crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
 
-type Opened = { who: string; text: string; audio: Blob | null; members: ZtermMembers | null };
+type Opened = { who: string; text: string; audio: Blob | null; members: ZtermMembers | null; zc?: ZcarPick | null };
+
+/** 候補の形を確かめて読む。null は「候補なし」。 */
+const readZc = (value: unknown): ZcarPick | null => {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const cands = Array.isArray(v.cands)
+    ? v.cands
+        .map((c) => (c && typeof c === "object" ? (c as Record<string, unknown>) : {}))
+        .filter((c) => typeof c.name === "string" && c.name)
+        .slice(0, 5)
+        .map((c) => ({ name: String(c.name).slice(0, 40), area: typeof c.area === "string" ? c.area.slice(0, 40) : "" }))
+    : [];
+  const at = typeof v.at === "number" ? v.at : 0;
+  if (!at) return null;
+  const step = typeof v.step === "string" ? v.step : "";
+  if (step !== "find" && cands.length === 0) return null;
+  const i = typeof v.i === "number" && v.i >= 0 && v.i < cands.length ? Math.floor(v.i) : 0;
+  return { at, q: typeof v.q === "string" ? v.q.slice(0, 40) : "", cands, i, step };
+};
 
 /** みんなの状態の形を確かめて読む。形: { 名前: [状態, 最後に動いてからの秒] }。 */
 const readMembers = (value: unknown, now: number): ZtermMembers | null => {
@@ -211,6 +237,7 @@ const open = async (key: CryptoKey, data: ArrayBuffer): Promise<Opened | null> =
     text,
     audio: mime && sound.length > 0 ? new Blob([sound], { type: mime }) : null,
     members: readMembers(head.st, Date.now()),
+    zc: "zc" in head ? readZc(head.zc) : undefined,
   };
 };
 
@@ -234,6 +261,7 @@ export function useZtermRelay(on: boolean): ZtermFeed {
   const [say, setSay] = useState<ZtermSay | null>(null);
   const [log, setLog] = useState<ZtermLog[]>([]);
   const [members, setMembers] = useState<ZtermMembers>({});
+  const [zc, setZc] = useState<ZcarPick | null>(null);
   const count = useRef(0);
   const queue = useRef<(Opened & { again?: boolean })[]>([]);
   const playing = useRef(false);
@@ -380,6 +408,7 @@ export function useZtermRelay(on: boolean): ZtermFeed {
                     return merged;
                   });
                 }
+                if (opened && opened.zc !== undefined) setZc(opened.zc);
                 if (opened && (opened.text || opened.audio) && seq > liveFrom) {
                   queue.current.push(opened);
                   if (!playing.current) playNext();
@@ -411,7 +440,7 @@ export function useZtermRelay(on: boolean): ZtermFeed {
     };
   }, [on]);
 
-  return { say, log, members, skip: () => controls.current.skip(), repeat: () => controls.current.repeat() };
+  return { say, zc, log, members, skip: () => controls.current.skip(), repeat: () => controls.current.repeat() };
 }
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -422,7 +451,7 @@ const place = (box: Box) => ({ left: box.x, top: box.y, width: box.w, height: bo
  * 鍵を持っている車載機でだけ出す(持っていなければ、今までどおり地図)。
  * わくの左半分を押すと「もう一度」、右半分を押すと「次へ」(見た目は変えない)。
  */
-export function ZtermPanel({ box, feed }: { box: Box; feed: ZtermFeed }) {
+export function ZtermPanel({ box, feed, card }: { box: Box; feed: ZtermFeed; card?: ReactNode }) {
   const { say, log } = feed;
   return (
     <div className="ms-zterm-panel" style={place(box)}>
@@ -430,8 +459,9 @@ export function ZtermPanel({ box, feed }: { box: Box; feed: ZtermFeed }) {
         <i>VOICE LOG</i>
         <em data-on={say ? "1" : undefined}>{say ? (say.muted ? "TEXT ONLY" : "ON AIR") : "STANDBY"}</em>
       </header>
+      {card}
       {log.length === 0 ? (
-        <p>NO SIGNAL</p>
+        card ? null : <p>NO SIGNAL</p>
       ) : (
         <ol role="log">
           {log.map((entry, index) => (

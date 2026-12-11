@@ -11,6 +11,8 @@ import type { MeterStyle, MeterTheme } from "./settings-store";
 import { CYBER_BASE, cyberMapColors, RETRO_ACCENT_BASE } from "./theme-colors";
 import { ZTERM_LINKED_EVENT, ZtermMemberList, ZtermPanel, useZtermRelay, ztermLinked } from "./zterm-relay";
 import { zoneLengthText } from "./speed-zone";
+import { ZcarPickCard, ZcarRoute, useZcarPick } from "./zcar-pick-card";
+import type { PlaceDraft } from "./place-import";
 
 const BOARD_W = 1024;
 const BOARD_H = 566;
@@ -67,6 +69,8 @@ export type ClusterProps = {
   onDest: () => void;
   /** ★の場所へナビを始める。行き先が無ければ null。 */
   onStart: (() => void) | null;
+  /** B さんの候補を車の目的地に足す(star＝★ にする)。サイバーの VOICE LOG の札で使う。 */
+  onZcarPlace?: (draft: PlaceDraft, star: boolean) => void;
 };
 
 /** 地図のあるテーマ(80年代)に渡す、地図の置き場所。page.tsx がここに Google マップを作る。 */
@@ -1712,7 +1716,7 @@ const CyberFace = memo(function CyberFace({ zt = false }: { zt?: boolean }) {
   );
 });
 
-export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient, onFuel, onDest, onStart }: ClusterProps & MapProps) {
+export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient, onFuel, onDest, onStart, onZcarPlace }: ClusterProps & MapProps) {
   const rpm = data.rpm === null ? null : Math.max(0, data.rpm);
   const weatherSlots = data.weather
     ? [
@@ -1730,13 +1734,14 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
     return () => window.removeEventListener(ZTERM_LINKED_EVENT, refresh);
   }, []);
   const feed = useZtermRelay(linked);
+  const zcar = useZcarPick(linked ? feed.zc : null, onZcarPlace);
   const num = (key: string, x: number, y: number, text: string, size: number, anchor: "start" | "end" = "start", fill?: string) =>
     cyText(key, x, y, text, { size, anchor, num: true, fill });
   return (
     <Board className="ms-cyber">
       <CyberFace zt={linked} />
       {/* 受信機の鍵を持っている車載機では、真ん中は地図ではなく Z ターミナル(話した人と言葉。声もここから)。 */}
-      {linked ? <ZtermPanel box={ZT_BOX} feed={feed} /> : (
+      {linked ? <ZtermPanel box={ZT_BOX} feed={feed} card={zcar.pick ? <ZcarPickCard state={zcar} panelBox={ZT_BOX} /> : null} /> : (
       <CrtMap
         data={data}
         mapRef={mapRef}
@@ -1844,6 +1849,7 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
       </svg>
       {linked ? <ZtermMemberList box={ZT_MEMBERS} feed={feed} /> : null}
       <ClusterHits data={data} onFuel={onFuel} onDest={onDest} onStart={onStart} zt={linked} />
+      {linked ? <ZcarRoute state={zcar} list={RETRO_DEST} start={RETRO_START} /> : null}
     </Board>
   );
 }

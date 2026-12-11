@@ -17,6 +17,7 @@ import {
 import { useSharedSync } from "./hooks/use-shared-sync";
 import { useTripExpiry } from "./hooks/use-trip-expiry";
 import {
+  addPlaceFromB,
   addStarredPlace,
   buildSyncHandoffUrl,
   CAR_DEVICE_KEY,
@@ -2083,6 +2084,11 @@ export default function Home() {
    * 最近の行き先を START の行き先(★)にする。登録した場所ならそこへ★を移し、登録していなければ目的地に足して★に
    * する(スマホにも届く)。目的地がいっぱいで足せないときだけ、今回だけの行き先にする。
    */
+  /** 車載機の VOICE LOG の札(B さんの候補)から、目的地に足す。star＝★ にして START の行き先にする。 */
+  const addZcarPlace = (draft: { label: string; destination: string }, star: boolean) => {
+    setSettings((current) => addPlaceFromB(current, draft, star));
+  };
+
   const pickRecentTrip = (trip: RecentTrip) => {
     // いまの START の行き先と同じなら、そのまま閉じる。
     if (navTarget?.destination === trip.destination) {
@@ -2571,6 +2577,7 @@ export default function Home() {
               onFuel={toggleFuelView}
               onDest={openDestDialog}
               onStart={startNavigation}
+              onZcarPlace={addZcarPlace}
             />
           </main>
         ) : null}

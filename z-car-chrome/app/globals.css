@@ -11361,6 +11361,27 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 .ms-zterm-panel li:first-child span { font-size: 22px; -webkit-line-clamp: 6; }
 .ms-zterm-panel li[data-now] b { background: var(--cy-on, #3dffa0); color: #020a06; }
 
+/* 車載機の VOICE LOG の中の、B さんの目的地の候補(俊介さん 2026-12-11)。行き先の色: LIST＝緑・START＝オレンジ。← NO → は銀。 */
+.ms-zc { --zc-b: #f0c24a; --zc-list: #5fe08a; --zc-start: #ff9a52; --zc-nav: #b4bac0; position: relative; z-index: 2; flex: none; margin-top: 10px; padding: 10px 12px; border: 1.5px solid var(--zc-b); pointer-events: auto; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.ms-zc-tag { display: flex; align-items: center; gap: 10px; color: var(--zc-b); font: 700 13px/1 "Rajdhani", sans-serif; letter-spacing: .24em; }
+.ms-zc-tag b { width: 34px; height: 24px; display: grid; place-items: center; background: var(--zc-b); color: #020a06; font: 900 16px/1 "Rajdhani", sans-serif; letter-spacing: 0; }
+.ms-zc-name { margin-top: 6px; color: #fff; font: 800 24px/1.15 "Rajdhani", "Noto Sans JP", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-zc-area { margin-top: 2px; color: #d9e8e5; font: 700 14px/1.2 "Rajdhani", "Noto Sans JP", sans-serif; }
+.ms-zc-seg, .ms-zc-keys { display: grid; gap: 8px; margin-top: 8px; }
+.ms-zc-seg { grid-template-columns: 1fr 1fr; }
+.ms-zc-keys { grid-template-columns: repeat(4, 1fr); }
+.ms-zc-k { --k: var(--zc-nav); height: 48px; margin: 0; padding: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px solid var(--k); background: transparent; color: var(--k); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); -webkit-tap-highlight-color: transparent; }
+.ms-zc-k[data-kind="list"] { --k: var(--zc-list); }
+.ms-zc-k[data-kind="start"] { --k: var(--zc-start); }
+.ms-zc-k[data-on] { background: var(--k); color: #020a06; }
+.ms-zc-k:disabled { opacity: .45; }
+.ms-zc-k[data-on]:disabled { opacity: 1; }
+.ms-zc-k b { font: 700 20px/1 "Rajdhani", sans-serif; letter-spacing: .06em; }
+.ms-zc-k small { font: 700 10px/1 "Rajdhani", "Noto Sans JP", sans-serif; letter-spacing: .1em; }
+/* 送るボタンから右下のキーへの線と札(板の上、いちばん上。押す邪魔はしない)。 */
+.ms-zc-route { position: absolute; left: 0; top: 0; width: 1024px; height: 566px; z-index: 6; pointer-events: none; overflow: visible; }
+.ms-zc-svgword { font-family: "Rajdhani", sans-serif; }
+
 /* 受信機(サイバーの左の列。気温・天気・世界の時計のかわり): みんなの状態。上に話している人、下に 7 人(いつも同じ並び)。 */
 .ms-zterm-members { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 8px; color: var(--cy-on, #3dffa0); pointer-events: none; }
 .ms-zterm-speaker { flex: none; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 12px; box-sizing: border-box; border: 1.5px solid var(--cy-dim, #17784c); color: var(--cy-dim, #17784c); }
