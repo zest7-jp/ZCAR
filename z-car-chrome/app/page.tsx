@@ -2598,7 +2598,7 @@ export default function Home() {
 
         {!showFuel && isFuture && (
           <main className="fullscreen-obd future-obd" aria-label="CARISTA OBD2 vehicle monitor">
-              <section className="performance-cluster green-nav-cluster" style={greenCockpitStyle}>
+              <section className="performance-cluster green-nav-cluster zt-track" style={greenCockpitStyle}>
               <aside className="performance-side performance-left green-instrument-rail">
                 <article className={`performance-date solar-clock-card ${weather?.isDay ? "day" : "night"}`}>
                   {/* 日の出・日の入りの弧はカードのいちばん上。日付と時計は下にまとめる。 */}

@@ -11582,3 +11582,39 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 }
 .zt-normal-chip b { display: grid; place-items: center; width: 19px; height: 19px; background: var(--zt); color: #000; font-size: 12px; }
 .zt-normal-chip i { font-style: normal; }
+
+/* ===== ノーマル：トラック（2026-12-13 俊介さん「B かっこいい」）。真ん中の丸いメーターと右下の START の枠はそのまま。 ===== */
+#app.is-fullscreen .green-nav-cluster.zt-track .green-instrument-rail {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  overflow: visible;
+}
+#app.is-fullscreen .green-nav-cluster.zt-track .green-instrument-rail::after { display: none; }
+#app.is-fullscreen .green-nav-cluster.zt-track .green-instrument-rail > article,
+#app.is-fullscreen .green-nav-cluster.zt-track .green-instrument-rail > button { border-top: 0; overflow: visible; }
+/* メーターへ走る線：左の柱は右へ、右の柱は左へ。上の線は太い頭つき */
+#app.is-fullscreen .green-nav-cluster.zt-track .green-instrument-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(100% + 72px);
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+#app.is-fullscreen .green-nav-cluster.zt-track .performance-left.green-instrument-rail::before {
+  left: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 530' preserveAspectRatio='none'%3E%3Cpath d='M0 172H228L262 206H300' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 172H64' stroke='%2337ec52' stroke-width='5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 372H228L262 338H300' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 450H230' fill='none' stroke='%23185c24' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel.green-instrument-rail::before {
+  right: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 530' preserveAspectRatio='none'%3E%3Cpath d='M300 128H72L38 162H0' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M300 128H236' stroke='%2337ec52' stroke-width='5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M300 330H72L38 364H0' fill='none' stroke='%23185c24' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+/* トラック：数字を大きく・ラベルは細く */
+#app.is-fullscreen .green-nav-cluster.zt-track .green-range-card strong { font-size: 34px; }
+#app.is-fullscreen .green-nav-cluster.zt-track .green-daily-distance strong { font-size: 30px; }
+#app.is-fullscreen .green-nav-cluster.zt-track .green-obd-card strong { font-size: 24px; }
+#app.is-fullscreen .green-nav-cluster.zt-track .green-instrument-rail small { letter-spacing: .26em; }
