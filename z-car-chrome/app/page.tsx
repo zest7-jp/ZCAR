@@ -1,6 +1,15 @@
 "use client";
 
-import { pickUpZtermSecret, takeZtermCodeFromHash, takeZtermSecretFromHash, useZtermLinked } from "./zterm-relay";
+import {
+  ZtermNormalChip,
+  ZtermNormalGaugeOverlay,
+  ZtermNormalMembers,
+  pickUpZtermSecret,
+  takeZtermCodeFromHash,
+  takeZtermSecretFromHash,
+  useZtermLinked,
+  useZtermRelay,
+} from "./zterm-relay";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useObd2, type ObdConnectionStatus } from "./hooks/use-obd2";
 import { useParkingReport } from "./hooks/use-parking-report";
@@ -1500,6 +1509,10 @@ export default function Home() {
   // 地図はメーター(近未来のどちらの形と、80年代・サイバーのテーマに地図がある)を出しているときだけ作る。
   // 地図の器はテーマ(近未来なら形)ごとに違う。
   const meterStyleId = meterStyleInfo(settings.meterStyle).id;
+  // ノーマル(近未来)のテーマにも Z ターミナルを溶け込ませる(俊介さん 2026-12-13)。
+  // 受信機を持っている車載機で、近未来のテーマを出している時だけ受ける(サイバーは自分で受ける)。
+  const ztNormal = ztLinked && meterStyleId === "future";
+  const ztFeed = useZtermRelay(ztNormal);
   const meterThemeId = meterThemeInfo(settings.meterTheme).id;
   const mapHost = showFuel
     ? null
@@ -2538,6 +2551,7 @@ export default function Home() {
             })}
             {/* アプリとして入れるとブラウザの更新ボタンが無いので、帯の右端に置く。
                 押すと読み込み直す(新しい版が公開されていれば入れ替わる)。下段は今の版の時刻。 */}
+            {ztNormal ? <ZtermNormalChip feed={ztFeed} /> : null}
             <span className="meter-status-end">
               <button
                 type="button"
@@ -2691,6 +2705,7 @@ export default function Home() {
                   )}
                 </article>
 
+                {ztNormal ? <ZtermNormalMembers feed={ztFeed} /> : (
                 <article className="green-world-times-card" aria-label="World time">
                   <small>WORLD TIME</small>
                   <div className="green-world-times">
@@ -2708,6 +2723,7 @@ export default function Home() {
                     </span>
                   </div>
                 </article>
+                )}
 
                 <article className="green-daily-distance-card">
                   <div className="green-daily-distance">
@@ -2763,6 +2779,7 @@ export default function Home() {
                     <b>{obdData.rpm ?? "—"}</b>
                     <span>rpm</span>
                   </div>
+                  {ztNormal ? <ZtermNormalGaugeOverlay feed={ztFeed} /> : null}
                 </article>
               ) : (
                 // 大きな丸い地図(NAVI と同じ作り方)の上に、回転計の輪を重ねる。
@@ -2781,6 +2798,7 @@ export default function Home() {
                     <div className="orbit-map-shade" aria-hidden="true" />
                   </div>
                   <MeterDesignGauge design="orbit" values={gaugeValues} liveMap />
+                  {ztNormal ? <ZtermNormalGaugeOverlay feed={ztFeed} /> : null}
                 </article>
               )}
 

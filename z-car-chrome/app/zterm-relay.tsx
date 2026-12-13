@@ -521,3 +521,85 @@ export function ZtermMemberList({ box, feed }: { box: Box; feed: ZtermFeed }) {
     </div>
   );
 }
+
+/**
+ * ノーマル(近未来)のテーマ用(俊介さん 2026-12-13「AI がそこにいる感じに溶け込ませて」)。
+ * 左の列の「世界の時刻」の所に出す、みんなの小さな列。W と Z をいちばん上に、B は NAVI の札つき。
+ * 色は Z ターミナルと同じ(CSS の .zt-normal-*)。光らせない・点滅させない。
+ */
+export const ZTERM_NORMAL_ORDER = ["W", "Z", "D", "Y", "X", "隼", "B"];
+const NORMAL_TAG: Record<string, string> = { W: "CODEX", Z: "GAMING2", B: "NAVI" };
+const NORMAL_BARS = 8;
+
+export function ZtermNormalMembers({ feed }: { feed: ZtermFeed }) {
+  const { say, members } = feed;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <article className="green-world-times-card zt-normal-members" aria-label="Z Terminal members">
+      <small>MEMBERS</small>
+      <ul>
+        {ZTERM_NORMAL_ORDER.map((name) => {
+          const member = members[name];
+          const busy = member ? member.state !== "idle" : false;
+          const speaking = say?.who === name;
+          const lit = !member
+            ? 0
+            : busy || speaking
+              ? NORMAL_BARS
+              : Math.max(0, NORMAL_BARS - Math.floor(Math.max(0, now - member.at) / BAR_STEP_MS));
+          return (
+            <li key={name} data-who={name} data-on={busy || speaking ? "1" : undefined}>
+              <b className="ms-ja">{name}</b>
+              <span aria-hidden="true">
+                {Array.from({ length: NORMAL_BARS }, (_, i) => (
+                  <i key={i} data-lit={i < lit ? "1" : undefined} />
+                ))}
+              </span>
+              <em>{speaking ? "ON AIR" : NORMAL_TAG[name] ?? ""}</em>
+            </li>
+          );
+        })}
+      </ul>
+    </article>
+  );
+}
+
+/**
+ * ノーマルのまん中のメーターに重ねる印: 話している人の色の弧(外の輪)・輪の下の名前・下の 1 行の言葉。
+ * 話していない時は何も出さない。押しても何も起きない(下の地図やボタンの邪魔をしない)。
+ */
+export function ZtermNormalGaugeOverlay({ feed }: { feed: ZtermFeed }) {
+  const { say } = feed;
+  if (!say) return null;
+  const who = say.who || "Z";
+  return (
+    <div className="zt-normal-overlay" data-who={who} aria-live="polite">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle className="zt-normal-arc" cx="50" cy="50" r="49" pathLength="100" />
+        <circle className="zt-normal-dots" cx="50" cy="50" r="49" pathLength="100" />
+      </svg>
+      <span className="zt-normal-name ms-ja">{who}{NORMAL_TAG[who] && who !== "B" ? ` · ${NORMAL_TAG[who]}` : ""}</span>
+      <p className="zt-normal-say">
+        <b className="ms-ja">{who}</b>
+        <span className="ms-ja">{say.text || (say.muted ? "TEXT ONLY" : "")}</span>
+      </p>
+    </div>
+  );
+}
+
+/** 上の帯の「いま話している人」の印。 */
+export function ZtermNormalChip({ feed }: { feed: ZtermFeed }) {
+  const { say } = feed;
+  if (!say) return null;
+  const who = say.who || "Z";
+  return (
+    <span className="zt-normal-chip" data-who={who}>
+      <b className="ms-ja">{who}</b>
+      <i>SPEAKING</i>
+    </span>
+  );
+}

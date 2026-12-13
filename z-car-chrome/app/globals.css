@@ -11457,3 +11457,128 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 }
 .zr-bkey { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .zr-bkey .zr-primary { margin: 0; }
+
+/* ================================================================
+   ノーマル(近未来)× Z TERMINAL(俊介さん 2026-12-13)
+   AI が「そこにいる」: メーターの外の輪に話している人の色の弧・輪の下の名前・下の 1 行・上の帯の印・左の列の MEMBERS。
+   色は Z ターミナルと同じ。光らせない・点滅させない・押しても何も起きない(下のボタンの邪魔をしない)。
+   ================================================================ */
+:is(.zt-normal-members li, .zt-normal-overlay, .zt-normal-chip)[data-who="W"] { --zt: #dfe5ea; }
+:is(.zt-normal-members li, .zt-normal-overlay, .zt-normal-chip)[data-who="Z"] { --zt: #c8e04a; }
+:is(.zt-normal-members li, .zt-normal-overlay, .zt-normal-chip)[data-who="D"] { --zt: #ff8a3d; }
+:is(.zt-normal-members li, .zt-normal-overlay, .zt-normal-chip)[data-who="Y"] { --zt: #b48cf2; }
+:is(.zt-normal-members li, .zt-normal-overlay, .zt-normal-chip)[data-who="X"] { --zt: #62aaf2; }
+:is(.zt-normal-members li, .zt-normal-overlay, .zt-normal-chip)[data-who="隼"] { --zt: #19e3d2; }
+:is(.zt-normal-members li, .zt-normal-overlay, .zt-normal-chip)[data-who="B"] { --zt: #b4bac0; }
+
+/* 左の列: 世界の時刻と同じ大きさの欄に、2 列で 7 人。 */
+.green-world-times-card.zt-normal-members { padding: 7px 8px 6px; }
+#app.is-fullscreen .green-world-times-card.zt-normal-members { flex: 0 0 84px; }
+.zt-normal-members ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, 13px);
+  gap: 2px 8px;
+}
+.zt-normal-members li { display: flex; align-items: center; gap: 4px; min-width: 0; --zt: #7fd8c6; }
+.zt-normal-members li b {
+  flex: 0 0 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--zt);
+  color: var(--zt);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+}
+.zt-normal-members li[data-on] b { background: var(--zt); color: #031512; }
+.zt-normal-members li span { flex: 1; display: flex; gap: 1px; min-width: 0; }
+.zt-normal-members li span i { flex: 1; height: 5px; background: rgba(120, 170, 160, .16); }
+.zt-normal-members li span i[data-lit] { background: var(--zt); }
+.zt-normal-members li em {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 5px;
+  letter-spacing: .1em;
+  color: var(--zt);
+  opacity: .8;
+}
+.zt-normal-members li:not([data-on]) em:not(:empty) { opacity: .55; }
+
+/* まん中のメーターに重ねる印。 */
+.zt-normal-overlay { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.zt-normal-overlay svg { position: absolute; inset: -3%; width: 106%; height: 106%; overflow: visible; }
+.zt-normal-arc {
+  fill: none;
+  stroke: var(--zt);
+  stroke-width: 1.1;
+  stroke-dasharray: 22 78;
+  transform: rotate(200deg);
+  transform-origin: 50% 50%;
+}
+.zt-normal-dots { fill: none; stroke: var(--zt); stroke-width: .35; stroke-dasharray: .4 1.6; opacity: .5; }
+.zt-normal-name {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: var(--zt);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .2em;
+  background: rgba(2, 14, 12, .82);
+  padding: 1px 6px;
+}
+.zt-normal-say {
+  position: absolute;
+  left: 50%;
+  top: 71.5%;
+  transform: translateX(-50%);
+  width: min(60%, 270px);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: rgba(2, 14, 12, .94);
+  border: 1px solid rgba(92, 230, 198, .28);
+  border-left: 6px solid var(--zt);
+  color: #eef4f2;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.zt-normal-say b { color: var(--zt); font-size: 15px; }
+.zt-normal-say span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* 上の帯の「いま話している人」。帯のまん中に重ねる。 */
+.zt-normal-chip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px 0 2px;
+  background: #000;
+  border: 1.5px solid var(--zt);
+  color: var(--zt);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  pointer-events: none;
+}
+.zt-normal-chip b { display: grid; place-items: center; width: 19px; height: 19px; background: var(--zt); color: #000; font-size: 12px; }
+.zt-normal-chip i { font-style: normal; }
