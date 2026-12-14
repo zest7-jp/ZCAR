@@ -1322,6 +1322,8 @@ export function RetroCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
  * サイバーの色。メーターの色選びに合わせて変わるので、CSS の変数で書く(値は theme-colors.ts が
  * 車の #app に付け、何も付いていない所では globals.css の :root にある今までの緑になる)。
  */
+/** サイバー: 燃料が 4 分の 1 を切った時の黄色。 */
+const CYBER_FUEL_LOW = "#ffd23a";
 const CYBER = {
   on: "var(--cy-on)",
   hi: "var(--cy-hi)",
@@ -1737,6 +1739,8 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
   const zcar = useZcarPick(linked ? feed.zc : null, onZcarPlace);
   const num = (key: string, x: number, y: number, text: string, size: number, anchor: "start" | "end" = "start", fill?: string) =>
     cyText(key, x, y, text, { size, anchor, num: true, fill });
+  // 燃料が 4 分の 1 を切ったら、走れる距離と燃料の目盛りを黄色にする(俊介さん 2026-12-14)。
+  const fuelLow = data.fuelPercent <= 25;
   return (
     <Board className="ms-cyber">
       <CyberFace zt={linked} />
@@ -1803,9 +1807,9 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
             {num("speed", ZT.split - 8, ZT.speed, data.speed === null ? "---" : String(Math.round(data.speed)), 38, "end", "var(--zt-num, var(--cy-on))")}
             {num("rpm", 1002, ZT.speed - 2, rpm === null ? "----" : String(Math.round(rpm)), 19, "end", rpm !== null && rpm > RPM_RED ? "var(--zt-bat, var(--cy-hi))" : "var(--zt-num, var(--cy-on))")}
             {Array.from({ length: Math.round(clamp01(data.fuelPercent / 100) * BAR_SEGMENTS) }, (_, i) => (
-              <polygon key={i} points={cyberSegPoints(i, ZT.fuelBar)} fill="var(--zt-fuel, var(--cy-on))" />
+              <polygon key={i} points={cyberSegPoints(i, ZT.fuelBar)} fill={fuelLow ? CYBER_FUEL_LOW : "var(--zt-fuel, var(--cy-on))"} />
             ))}
-            {num("range", 960, ZT.range + 32, String(Math.round(data.rangeKm)), 26, "end", "var(--zt-fuel, var(--cy-on))")}
+            {num("range", 960, ZT.range + 32, String(Math.round(data.rangeKm)), 26, "end", fuelLow ? CYBER_FUEL_LOW : "var(--zt-fuel, var(--cy-on))")}
             {data.coolant === null
               ? null
               : Array.from({ length: Math.round(clamp01((data.coolant - 50) / 70) * BAR_SEGMENTS) }, (_, i) => (
@@ -1828,9 +1832,9 @@ export function CyberCluster({ data, mapRef, mapReady, zoom, orbis, zone, orient
             {num("cruise", AVG_CRUISE_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgCruise === null ? "--" : String(Math.round(data.avgCruise)), 22, "end")}
             {num("avgFuel", AVG_FUEL_X + AVG_VALUE_END, GAUGE_ROW_Y + 53, data.avgFuel === null ? "--.-" : data.avgFuel.toFixed(1), 20, "end")}
             {Array.from({ length: Math.round(clamp01(data.fuelPercent / 100) * BAR_SEGMENTS) }, (_, i) => (
-              <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill={CYBER.on} />
+              <polygon key={i} points={cyberSegPoints(i, RETRO_RIGHT.fuelBar)} fill={fuelLow ? CYBER_FUEL_LOW : CYBER.on} />
             ))}
-            {num("range", 960, RETRO_RIGHT.range + 32, String(Math.round(data.rangeKm)), 26, "end")}
+            {num("range", 960, RETRO_RIGHT.range + 32, String(Math.round(data.rangeKm)), 26, "end", fuelLow ? CYBER_FUEL_LOW : undefined)}
             {data.coolant === null
               ? null
               : Array.from({ length: Math.round(clamp01((data.coolant - 50) / 70) * BAR_SEGMENTS) }, (_, i) => (

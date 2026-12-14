@@ -11638,3 +11638,65 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 .gauge-corner-voice-label { display: flex; align-items: center; gap: 8px; font: 900 22px/1 "Rajdhani", "Noto Sans JP", sans-serif; letter-spacing: .12em; color: #dffff7; }
 .gauge-corner-voice-label svg { width: 30px; height: 20px; flex: none; }
 .gauge-corner-voice:active .gauge-corner-voice-label { color: #ffffff; }
+
+/* ノーマル：話している人の色のネオン管のリング(2026-12-14)。 */
+.zt-neon { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.zt-neon-ring { position: absolute; overflow: visible; }
+
+/* ノーマル：MEMBERS の人の色を、テーマの色変え(filter)の前に逆向きに回しておき、
+   Z ターミナルと同じ色で見えるようにする(2026-12-14 隼さんがピンクに見えた)。
+   色変え = hue-rotate(a) saturate(s) なので、逆は saturate(1/s) hue-rotate(-a)。シルバーは色を抜くので戻せない。 */
+#app.is-fullscreen { --zt-unfilter: saturate(.885) hue-rotate(-48deg); }
+#app.meter-theme-eva.is-fullscreen { --zt-unfilter: saturate(.833) hue-rotate(90deg); }
+#app.is-fullscreen.zt-blue { --zt-unfilter: saturate(.588) hue-rotate(-105deg); }
+#app.is-fullscreen.zt-violet { --zt-unfilter: saturate(.625) hue-rotate(-140deg); }
+#app.is-fullscreen.zt-pink { --zt-unfilter: saturate(.625) hue-rotate(157deg); }
+#app.is-fullscreen.zt-red { --zt-unfilter: saturate(.385) hue-rotate(125deg); }
+#app.is-fullscreen.zt-classic { --zt-unfilter: saturate(.952); }
+#app.is-fullscreen.zt-silver { --zt-unfilter: none; }
+.performance-cluster .zt-normal-members li b,
+.performance-cluster .zt-normal-members li span i[data-lit],
+.performance-cluster .zt-normal-members li em,
+.performance-cluster .zt-normal-overlay [data-who],
+.performance-cluster .zt-normal-chip { filter: var(--zt-unfilter, none); }
+
+/* ノーマル：右下の Google マップの小窓の枠。小窓の大きさ・位置は 80年代の右下の枠(166×218)と同じくらい。
+   線は小窓の外側ぎりぎり(左と上)にだけ引くので、小窓が出ていない時は START のまわりの飾り線に見える。
+   大きさ・位置はあとで微調整する(--pip-*)。 */
+.zt-pip-bay { display: none; }
+#app.is-fullscreen .green-nav-cluster.zt-track .zt-pip-bay {
+  /* 小窓(写真から: 画面の右下 横 178・縦 234 くらい)の外側 5px に線。メーターの枠(色変えの箱)の右下から測る。 */
+  --pip-w: 198px;
+  --pip-h: 243px;
+  display: block;
+  position: absolute;
+  right: -26px;
+  bottom: -8px;
+  width: var(--pip-w);
+  height: var(--pip-h);
+  z-index: 60;
+  pointer-events: none;
+  border-top: 1.5px solid #37ec52;
+  border-left: 1.5px solid #37ec52;
+}
+/* 左上の角を少し太く(トラックの線の頭と同じ)。 */
+#app.is-fullscreen .green-nav-cluster.zt-track .zt-pip-bay::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 34px;
+  height: 34px;
+  border-top: 5px solid #37ec52;
+  border-left: 5px solid #37ec52;
+}
+/* 上の線から右の柱へつなぐ短い線。 */
+#app.is-fullscreen .green-nav-cluster.zt-track .zt-pip-bay::after {
+  content: "MAP";
+  position: absolute;
+  left: 8px;
+  top: -16px;
+  color: #37ec52;
+  font: 800 9px/1 "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .26em;
+}
