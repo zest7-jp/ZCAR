@@ -2,7 +2,7 @@
 
 import {
   ZtermNeonRing,
-  ZtermNormalChip,
+  ZtermSpeakerCard,
   ZtermNormalGaugeOverlay,
   ZtermNormalMembers,
   pickUpZtermSecret,
@@ -2575,7 +2575,6 @@ export default function Home() {
             })}
             {/* アプリとして入れるとブラウザの更新ボタンが無いので、帯の右端に置く。
                 押すと読み込み直す(新しい版が公開されていれば入れ替わる)。下段は今の版の時刻。 */}
-            {ztNormal ? <ZtermNormalChip feed={ztFeed} /> : null}
             <span className="meter-status-end">
               <button
                 type="button"
@@ -2857,11 +2856,16 @@ export default function Home() {
                     </div>
                   </div>
                 </article>
-                <article className="green-obd-card">
-                  <small>COOLANT TEMP</small>
-                  <p><strong>{obdData.coolant ?? "—"}</strong><em>°C</em></p>
-                  <span>ENGINE THERMAL</span>
-                </article>
+                {/* 話している間は、水温の欄を「だれが話しているか」の大きな札にする(俊介さん 2026-12-14)。 */}
+                {ztNormal && ztFeed.say ? (
+                  <ZtermSpeakerCard feed={ztFeed} />
+                ) : (
+                  <article className="green-obd-card">
+                    <small>COOLANT TEMP</small>
+                    <p><strong>{obdData.coolant ?? "—"}</strong><em>°C</em></p>
+                    <span>ENGINE THERMAL</span>
+                  </article>
+                )}
                 <article className="green-obd-card">
                   <small>SYSTEM VOLTAGE</small>
                   <p><strong>{obdData.voltage?.toFixed(1) ?? "—"}</strong><em>V</em></p>

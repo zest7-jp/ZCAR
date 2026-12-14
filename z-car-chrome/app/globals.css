@@ -11657,7 +11657,7 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 .performance-cluster .zt-normal-members li b,
 .performance-cluster .zt-normal-members li span i[data-lit],
 .performance-cluster .zt-normal-members li em,
-.performance-cluster .zt-normal-overlay [data-who],
+.performance-cluster .zt-normal-overlay-unused,
 .performance-cluster .zt-normal-chip { filter: var(--zt-unfilter, none); }
 
 /* ノーマル：右下の Google マップの小窓の枠。小窓の大きさ・位置は 80年代の右下の枠(166×218)と同じくらい。
@@ -11700,3 +11700,24 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
   font: 800 9px/1 "SFMono-Regular", Consolas, monospace;
   letter-spacing: .26em;
 }
+
+/* ノーマル：水温の欄の「話している人」の大きな札(2026-12-14)。 */
+.zt-speaker-card[data-who="W"] { --zt: #dfe5ea; }
+.zt-speaker-card[data-who="Z"] { --zt: #c8e04a; }
+.zt-speaker-card[data-who="D"] { --zt: #ff8a3d; }
+.zt-speaker-card[data-who="Y"] { --zt: #b48cf2; }
+.zt-speaker-card[data-who="X"] { --zt: #62aaf2; }
+.zt-speaker-card[data-who="隼"] { --zt: #19e3d2; }
+.zt-speaker-card[data-who="B"] { --zt: #b4bac0; }
+.performance-cluster .zt-speaker-card { filter: var(--zt-unfilter, none); }
+.zt-speaker-card small, .zt-speaker-card > span { color: var(--zt) !important; }
+.zt-speaker-card p { display: flex; align-items: center; gap: 10px; margin: 2px 0; }
+.zt-speaker-card p b {
+  display: grid; place-items: center; flex: none;
+  min-width: 46px; height: 46px; padding: 0 6px; box-sizing: border-box;
+  background: var(--zt); color: #041210;
+  font: 900 32px/1 "Rajdhani", "Noto Sans JP", sans-serif;
+}
+.zt-speaker-card p span { color: var(--zt); font-size: 15px; font-weight: 800; white-space: nowrap; }
+/* メーターの弧と名前も、人の色のまま見えるように(テーマの色変えを打ち消す)。 */
+.performance-cluster .zt-normal-overlay { filter: var(--zt-unfilter, none); }
