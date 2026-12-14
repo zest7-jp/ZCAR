@@ -1616,11 +1616,10 @@ export default function Home() {
     retroZoomRef.current = retroMapZoom;
     if (mapHost === "retro" || mapHost === "cyber") greenGmapRef.current?.setZoom(retroMapZoom);
   }, [mapHost, retroMapZoom]);
-  // 近未来の地図も、オービスに近づいている間は近づくほど拡大する(通り過ぎたら元の縮尺に戻る)。
-  // 速度取締区間を知らせている間も、区間の線が見えるように少し寄せる(抜けたら元に戻る)。
+  // ノーマル(近未来)の地図は、オービスに近づいても拡大しない(俊介さん 2026-12-14「センターメーターの時はいらない」)。
+  // 速度取締区間を知らせている間は、区間の線が見えるように少し寄せる(抜けたら元に戻る)。
   const futureMapZoom = Math.max(
     GREEN_METER_MAP_ZOOM,
-    orbisAlert?.zoom ?? 0,
     zoneAlert ? ZONE_MAP_ZOOM : 0,
   );
   useEffect(() => {
