@@ -89,7 +89,6 @@ import {
   workWeekdays,
   type ShiftFeed,
 } from "./shifts";
-import { WorkdayMarks } from "./workday-marks";
 import { addedByB, readCoords } from "./place-import";
 import { distanceMeters } from "./parking";
 import {
@@ -2641,8 +2640,7 @@ export default function Home() {
                         key={dayIndex}
                         data-day={dayIndex}
                         className={
-                          [dayIndex === todayWeekdayIndex ? "is-today" : "", workDays.includes(dayIndex) ? "is-work" : ""].filter(Boolean).join(" ") ||
-                          undefined
+                          dayIndex === todayWeekdayIndex ? "is-today" : undefined
                         }
                       >
                         {WEEKDAYS_JA[dayIndex]}
@@ -2878,8 +2876,7 @@ export default function Home() {
                 </button>
               </aside>
               </section>
-              {/* 出勤日の曜日の札(五行の色)。色を変える filter の外から帯の上に重ねる */}
-              <WorkdayMarks stripRef={weekStripRef} days={workDays} today={todayWeekdayIndex} labels={WEEKDAYS_JA} />
+              {/* 出勤日の曜日の札は一旦なし(俊介さん 2026-12-14「今日の曜日だけ光らせる」)。戻すときは WorkdayMarks をここに置く */}
               {/* オービスと速度取締区間: 丸い地図の縁の輪・距離・制限と速さ・地図の印と区間の線。
                   警告の赤が変わらないよう、filter の外から重ねる */}
               {orbisView || zoneView ? (
