@@ -89,7 +89,6 @@ import {
   workWeekdays,
   type ShiftFeed,
 } from "./shifts";
-import { WorkdayMarks } from "./workday-marks";
 import { addedByB, readCoords } from "./place-import";
 import { distanceMeters } from "./parking";
 import {
@@ -1616,11 +1615,10 @@ export default function Home() {
     retroZoomRef.current = retroMapZoom;
     if (mapHost === "retro" || mapHost === "cyber") greenGmapRef.current?.setZoom(retroMapZoom);
   }, [mapHost, retroMapZoom]);
-  // 近未来の地図も、オービスに近づいている間は近づくほど拡大する(通り過ぎたら元の縮尺に戻る)。
-  // 速度取締区間を知らせている間も、区間の線が見えるように少し寄せる(抜けたら元に戻る)。
+  // ノーマル(近未来)の地図は、オービスに近づいても拡大しない(俊介さん 2026-12-14「センターメーターの時はいらない」)。
+  // 速度取締区間を知らせている間は、区間の線が見えるように少し寄せる(抜けたら元に戻る)。
   const futureMapZoom = Math.max(
     GREEN_METER_MAP_ZOOM,
-    orbisAlert?.zoom ?? 0,
     zoneAlert ? ZONE_MAP_ZOOM : 0,
   );
   useEffect(() => {
@@ -2384,6 +2382,31 @@ export default function Home() {
           <em>km/L</em>
         </span>
       </button>
+      {/* 上の二隅: Z ターミナルの声の「もう一度」と「次へ」(俊介さん 2026-12-14 C 案)。鍵を持っている時だけ出す。 */}
+      {ztNormal ? (
+        <>
+          <button type="button" className="gauge-corner gauge-corner-tl gauge-corner-voice" onClick={ztFeed.repeat} aria-label="もう一度">
+            <small>VOICE · もう一度</small>
+            <span className="gauge-corner-voice-label">
+              <svg viewBox="0 0 30 20" aria-hidden="true">
+                <rect x="0.5" y="2" width="2.5" height="16" fill="currentColor" />
+                <path d="M15 2L4 10L15 18Z M28 2L17 10L28 18Z" fill="currentColor" />
+              </svg>
+              REPEAT
+            </span>
+          </button>
+          <button type="button" className="gauge-corner gauge-corner-tr gauge-corner-voice" onClick={ztFeed.skip} aria-label="次へ">
+            <small>VOICE · 次へ</small>
+            <span className="gauge-corner-voice-label">
+              SKIP
+              <svg viewBox="0 0 30 20" aria-hidden="true">
+                <path d="M2 2L13 10L2 18Z M15 2L26 10L15 18Z" fill="currentColor" />
+                <rect x="27" y="2" width="2.5" height="16" fill="currentColor" />
+              </svg>
+            </span>
+          </button>
+        </>
+      ) : null}
     </div>
   );
   // ORBIT NAVI の輪と文字に渡す値(北の印は地図と同じ角度で回す)。
@@ -2642,8 +2665,7 @@ export default function Home() {
                         key={dayIndex}
                         data-day={dayIndex}
                         className={
-                          [dayIndex === todayWeekdayIndex ? "is-today" : "", workDays.includes(dayIndex) ? "is-work" : ""].filter(Boolean).join(" ") ||
-                          undefined
+                          dayIndex === todayWeekdayIndex ? "is-today" : undefined
                         }
                       >
                         {WEEKDAYS_JA[dayIndex]}
@@ -2879,8 +2901,7 @@ export default function Home() {
                 </button>
               </aside>
               </section>
-              {/* 出勤日の曜日の札(五行の色)。色を変える filter の外から帯の上に重ねる */}
-              <WorkdayMarks stripRef={weekStripRef} days={workDays} today={todayWeekdayIndex} labels={WEEKDAYS_JA} />
+              {/* 出勤日の曜日の札は一旦なし(俊介さん 2026-12-14「今日の曜日だけ光らせる」)。戻すときは WorkdayMarks をここに置く */}
               {/* オービスと速度取締区間: 丸い地図の縁の輪・距離・制限と速さ・地図の印と区間の線。
                   警告の赤が変わらないよう、filter の外から重ねる */}
               {orbisView || zoneView ? (

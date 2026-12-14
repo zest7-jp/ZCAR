@@ -11607,14 +11607,34 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 }
 #app.is-fullscreen .green-nav-cluster.zt-track .performance-left.green-instrument-rail::before {
   left: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 530' preserveAspectRatio='none'%3E%3Cpath d='M0 172H228L262 206H300' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 172H64' stroke='%2337ec52' stroke-width='5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 372H228L262 338H300' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 450H230' fill='none' stroke='%23185c24' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 530' preserveAspectRatio='none'%3E%3Cpath d='M0 172H228L262 206H300' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 172H64' stroke='%2337ec52' stroke-width='5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 313H228L262 297H300' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 450H230' fill='none' stroke='%23185c24' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 #app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel.green-instrument-rail::before {
   right: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 530' preserveAspectRatio='none'%3E%3Cpath d='M300 128H72L38 162H0' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M300 128H236' stroke='%2337ec52' stroke-width='5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M300 330H72L38 364H0' fill='none' stroke='%23185c24' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 530' preserveAspectRatio='none'%3E%3Cpath d='M300 128H72L38 162H0' fill='none' stroke='%2337ec52' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M300 128H236' stroke='%2337ec52' stroke-width='5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M300 317H72L38 301H0' fill='none' stroke='%23185c24' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 /* トラック：数字を大きく・ラベルは細く */
 #app.is-fullscreen .green-nav-cluster.zt-track .green-range-card strong { font-size: 34px; }
 #app.is-fullscreen .green-nav-cluster.zt-track .green-daily-distance strong { font-size: 30px; }
 #app.is-fullscreen .green-nav-cluster.zt-track .green-obd-card strong { font-size: 24px; }
 #app.is-fullscreen .green-nav-cluster.zt-track .green-instrument-rail small { letter-spacing: .26em; }
+
+/* トラックの直し（2026-12-14 車の画面を見て）：MEMBERS の字を太く大きく・右の 2 つの数字を大きくして左とつり合わせる。 */
+#app.is-fullscreen .green-nav-cluster.zt-track .green-world-times-card.zt-normal-members { flex: 0 0 104px; }
+.green-nav-cluster.zt-track .zt-normal-members ul { grid-template-rows: repeat(4, 17px); gap: 3px 10px; }
+.green-nav-cluster.zt-track .zt-normal-members li { gap: 5px; }
+.green-nav-cluster.zt-track .zt-normal-members li b { flex-basis: 17px; height: 17px; font-size: 12px; border-width: 1.5px; }
+.green-nav-cluster.zt-track .zt-normal-members li span i { height: 6px; }
+.green-nav-cluster.zt-track .zt-normal-members li em { font-size: 9px; font-weight: 800; letter-spacing: .04em; opacity: 1; }
+.green-nav-cluster.zt-track .zt-normal-members li:not([data-on]) em:not(:empty) { opacity: .85; }
+#app.is-fullscreen .green-nav-cluster.zt-track .green-obd-card strong { font-size: 34px; }
+#app.is-fullscreen .green-nav-cluster.zt-track .green-obd-card { gap: 4px; }
+
+/* ノーマル：メーターの上の二隅に、声の「もう一度」と「次へ」(2026-12-14 C 案)。 */
+.gauge-corner-tl { top: 0; left: -8px; align-items: flex-start; }
+.gauge-corner-tr { top: 0; right: -8px; align-items: flex-end; text-align: right; }
+.gauge-corner-tl::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.gauge-corner-tr::before { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.gauge-corner-voice-label { display: flex; align-items: center; gap: 8px; font: 900 22px/1 "Rajdhani", "Noto Sans JP", sans-serif; letter-spacing: .12em; color: #dffff7; }
+.gauge-corner-voice-label svg { width: 30px; height: 20px; flex: none; }
+.gauge-corner-voice:active .gauge-corner-voice-label { color: #ffffff; }
