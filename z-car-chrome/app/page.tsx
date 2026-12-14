@@ -2382,6 +2382,31 @@ export default function Home() {
           <em>km/L</em>
         </span>
       </button>
+      {/* 上の二隅: Z ターミナルの声の「もう一度」と「次へ」(俊介さん 2026-12-14 C 案)。鍵を持っている時だけ出す。 */}
+      {ztNormal ? (
+        <>
+          <button type="button" className="gauge-corner gauge-corner-tl gauge-corner-voice" onClick={ztFeed.repeat} aria-label="もう一度">
+            <small>VOICE · もう一度</small>
+            <span className="gauge-corner-voice-label">
+              <svg viewBox="0 0 30 20" aria-hidden="true">
+                <rect x="0.5" y="2" width="2.5" height="16" fill="currentColor" />
+                <path d="M15 2L4 10L15 18Z M28 2L17 10L28 18Z" fill="currentColor" />
+              </svg>
+              REPEAT
+            </span>
+          </button>
+          <button type="button" className="gauge-corner gauge-corner-tr gauge-corner-voice" onClick={ztFeed.skip} aria-label="次へ">
+            <small>VOICE · 次へ</small>
+            <span className="gauge-corner-voice-label">
+              SKIP
+              <svg viewBox="0 0 30 20" aria-hidden="true">
+                <path d="M2 2L13 10L2 18Z M15 2L26 10L15 18Z" fill="currentColor" />
+                <rect x="27" y="2" width="2.5" height="16" fill="currentColor" />
+              </svg>
+            </span>
+          </button>
+        </>
+      ) : null}
     </div>
   );
   // ORBIT NAVI の輪と文字に渡す値(北の印は地図と同じ角度で回す)。
