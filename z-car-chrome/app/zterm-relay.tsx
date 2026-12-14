@@ -669,3 +669,24 @@ export function ZtermNeonRing({ feed, windowRef }: { feed: ZtermFeed; windowRef:
     </div>
   );
 }
+
+/**
+ * ノーマルの右の柱(水温の欄)に出す、「いま話している人」の大きな札(俊介さん 2026-12-14「大きくドーンと」)。
+ * 上の帯の小さな札のかわり。色は Z ターミナルと同じ人の色(テーマの色変えは CSS で打ち消す)。
+ */
+export function ZtermSpeakerCard({ feed }: { feed: ZtermFeed }) {
+  const { say } = feed;
+  if (!say) return null;
+  const who = say.who || "Z";
+  const tag = NORMAL_TAG[who];
+  return (
+    <article className="green-obd-card zt-speaker-card" data-who={who} aria-live="polite">
+      <small>NOW SPEAKING</small>
+      <p>
+        <b className="ms-ja">{who}</b>
+        <span className="ms-ja">が話しています</span>
+      </p>
+      <span>{tag ? `${tag} · ` : ""}{say.muted ? "TEXT ONLY" : "ON AIR"}</span>
+    </article>
+  );
+}
