@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { CAR_DEVICE_KEY, MIN_SYNC_KEY_LENGTH, readSettings } from "./settings-store";
 
 /**
@@ -601,5 +601,71 @@ export function ZtermNormalChip({ feed }: { feed: ZtermFeed }) {
       <b className="ms-ja">{who}</b>
       <i>SPEAKING</i>
     </span>
+  );
+}
+
+/** 話している人の色(ノーマルの印と同じ)。 */
+const NEON_COLOR: Record<string, string> = {
+  W: "#dfe5ea",
+  Z: "#c8e04a",
+  D: "#ff8a3d",
+  Y: "#b48cf2",
+  X: "#62aaf2",
+  隼: "#19e3d2",
+  B: "#b4bac0",
+};
+/** 丸い地図の窓の半径に対する、メーターの外の縁の半径の割合。 */
+const NEON_RING_SCALE = 1.435;
+
+/**
+ * ノーマル(近未来)のメーターの外の縁を、ネオン管のように、いま話している人の色で光らせる
+ * (俊介さん 2026-12-14「ネオンの LED の看板のチューブみたいに、リング全体が喋っている人と連動して光る」)。
+ * 席に分けない・色を混ぜない。誰も話していない時は出さない。点滅させない。
+ * テーマの色変え(filter)の外から重ねるので、人の色がそのまま出る。
+ */
+export function ZtermNeonRing({ feed, windowRef }: { feed: ZtermFeed; windowRef: RefObject<HTMLElement | null> }) {
+  const layerRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ cx: number; cy: number; r: number } | null>(null);
+  const who = feed.say ? feed.say.who || "Z" : null;
+  useEffect(() => {
+    const layer = layerRef.current;
+    const map = windowRef.current;
+    if (!who || !layer || !map || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const base = layer.getBoundingClientRect();
+      const rect = map.getBoundingClientRect();
+      const half = rect.width / 2;
+      const next = {
+        cx: Math.round(rect.left - base.left + half),
+        cy: Math.round(rect.top - base.top + half),
+        r: Math.round(half * NEON_RING_SCALE),
+      };
+      setBox((current) => (current && current.cx === next.cx && current.cy === next.cy && current.r === next.r ? current : next));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(layer);
+    observer.observe(map);
+    return () => observer.disconnect();
+  }, [windowRef, who]);
+  if (!who) return null;
+  const color = NEON_COLOR[who] ?? NEON_COLOR.Z;
+  return (
+    <div ref={layerRef} className="zt-neon" data-who={who} aria-hidden="true">
+      {box ? (
+        <svg className="zt-neon-ring" style={{ left: box.cx - box.r - 40, top: box.cy - box.r - 40 }} width={box.r * 2 + 80} height={box.r * 2 + 80}>
+          <defs>
+            <filter id="zt-neon-wide" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+            <filter id="zt-neon-near" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.2" />
+            </filter>
+          </defs>
+          <circle cx={box.r + 40} cy={box.r + 40} r={box.r} stroke={color} strokeWidth={16} fill="none" opacity={0.55} filter="url(#zt-neon-wide)" />
+          <circle cx={box.r + 40} cy={box.r + 40} r={box.r} stroke={color} strokeWidth={7} fill="none" filter="url(#zt-neon-near)" />
+          <circle cx={box.r + 40} cy={box.r + 40} r={box.r} stroke="#ffffff" strokeWidth={2} fill="none" opacity={0.75} />
+        </svg>
+      ) : null}
+    </div>
   );
 }

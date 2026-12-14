@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ZtermNeonRing,
   ZtermNormalChip,
   ZtermNormalGaugeOverlay,
   ZtermNormalMembers,
@@ -2902,6 +2903,8 @@ export default function Home() {
               </aside>
               </section>
               {/* 出勤日の曜日の札は一旦なし(俊介さん 2026-12-14「今日の曜日だけ光らせる」)。戻すときは WorkdayMarks をここに置く */}
+              {/* 話している人の色のネオン管のリング。人の色が変わらないよう、filter の外から重ねる */}
+              {ztNormal ? <ZtermNeonRing key={`neon-${activeDesign.id}`} feed={ztFeed} windowRef={orbisWindowRef} /> : null}
               {/* オービスと速度取締区間: 丸い地図の縁の輪・距離・制限と速さ・地図の印と区間の線。
                   警告の赤が変わらないよう、filter の外から重ねる */}
               {orbisView || zoneView ? (

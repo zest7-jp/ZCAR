@@ -11638,3 +11638,7 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 .gauge-corner-voice-label { display: flex; align-items: center; gap: 8px; font: 900 22px/1 "Rajdhani", "Noto Sans JP", sans-serif; letter-spacing: .12em; color: #dffff7; }
 .gauge-corner-voice-label svg { width: 30px; height: 20px; flex: none; }
 .gauge-corner-voice:active .gauge-corner-voice-label { color: #ffffff; }
+
+/* ノーマル：話している人の色のネオン管のリング(2026-12-14)。 */
+.zt-neon { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.zt-neon-ring { position: absolute; overflow: visible; }
