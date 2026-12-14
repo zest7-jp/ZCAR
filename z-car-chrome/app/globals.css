@@ -11642,3 +11642,20 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 /* ノーマル：話している人の色のネオン管のリング(2026-12-14)。 */
 .zt-neon { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .zt-neon-ring { position: absolute; overflow: visible; }
+
+/* ノーマル：MEMBERS の人の色を、テーマの色変え(filter)の前に逆向きに回しておき、
+   Z ターミナルと同じ色で見えるようにする(2026-12-14 隼さんがピンクに見えた)。
+   色変え = hue-rotate(a) saturate(s) なので、逆は saturate(1/s) hue-rotate(-a)。シルバーは色を抜くので戻せない。 */
+#app.is-fullscreen { --zt-unfilter: saturate(.885) hue-rotate(-48deg); }
+#app.meter-theme-eva.is-fullscreen { --zt-unfilter: saturate(.833) hue-rotate(90deg); }
+#app.is-fullscreen.zt-blue { --zt-unfilter: saturate(.588) hue-rotate(-105deg); }
+#app.is-fullscreen.zt-violet { --zt-unfilter: saturate(.625) hue-rotate(-140deg); }
+#app.is-fullscreen.zt-pink { --zt-unfilter: saturate(.625) hue-rotate(157deg); }
+#app.is-fullscreen.zt-red { --zt-unfilter: saturate(.385) hue-rotate(125deg); }
+#app.is-fullscreen.zt-classic { --zt-unfilter: saturate(.952); }
+#app.is-fullscreen.zt-silver { --zt-unfilter: none; }
+.performance-cluster .zt-normal-members li b,
+.performance-cluster .zt-normal-members li span i[data-lit],
+.performance-cluster .zt-normal-members li em,
+.performance-cluster .zt-normal-overlay [data-who],
+.performance-cluster .zt-normal-chip { filter: var(--zt-unfilter, none); }
