@@ -40,6 +40,11 @@ const MIN_PUT_GAP_MS = 300;
 const WRAP_KEEP_MS = 1800000;
 /** 預けておける短い番号の数。 */
 const MAX_CODES = 10;
+/** B さんへの頼み(スマホから): 置ける数・1 つの長さ・続けて置ける間隔・持っておく長さ。 */
+const ASK_MAX = 3;
+const ASK_TEXT = 200;
+const ASK_GAP_MS = 5000;
+const ASK_KEEP_MS = 600000;
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -155,6 +160,34 @@ if ($method === 'POST' && $id === '') {
     if (!is_file("$dir/$settingsHash.json")) {
         fail(403, 'not paired');
     }
+    // --- 1'''. B さんに行き先を頼む(スマホから。合言葉でつないであるスマホだけ・俊介さん 2026-12-16「A」) ---
+    //      {"key":"同期の合言葉","ask":"行き先の言葉"}  ->  {"ok":true} / 409 受信機がまだ無い / 429 続けすぎ
+    //   この合言葉の受信機(車の受け口)に、言葉を 1 つ置く。家の PC の zcar-ask.js が取りに来て、ナビ係(B)に渡す。
+    //   置けるのは ASK_MAX 個・ASK_TEXT 字まで・ASK_KEEP_MS で消える。中身は家の PC が取ると消える。
+    $ask = is_array($body) && is_string($body['ask'] ?? null) ? trim($body['ask']) : null;
+    if ($ask !== null) {
+        $askText = mb_substr(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $ask) ?? '', 0, ASK_TEXT);
+        if ($askText === '') {
+            fail(400, 'empty');
+        }
+        $receiver = is_file("$dir/$settingsHash.zterm") ? trim((string) file_get_contents("$dir/$settingsHash.zterm")) : '';
+        if (!preg_match('/^[0-9a-f]{64}$/', $receiver) || !is_file("$dir/zterm-$receiver.meta")) {
+            fail(409, 'no receiver');
+        }
+        $askFile = "$dir/zterm-$receiver.ask";
+        $list = is_file($askFile) ? json_decode((string) file_get_contents($askFile), true) : [];
+        $list = array_values(array_filter(is_array($list) ? $list : [], fn($a) => is_array($a) && $now - (int) ($a['t'] ?? 0) < ASK_KEEP_MS));
+        $lastAsk = $list === [] ? 0 : (int) end($list)['t'];
+        if (count($list) >= ASK_MAX || $now - $lastAsk < ASK_GAP_MS) {
+            fail(429, 'too many');
+        }
+        $list[] = ['t' => $now, 'text' => $askText];
+        $encodedAsks = json_encode($list, JSON_UNESCAPED_UNICODE);
+        if ($encodedAsks === false || !writeAtomic($askFile, $encodedAsks)) {
+            fail(500, 'could not save');
+        }
+        done([]);
+    }
     // --- 1'. 鍵をわたす(スマホが預け、車載機が受け取る。中身は合言葉で暗号にしてある) ---
     $wrapFile = "$dir/$settingsHash.zrw";
     if ($wrap !== null) {
@@ -258,6 +291,14 @@ if ($method === 'POST') {
 // --- 3. 取る(車から) ---
 if ($method !== 'GET') {
     fail(405, 'GET or POST only');
+}
+// --- 3'. B さんへの頼みを取る(家の PC の zcar-ask.js から): zterm.php?id=受け口の名前&asks=1 -> {"ok":true,"asks":[{"t":…,"text":"…"}]} 取ると消える ---
+if (isset($_GET['asks'])) {
+    $askFile = "$dir/zterm-$id.ask";
+    $list = is_file($askFile) ? json_decode((string) file_get_contents($askFile), true) : [];
+    @unlink($askFile);
+    $list = array_values(array_filter(is_array($list) ? $list : [], fn($a) => is_array($a) && $now - (int) ($a['t'] ?? 0) < ASK_KEEP_MS));
+    done(['asks' => $list]);
 }
 $since = isset($_GET['since']) && preg_match('/^-?\d{1,16}$/', (string) $_GET['since']) ? (int) $_GET['since'] : -1;
 if ($since < 0) {

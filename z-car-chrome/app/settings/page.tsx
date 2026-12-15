@@ -63,6 +63,7 @@ import { StarMark } from "../star-mark";
 import { CarLocationPanel } from "./car-location";
 import { OrbisPanel } from "./orbis-panel";
 import { ZonePanel } from "./zone-panel";
+import { AskB } from "./ask-b";
 import { parseFuelLog, toFuelEntries } from "./fuel-import";
 import { VehiclePanel } from "./vehicle-info";
 
@@ -1266,6 +1267,8 @@ export default function PhoneSettingsPage() {
               行を押すとメニュー。<b>カーナビタイム</b>や<b>Google マップ</b>で開けます。
             </p>
           )}
+          {/* B に頼む: 言葉を送ると、家の PC のナビ係(B)が調べて★に入れる(俊介さん 2026-12-16「A」)。車とつないである時だけ。 */}
+          {!sorting && linked ? <AskB syncKey={draft.syncKey.trim()} /> : null}
           {!sorting && onceChoice ? (
             <div className="zr-once" role="group" aria-label="今回だけの行き先">
               <p className="zr-once-head">

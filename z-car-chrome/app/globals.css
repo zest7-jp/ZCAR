@@ -11887,3 +11887,50 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 .dest-card.is-hud .dest-go small { font: 700 10px/1 "SFMono-Regular", Consolas, monospace; letter-spacing: .25em; opacity: .85; }
 .dest-card.is-hud .dest-go b { max-width: 100%; overflow: hidden; font-size: 16px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
 .dest-card.is-hud .dest-go:disabled { opacity: .45; cursor: default; }
+
+/* スマホの目的地タブ「B に頼む」(俊介さん 2026-12-16「A」)。今の画面の色(--zr-*)にそろえ、欄を 1 つ足すだけ。光らせない。 */
+.zr-ask {
+  margin: 2px 0 14px;
+  padding: 10px 12px 10px;
+  border: 1px solid var(--zr-line, rgba(255, 255, 255, .14));
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .03);
+}
+.zr-ask-head { display: flex; align-items: baseline; gap: 9px; margin: 0 2px 8px; }
+.zr-ask-head small {
+  color: var(--zr-accent-strong);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+.zr-ask-head b { font-size: 15px; font-weight: 900; }
+.zr-ask-row { display: flex; gap: 8px; }
+.zr-ask-row input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--zr-line, rgba(255, 255, 255, .18));
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .3);
+  color: inherit;
+  font-size: 16px;
+}
+.zr-ask-row button {
+  flex: none;
+  min-width: 72px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--zr-accent-strong);
+  color: #04120b;
+  font-size: 15px;
+  font-weight: 900;
+}
+.zr-ask-row button:disabled { opacity: .4; }
+.zr-ask-note { margin: 8px 2px 0; color: var(--zr-muted); font-size: 12px; line-height: 1.5; }
+.zr-ask-note.is-sent { color: var(--zr-accent-strong); }
+.zr-ask-note.is-no-receiver,
+.zr-ask-note.is-busy,
+.zr-ask-note.is-error { color: #ffb4a8; }
