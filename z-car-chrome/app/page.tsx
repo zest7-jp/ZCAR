@@ -2075,9 +2075,9 @@ export default function Home() {
     setDestEditKey(null);
   };
 
-  const openDestDialog = () => {
-    // 最近の行き先があれば「最近」から開く(無ければ登録した場所)。
-    setDestMode(recentTrips.length ? "recent" : "pick");
+  const openDestDialog = (mode?: "recent" | "pick") => {
+    // 最近の行き先があれば「最近」から開く(無ければ登録した場所)。右下のボタンからは、選んだ方で開く。
+    setDestMode(mode === "pick" ? "pick" : recentTrips.length ? "recent" : "pick");
     setDestEditKey(null);
     destDialog.current?.showModal();
     // ★の場所が一覧の下のほうにあっても、開いたときに見えるようにする。
@@ -2623,7 +2623,34 @@ export default function Home() {
           <main className="fullscreen-obd future-obd" aria-label="CARISTA OBD2 vehicle monitor">
               <section className="performance-cluster green-nav-cluster zt-track" style={greenCockpitStyle}>
                 {/* 右下に Google マップの小窓(ナビ中にアプリが浮かせて出す)が重なる所。その外周ぎりぎりに線を引いて、地図がここにはまっているように見せる(俊介さん 2026-12-14)。 */}
-                <i className="zt-pip-bay" aria-hidden="true" />
+                {/* 右下の 3 段のナビのボタン(俊介さん 2026-12-15「3段のボタン」「B」)。地図の小窓が出ると、その下にかくれる。
+                    START は今までと同じ働き(★の行き先で Google マップのナビを始める)。 */}
+                <div className="zt-pip-bay">
+                  <button
+                    type="button"
+                    className="zt-bay-btn is-go"
+                    onClick={() => startNavigation?.()}
+                    disabled={!navTarget}
+                    aria-label={navTarget ? `${navTarget.label} へのナビをGoogleマップで開始する` : "目的地が設定されていません"}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 21.5s6.6-6.1 6.6-10.7a6.6 6.6 0 1 0-13.2 0c0 4.6 6.6 10.7 6.6 10.7z" />
+                      <circle cx="12" cy="10.6" r="2.4" />
+                    </svg>
+                    <span>
+                      <small>{navTarget?.once ? "START · 今回だけ" : "START · ナビ開始"}</small>
+                      <b>{navTarget ? navTarget.label : "行き先なし"}</b>
+                    </span>
+                  </button>
+                  <button type="button" className="zt-bay-btn" onClick={() => openDestDialog("pick")}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h7" /></svg>
+                    <span><small>CHANGE</small><b>行き先を選ぶ</b></span>
+                  </button>
+                  <button type="button" className="zt-bay-btn" onClick={() => openDestDialog("recent")}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3 2" /></svg>
+                    <span><small>RECENT</small><b>最近の行き先</b></span>
+                  </button>
+                </div>
               <aside className="performance-side performance-left green-instrument-rail">
                 <article className={`performance-date solar-clock-card ${weather?.isDay ? "day" : "night"}`}>
                   {/* 日の出・日の入りの弧はカードのいちばん上。日付と時計は下にまとめる。 */}
@@ -2873,7 +2900,7 @@ export default function Home() {
                 </article>
                 {/* 目的地を選ぶ・直す。★の場所が下の START の行き先になる。 */}
                 <div className="green-rail-actions">
-                  <button type="button" className="green-rail-action" onClick={openDestDialog}>
+                  <button type="button" className="green-rail-action" onClick={() => openDestDialog()}>
                     <small>CHANGE</small>
                     <b>DEST</b>
                   </button>
