@@ -11721,3 +11721,58 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 .zt-speaker-card p span { color: var(--zt); font-size: 15px; font-weight: 800; white-space: nowrap; }
 /* メーターの弧と名前も、人の色のまま見えるように(テーマの色変えを打ち消す)。 */
 .performance-cluster .zt-normal-overlay { filter: var(--zt-unfilter, none); }
+
+/* ノーマル：右下の 3 段のナビのボタン(俊介さん 2026-12-15「3段のボタン」「枠だけだとカッコ悪い」「B」)。
+   地図の小窓(ナビ中)が出ると、その下にかくれる。だからナビの前に使う物だけ: START(大きく)・行き先を選ぶ・最近の行き先。
+   右の列の DEST と START は、ここへ移したので出さない。右の列の下は、この枠のぶん空ける(電圧の字に線がかからないように)。 */
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel .green-rail-actions,
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel .green-navi-card { display: none; }
+#app.is-fullscreen .green-nav-cluster.zt-track .zt-pip-bay {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-sizing: border-box;
+  padding: 12px 30px 12px 11px;
+}
+#app.is-fullscreen .green-nav-cluster.zt-track .zt-pip-bay::after { content: "NAVI"; }
+.zt-bay-btn {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border: 1.5px solid rgba(55, 236, 82, .55);
+  background: rgba(6, 26, 12, .92);
+  color: #e6fbe9;
+  font-family: inherit;
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+  -webkit-tap-highlight-color: transparent;
+}
+.zt-bay-btn svg { flex: none; width: 22px; height: 22px; fill: none; stroke: #7ff59a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zt-bay-btn span { min-width: 0; display: grid; gap: 3px; }
+.zt-bay-btn small { color: #6fcf80; font: 900 7.5px/1 "SFMono-Regular", Consolas, monospace; letter-spacing: .18em; white-space: nowrap; }
+.zt-bay-btn b { font-size: 14px; font-weight: 800; line-height: 1.15; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zt-bay-btn.is-go { flex-grow: 1.7; background: #1aa53a; border-color: #8dffa6; color: #fff; }
+.zt-bay-btn.is-go svg { stroke: #fff; width: 25px; height: 25px; }
+.zt-bay-btn.is-go small { color: #dcffe3; }
+.zt-bay-btn.is-go b { font-size: 16px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.zt-bay-btn:active { filter: brightness(1.25); }
+.zt-bay-btn:disabled { opacity: .45; cursor: default; }
+/* 右の列は、下の 3 段のボタンの枠(上はし: 列の下から 225px くらい)より上に収める。水温と電圧は横に 2 つ並べる。
+   話している間の「話している人の札」は横いっぱい(その間、電圧は出さない)。 */
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1.25fr .8fr 1fr;
+  align-content: stretch;
+  padding-bottom: 236px;
+}
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel > .green-range-card,
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel > .green-speed-card,
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel > .zt-speaker-card { grid-column: 1 / -1; min-height: 0; }
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel > .zt-speaker-card + .green-obd-card { display: none; }
+#app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel > .green-obd-card { min-width: 0; min-height: 0; }
