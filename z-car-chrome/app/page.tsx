@@ -3233,8 +3233,12 @@ export default function Home() {
       </dialog>
 
       <dialog ref={destDialog}>
-        <div className="dialog-card dest-card">
-          <h2>目的地</h2>
+        {/* ノーマルの時は、メーターと同じ HUD の形(角を切った枠・番号つきの行・下に START)。俊介さん 2026-12-16「A」 */}
+        <div className={`dialog-card dest-card${isFuture ? " is-hud" : ""}`}>
+          <h2>
+            {isFuture ? "行き先" : "目的地"}
+            {isFuture ? <small>DESTINATION</small> : null}
+          </h2>
           <div className="dest-tabs is-three">
             <button
               type="button"
@@ -3446,6 +3450,21 @@ export default function Home() {
               </span>
             </button>
             <button onClick={closeDestDialog}>閉じる</button>
+            {isFuture ? (
+              <button
+                type="button"
+                className="dest-go"
+                disabled={!navTarget}
+                onClick={() => {
+                  closeDestDialog();
+                  startNavigation?.();
+                }}
+                aria-label={navTarget ? `${navTarget.label} へのナビをGoogleマップで開始する` : "目的地が設定されていません"}
+              >
+                <small>START</small>
+                <b>{navTarget ? navTarget.label : "行き先なし"}</b>
+              </button>
+            ) : null}
           </div>
         </div>
       </dialog>

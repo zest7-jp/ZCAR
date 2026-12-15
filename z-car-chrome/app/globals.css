@@ -11776,3 +11776,114 @@ main.zr[data-style="cyber"] .zr-add.is-zone { border-image: url("data:image/svg+
 #app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel > .zt-speaker-card { grid-column: 1 / -1; min-height: 0; }
 #app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel > .zt-speaker-card + .green-obd-card { display: none; }
 #app.is-fullscreen .green-nav-cluster.zt-track .green-drive-panel > .green-obd-card { min-width: 0; min-height: 0; }
+
+/* ------------------------------------------------------------------
+   ノーマルの時の「行き先を選ぶ」: メーターと同じ HUD の形(俊介さん 2026-12-16「A」)。
+   角を切った青い枠(色はいまの配色の --zt-accent)・下線のタブ・左に番号と色の線のある行・
+   下は PHONE LINK/閉じる/START の 3 つ。光らせない。
+   ------------------------------------------------------------------ */
+.dest-card.is-hud {
+  --hud: var(--zt-accent, #3d91ff);
+  --hud-rgb: var(--zt-rgb, 61, 145, 255);
+  width: min(720px, 92vw);
+  padding: 20px 26px 22px;
+  border: 1.5px solid var(--hud);
+  border-radius: 0;
+  background: rgba(3, 10, 26, .97);
+  box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+}
+.dest-card.is-hud h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(var(--hud-rgb), .3);
+  font-size: 20px;
+}
+.dest-card.is-hud h2 small {
+  color: var(--hud);
+  font: 700 10px/1 "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .3em;
+}
+.dest-card.is-hud .dest-tabs { gap: 0; margin-bottom: 12px; }
+.dest-card.is-hud .dest-tabs button {
+  border: 0;
+  border-bottom: 2px solid rgba(var(--hud-rgb), .25);
+  border-radius: 0;
+  background: transparent;
+  color: #7f9bc7;
+  box-shadow: none;
+}
+.dest-card.is-hud .dest-tabs button.is-active {
+  border-bottom-color: var(--hud);
+  background: linear-gradient(0deg, rgba(var(--hud-rgb), .18), transparent);
+  color: #fff;
+}
+/* 行: 左に色の線と 01・02… の番号(CSS の数え上げ・ボタンの働きは変えない)。 */
+.dest-card.is-hud .dest-choices { counter-reset: dest; gap: 6px; max-height: 50vh; }
+.dest-card.is-hud .dest-choices button {
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-left: 3px solid rgba(var(--hud-rgb), .3);
+  border-radius: 0;
+  background: rgba(var(--hud-rgb), .07);
+}
+.dest-card.is-hud .dest-choices button::before {
+  counter-increment: dest;
+  content: counter(dest, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--hud);
+  font: 700 12px/1 "SFMono-Regular", Consolas, monospace;
+  letter-spacing: .12em;
+}
+.dest-card.is-hud .dest-choices.is-pick button { grid-template-columns: 30px 22px minmax(0, 1fr); }
+.dest-card.is-hud .dest-choices.is-recent button { grid-template-columns: 30px 20px minmax(0, 1fr); }
+.dest-card.is-hud .dest-choices button.is-active {
+  border-left-color: var(--hud);
+  background: rgba(var(--hud-rgb), .18);
+}
+.dest-card.is-hud .dest-choices button.is-active b { color: #fff; }
+.dest-card.is-hud .dest-choices button small { color: #8ea6c9; }
+.dest-card.is-hud .star-mark.is-filled { fill: var(--hud); stroke: var(--hud); filter: none; }
+.dest-card.is-hud .dest-choices button.is-active .recent-mark { stroke: var(--hud); filter: none; }
+.dest-card.is-hud .dest-choices button.dest-add { border: 1px dashed rgba(var(--hud-rgb), .5); border-left-width: 3px; background: transparent; }
+.dest-card.is-hud .dest-choices button.dest-add::before { content: "+"; counter-increment: none; }
+.dest-card.is-hud .dest-choices button.dest-add b { color: var(--hud); }
+/* 下の 3 つ: PHONE LINK/閉じる/START(START は★の行き先でナビを始める。右下の START と同じ働き)。 */
+.dest-card.is-hud .dest-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.dest-card.is-hud .dest-actions > button {
+  min-height: 52px;
+  border: 1.5px solid rgba(var(--hud-rgb), .35);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dest-card.is-hud .dest-pair-button svg { stroke: var(--hud); filter: none; }
+.dest-card.is-hud .dest-pair-button svg .is-fill { fill: var(--hud); }
+.dest-card.is-hud .dest-pair-button b { text-shadow: none; }
+.dest-card.is-hud .dest-go {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 3px;
+  padding: 6px 16px;
+  border-color: var(--hud) !important;
+  background: var(--hud) !important;
+  color: #fff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dest-card.is-hud .dest-go small { font: 700 10px/1 "SFMono-Regular", Consolas, monospace; letter-spacing: .25em; opacity: .85; }
+.dest-card.is-hud .dest-go b { max-width: 100%; overflow: hidden; font-size: 16px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.dest-card.is-hud .dest-go:disabled { opacity: .45; cursor: default; }
