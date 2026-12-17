@@ -1365,7 +1365,7 @@ export function CarLocationPanel({
       {park ? (
         <p className="zr-note">
           {phoneInCar ? "この iPhone の GPS で車の位置を動かしています。" : null}
-          {carOn ? `登録した場所は、目的地として車の ${look === "future" ? "DEST" : "LIST"} から選べます。` : null}
+          {carOn ? `登録した場所は、目的地として車の ${look === "future" ? "「行き先を選ぶ」" : "DEST"} から選べます。` : null}
           {status === "lost"
             ? "車から場所が届いていません(CarPlay の画面にした・電波が届かないなど)。車の Z CAR の画面に戻るか、CarPlay が切れて iPhone から停めた場所が届くと、元の表示に戻ります。"
             : null}
