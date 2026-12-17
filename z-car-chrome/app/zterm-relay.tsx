@@ -569,7 +569,7 @@ export function ZtermNormalMembers({ feed }: { feed: ZtermFeed }) {
 }
 
 /**
- * ノーマルのまん中のメーターに重ねる印: 話している人の色の弧(外の輪)・輪の下の名前・下の 1 行の言葉。
+ * ノーマルのまん中のメーターに重ねる印: 話している人の色の弧(外の輪)・丸の中いっぱいの返事の窓。
  * 話していない時は何も出さない。押しても何も起きない(下の地図やボタンの邪魔をしない)。
  */
 export function ZtermNormalGaugeOverlay({ feed }: { feed: ZtermFeed }) {
@@ -582,9 +582,12 @@ export function ZtermNormalGaugeOverlay({ feed }: { feed: ZtermFeed }) {
         <circle className="zt-normal-arc" cx="50" cy="50" r="49" pathLength="100" />
         <circle className="zt-normal-dots" cx="50" cy="50" r="49" pathLength="100" />
       </svg>
-      <span className="zt-normal-name ms-ja">{who}{NORMAL_TAG[who] && who !== "B" ? ` · ${NORMAL_TAG[who]}` : ""}</span>
+      {/* 丸の中いっぱいの窓に、返事の文を大きく出す(俊介さん 2026-12-17・見本 B)。上の行に「だれ · 担当 · ON AIR」 */}
       <p className="zt-normal-say">
-        <b className="ms-ja">{who}</b>
+        <b className="ms-ja">
+          {who}
+          <small>{NORMAL_TAG[who] && who !== "B" ? ` · ${NORMAL_TAG[who]}` : ""} · {say.muted ? "TEXT ONLY" : "ON AIR"}</small>
+        </b>
         <span className="ms-ja">{say.text || (say.muted ? "TEXT ONLY" : "")}</span>
       </p>
     </div>
