@@ -4,18 +4,20 @@ import { useState } from "react";
 import { SegNumber } from "../meter-styles";
 import { isDateKey, type FuelEntry, type MeterStyle } from "../settings-store";
 
-/** オイル交換の目安(どちらか早いほう)。 */
-const OIL_INTERVAL_KM = 3000;
-const OIL_INTERVAL_MONTHS = 3;
+/** オイル交換の目安(距離だけ)。この距離までに替える。 */
+const OIL_INTERVAL_KM = 3500;
+/** この距離を走ったら「そろそろ」と知らせる(数字の色を変える)。 */
+const OIL_NOTICE_KM = 3000;
 /** 車検の満了日がこれより近づいたら、数字の色を変える(日)。 */
 const INSPECTION_SOON_DAYS = 30;
-/** オイル交換の目安の、この割合を過ぎたら数字の色を変える。 */
-const OIL_SOON_RATIO = 0.9;
 /** オイルのコンディション。交換からの距離が1つ目の区切りまでは HIGH(最高)、2つ目までは MID(普通)、その先は LOW(低下)(km)。 */
 const OIL_CONDITIONS = ["HIGH", "MID", "LOW"] as const;
 const OIL_CONDITION_LIMITS_KM = [1000, 2000];
 /** 光るメモリの数(オイル交換までの残り・車検までの残り)。 */
 const BAR_STEPS = 15;
+/** オイルの種類・フィルターの型番の長さ(サーバー側と同じ)。 */
+const OIL_TEXT_MAX = 60;
+const OIL_MEMO_MAX = 120;
 /** 車検の間隔(日)。車検のメモリは2年のうちの残りを出す。 */
 const INSPECTION_CYCLE_DAYS = 730;
 /** 燃費の棒グラフ: 最近の何回分を出すか、1本を何段にするか(いちばん下の km/L から 1km/L ずつ)。 */
@@ -28,9 +30,18 @@ export type VehicleRecord = {
   carId: string;
   inspectionDue: string;
   oilChangedOn: string;
+  /** 入れたオイルの種類(自由に書く。空でもよい)。 */
+  oilType: string;
+  /** 最後に替えたオイルフィルターの型番と、その日(替えていなければ空)。 */
+  oilFilter: string;
+  oilFilterOn: string;
+  /** オイル交換のメモ(「次はフィルターも替える」など。空でもよい)。 */
+  oilMemo: string;
   fuelEntries: FuelEntry[];
 };
-export type VehicleDates = Partial<Pick<VehicleRecord, "inspectionDue" | "oilChangedOn">>;
+export type VehicleDates = Partial<
+  Pick<VehicleRecord, "inspectionDue" | "oilChangedOn" | "oilType" | "oilFilter" | "oilFilterOn" | "oilMemo">
+>;
 
 /** 数字の色。ok: まだ先 / soon: 近い / over: 過ぎた / info: 給油 / none: 未登録。 */
 type Tone = "ok" | "soon" | "over" | "info" | "none";
@@ -55,10 +66,6 @@ const dayNumber = (day: string) =>
   Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10))) / 86_400_000;
 /** from から to まで何日か(to が前なら負)。 */
 const daysBetween = (from: string, to: string) => Math.round(dayNumber(to) - dayNumber(from));
-const addMonths = (day: string, months: number) =>
-  new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1 + months, Number(day.slice(8, 10))))
-    .toISOString()
-    .slice(0, 10);
 /** 2027.03.15 */
 const dotted = (day: string) => day.replace(/-/g, ".");
 /** 今年なら 10.20、ほかの年なら 2025.10.20。 */
@@ -100,21 +107,14 @@ const vehicleStatus = (record: VehicleRecord, today: string) => {
   if (!record.oilChangedOn) {
     oil = text("未登録", "none");
   } else {
-    const due = addMonths(record.oilChangedOn, OIL_INTERVAL_MONTHS);
-    const passed = Math.max(0, daysBetween(record.oilChangedOn, today));
     const kmLeft = Math.round(OIL_INTERVAL_KM - driven);
-    const daysLeft = daysBetween(today, due);
-    const kmRatio = driven / OIL_INTERVAL_KM;
-    const timeRatio = passed / daysBetween(record.oilChangedOn, due);
-    const tone = Math.max(kmRatio, timeRatio) >= OIL_SOON_RATIO ? "soon" : "ok";
-    oilLife = Math.min(1, Math.max(0, 1 - Math.max(kmRatio, timeRatio)));
-    // 距離と日にちの、目安に近いほうを出す。
+    // 知らせる距離を過ぎたら色を変える。日にちでは数えない。
+    const tone = driven >= OIL_NOTICE_KM ? "soon" : "ok";
+    oilLife = Math.min(1, Math.max(0, 1 - driven / OIL_INTERVAL_KM));
     oil =
-      kmLeft <= 0 || daysLeft <= 0
+      kmLeft <= 0
         ? { ...text("交換の時期", "over"), short: "交換時期" }
-        : kmRatio >= timeRatio
-          ? { value: String(kmLeft), unit: "km", digits: true, short: `${number(kmLeft)}km`, tone }
-          : { value: String(daysLeft), unit: "日", digits: true, short: `${daysLeft}日`, tone };
+        : { value: String(kmLeft), unit: "km", digits: true, short: `${number(kmLeft)}km`, tone };
   }
 
   const latest = [...record.fuelEntries].sort(
@@ -290,6 +290,9 @@ type DetailsProps = {
 function VehicleDetails({ record, look, onSave, onOpenFuel, note = true }: DetailsProps & { note?: boolean }) {
   const [editing, setEditing] = useState<"inspection" | "oil" | null>(null);
   const [draft, setDraft] = useState("");
+  const [oilType, setOilType] = useState("");
+  const [oilFilter, setOilFilter] = useState("");
+  const [oilMemo, setOilMemo] = useState("");
   const today = japanToday();
   const status = vehicleStatus(record, today);
   const current = editing === "inspection" ? record.inspectionDue : editing === "oil" ? record.oilChangedOn : "";
@@ -302,9 +305,27 @@ function VehicleDetails({ record, look, onSave, onOpenFuel, note = true }: Detai
     setEditing(id);
     // オイルは替えたその日に入れることが多いので、未登録なら今日から選べるようにする。
     setDraft((id === "inspection" ? record.inspectionDue : record.oilChangedOn) || (id === "oil" ? today : ""));
+    // 種類は前と同じことが多いので、前の字を入れておく。フィルターは替えた時だけ書くので、空から。
+    setOilType(record.oilType);
+    setOilFilter("");
+    setOilMemo(record.oilMemo);
   };
   const save = (day: string) => {
-    onSave(editing === "inspection" ? { inspectionDue: day } : { oilChangedOn: day });
+    if (editing === "inspection") {
+      onSave({ inspectionDue: day });
+    } else if (!day) {
+      // 消す: オイルの記録をぜんぶ未登録に戻す。
+      onSave({ oilChangedOn: "", oilType: "", oilFilter: "", oilFilterOn: "", oilMemo: "" });
+    } else {
+      const filter = oilFilter.trim().slice(0, OIL_TEXT_MAX);
+      // フィルターの型番が空なら「替えていない」。前に替えた時の型番と日は、そのまま残す。
+      onSave({
+        oilChangedOn: day,
+        oilType: oilType.trim().slice(0, OIL_TEXT_MAX),
+        oilMemo: oilMemo.trim().slice(0, OIL_MEMO_MAX),
+        ...(filter ? { oilFilter: filter, oilFilterOn: day } : {}),
+      });
+    }
     setEditing(null);
   };
   const latest = status.latest;
@@ -378,6 +399,25 @@ function VehicleDetails({ record, look, onSave, onOpenFuel, note = true }: Detai
                 前回 {dotted(record.oilChangedOn)}
                 <br />
                 交換から約{number(status.driven)}km
+                {record.oilType ? (
+                  <>
+                    <br />
+                    {record.oilType}
+                  </>
+                ) : null}
+                {record.oilFilter ? (
+                  <>
+                    <br />
+                    フィルター {record.oilFilter}
+                    {record.oilFilterOn ? `(${dotted(record.oilFilterOn)} に交換)` : ""}
+                  </>
+                ) : null}
+                {record.oilMemo ? (
+                  <>
+                    <br />
+                    メモ: {record.oilMemo}
+                  </>
+                ) : null}
               </>
             ) : (
               "押して前回の交換日を入れてください"
@@ -412,11 +452,50 @@ function VehicleDetails({ record, look, onSave, onOpenFuel, note = true }: Detai
           }}
         >
           <label className="zr-field zr-field-wide">
-            <span>{editing === "inspection" ? "車検の満了日(車検証に書いてある日)" : "前回オイルを替えた日"}</span>
+            <span>{editing === "inspection" ? "車検の満了日(車検証に書いてある日)" : "交換した日"}</span>
             <div>
               <input type="date" value={draft} onChange={(event) => setDraft(event.target.value)} />
             </div>
           </label>
+          {editing === "oil" ? (
+            <>
+              <label className="zr-field zr-field-wide">
+                <span>オイルの種類</span>
+                <div>
+                  <input
+                    type="text"
+                    value={oilType}
+                    maxLength={OIL_TEXT_MAX}
+                    onChange={(event) => setOilType(event.target.value)}
+                  />
+                </div>
+              </label>
+              <label className="zr-field zr-field-wide">
+                <span>フィルターの型番(替えていない時は空)</span>
+                <div>
+                  <input
+                    type="text"
+                    value={oilFilter}
+                    maxLength={OIL_TEXT_MAX}
+                    placeholder="空=替えていない"
+                    onChange={(event) => setOilFilter(event.target.value)}
+                  />
+                </div>
+              </label>
+              <label className="zr-field zr-field-wide">
+                <span>メモ(空でもよい)</span>
+                <div>
+                  <input
+                    type="text"
+                    value={oilMemo}
+                    maxLength={OIL_MEMO_MAX}
+                    placeholder="例: 次はフィルターも替える"
+                    onChange={(event) => setOilMemo(event.target.value)}
+                  />
+                </div>
+              </label>
+            </>
+          ) : null}
           <div className="zr-editor-actions">
             <button type="button" className="zr-ghost" onClick={() => (current ? save("") : setEditing(null))}>
               {current ? "消す" : "やめる"}
@@ -429,8 +508,8 @@ function VehicleDetails({ record, look, onSave, onOpenFuel, note = true }: Detai
       ) : null}
       {note ? (
         <p className="zr-note">
-          給油を押すと記録を開きます。オイル交換と車検は、押すと日付を入れられます。オイル交換の目安は{" "}
-          {number(OIL_INTERVAL_KM)}km か {OIL_INTERVAL_MONTHS}か月の早いほうで、距離は給油の記録から数えます。コンディションは交換からの距離で、
+          給油を押すと記録を開きます。オイル交換と車検は、押すと日付を入れられます。オイル交換は、交換から{" "}
+          {number(OIL_NOTICE_KM)}km 走ったら色でお知らせし、{number(OIL_INTERVAL_KM)}km までに替える目安です。距離は給油の記録から数えます。コンディションは交換からの距離で、
           {number(OIL_CONDITION_LIMITS_KM[0])}kmまでは {OIL_CONDITIONS[0]}、{number(OIL_CONDITION_LIMITS_KM[1])}kmまでは{" "}
           {OIL_CONDITIONS[1]}、その先は {OIL_CONDITIONS[2]} です。
         </p>

@@ -1213,6 +1213,10 @@ export default function PhoneSettingsPage() {
               carId: draft.carId,
               inspectionDue: draft.inspectionDue,
               oilChangedOn: draft.oilChangedOn,
+              oilType: draft.oilType,
+              oilFilter: draft.oilFilter,
+              oilFilterOn: draft.oilFilterOn,
+              oilMemo: draft.oilMemo,
               fuelEntries: draft.fuelEntries,
             }}
             onRegister={registerPlace}
@@ -1525,6 +1529,10 @@ export default function PhoneSettingsPage() {
             carId: draft.carId,
             inspectionDue: draft.inspectionDue,
             oilChangedOn: draft.oilChangedOn,
+              oilType: draft.oilType,
+              oilFilter: draft.oilFilter,
+              oilFilterOn: draft.oilFilterOn,
+              oilMemo: draft.oilMemo,
             fuelEntries: draft.fuelEntries,
           }}
           look={draft.meterStyle}

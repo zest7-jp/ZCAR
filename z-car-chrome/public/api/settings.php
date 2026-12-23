@@ -54,6 +54,11 @@ const ALLOWED_FIELDS = [
     // 車検の満了日・前回オイルを替えた日(YYYY-MM-DD。空なら未登録)。
     'inspectionDue' => 10,
     'oilChangedOn'  => 10,
+    // 入れたオイルの種類・最後に替えたフィルターの型番とその日。
+    'oilType'       => 60,
+    'oilFilter'     => 60,
+    'oilFilterOn'   => 10,
+    'oilMemo'       => 120,
 ];
 
 function fail(int $status, string $message): void
@@ -142,7 +147,7 @@ foreach (ALLOWED_FIELDS as $field => $maxLength) {
     $clean[$field] = $value;
 }
 // 車検・オイル交換の日は、日付の形(か空)だけ残す。
-foreach (['inspectionDue', 'oilChangedOn'] as $field) {
+foreach (['inspectionDue', 'oilChangedOn', 'oilFilterOn'] as $field) {
     if (isset($clean[$field]) && $clean[$field] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $clean[$field])) {
         unset($clean[$field]);
     }
