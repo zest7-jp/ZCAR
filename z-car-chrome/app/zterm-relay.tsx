@@ -609,13 +609,13 @@ export function ZtermNormalChip({ feed }: { feed: ZtermFeed }) {
 
 /** 話している人の色(ノーマルの印と同じ)。 */
 const NEON_COLOR: Record<string, string> = {
-  W: "#dfe5ea",
-  Z: "#c8e04a",
+  W: "#f4f7f9",
+  Z: "#f5d83a",
   D: "#ff8a3d",
   Y: "#b48cf2",
-  X: "#62aaf2",
+  X: "#ff4d4d",
   隼: "#19e3d2",
-  B: "#b4bac0",
+  B: "#a3aec8",
 };
 /** 丸い地図の窓の半径に対する、メーターの外の縁の半径の割合。 */
 const NEON_RING_SCALE = 1.435;
