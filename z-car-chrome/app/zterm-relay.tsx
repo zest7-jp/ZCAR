@@ -524,11 +524,11 @@ export function ZtermMemberList({ box, feed }: { box: Box; feed: ZtermFeed }) {
 
 /**
  * ノーマル(近未来)のテーマ用(俊介さん 2026-12-13「AI がそこにいる感じに溶け込ませて」)。
- * 左の列の「世界の時刻」の所に出す、みんなの小さな列。W と Z をいちばん上に、B は NAVI の札つき。
+ * 左の列の「世界の時刻」の所に出す、みんなの小さな列。W と Z をいちばん上に、B はクラウドの B さん(札は CLOUD)。
  * 色は Z ターミナルと同じ(CSS の .zt-normal-*)。光らせない・点滅させない。
  */
 export const ZTERM_NORMAL_ORDER = ["W", "Z", "D", "Y", "X", "隼", "B"];
-const NORMAL_TAG: Record<string, string> = { W: "CODEX", Z: "GAMING2", B: "NAVI" };
+const NORMAL_TAG: Record<string, string> = { W: "CODEX", Z: "GAMING2", B: "CLOUD" };
 const NORMAL_BARS = 8;
 
 export function ZtermNormalMembers({ feed }: { feed: ZtermFeed }) {
@@ -586,7 +586,7 @@ export function ZtermNormalGaugeOverlay({ feed }: { feed: ZtermFeed }) {
       <p className="zt-normal-say">
         <b className="ms-ja">
           {who}
-          <small>{NORMAL_TAG[who] && who !== "B" ? ` · ${NORMAL_TAG[who]}` : ""} · {say.muted ? "TEXT ONLY" : "ON AIR"}</small>
+          <small>{NORMAL_TAG[who] ? ` · ${NORMAL_TAG[who]}` : ""} · {say.muted ? "TEXT ONLY" : "ON AIR"}</small>
         </b>
         <span className="ms-ja">{say.text || (say.muted ? "TEXT ONLY" : "")}</span>
       </p>
