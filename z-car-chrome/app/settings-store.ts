@@ -709,6 +709,12 @@ export type Settings = {
   inspectionDue: string;
   /** 前回オイルを替えた日(YYYY-MM-DD)。空なら未登録。車とスマホで共有する。 */
   oilChangedOn: string;
+  /** 入れたオイルの種類・最後に替えたフィルターの型番とその日。空なら未登録。車とスマホで共有する。 */
+  oilType: string;
+  oilFilter: string;
+  oilFilterOn: string;
+  /** オイル交換のメモ。 */
+  oilMemo: string;
 };
 
 export const defaults: Settings = {
@@ -737,6 +743,10 @@ export const defaults: Settings = {
   fuelEntries: [],
   inspectionDue: "",
   oilChangedOn: "",
+  oilType: "",
+  oilFilter: "",
+  oilFilterOn: "",
+  oilMemo: "",
 };
 
 /** サーバーと共有する項目。走行状態やAPIキーは端末ごとなので送らない。 */
@@ -757,6 +767,10 @@ export const SYNCED_FIELDS = [
   "fuelEntries",
   "inspectionDue",
   "oilChangedOn",
+  "oilType",
+  "oilFilter",
+  "oilFilterOn",
+  "oilMemo",
 ] as const;
 
 export type SyncedSettings = Pick<Settings, (typeof SYNCED_FIELDS)[number]>;
@@ -833,7 +847,7 @@ export const sanitizeSyncedSettings = (
   if (!isMeterDesign(cleaned.meterDesign)) delete cleaned.meterDesign;
   if (!isMeterStyle(cleaned.meterStyle)) delete cleaned.meterStyle;
   // 車検・オイル交換の日は、日付の形だけ受け取る(空は「未登録に戻した」)。
-  for (const field of ["inspectionDue", "oilChangedOn"] as const) {
+  for (const field of ["inspectionDue", "oilChangedOn", "oilFilterOn"] as const) {
     const day = cleaned[field];
     if (day !== undefined && day !== "" && !isDateKey(day)) delete cleaned[field];
   }
@@ -884,6 +898,10 @@ export const SHARED_EDIT_FIELDS = [
   "speedZones",
   "inspectionDue",
   "oilChangedOn",
+  "oilType",
+  "oilFilter",
+  "oilFilterOn",
+  "oilMemo",
 ] as const;
 export type SharedEditField = (typeof SHARED_EDIT_FIELDS)[number];
 
@@ -1206,6 +1224,10 @@ export const readSettings = (): Settings => {
       speedZones: sanitizeSpeedZones(stored.speedZones),
       inspectionDue: isDateKey(stored.inspectionDue) ? stored.inspectionDue : "",
       oilChangedOn: isDateKey(stored.oilChangedOn) ? stored.oilChangedOn : "",
+      oilType: typeof stored.oilType === "string" ? stored.oilType.slice(0, 60) : "",
+      oilFilter: typeof stored.oilFilter === "string" ? stored.oilFilter.slice(0, 60) : "",
+      oilFilterOn: isDateKey(stored.oilFilterOn) ? stored.oilFilterOn : "",
+      oilMemo: typeof stored.oilMemo === "string" ? stored.oilMemo.slice(0, 120) : "",
       // 古いバージョンは給油記録を別のキーに置いていたので、そこからも拾う。
       fuelEntries: mergeFuelEntries(
         sanitizeFuelEntries(stored.fuelEntries),
